@@ -22,9 +22,23 @@ interface HabitsPageProps {
   profile: Profile;
   todayNutrition: NutritionLog | null;
   onBackToHome: () => void;
+  onNavigateWorkout?: () => void;
+  onNavigateMeal?: () => void;
+  resetSignal?: number;
+  initialShortcut?: 'hitlist' | null;
+  onConsumeShortcut?: () => void;
 }
 
-export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition, onBackToHome }) => {
+export const HabitsPage: React.FC<HabitsPageProps> = ({
+  profile,
+  todayNutrition,
+  onBackToHome,
+  onNavigateWorkout,
+  onNavigateMeal,
+  resetSignal = 0,
+  initialShortcut = null,
+  onConsumeShortcut,
+}) => {
   const { now } = useClock();
   const todayKey = formatDateKey(now);
   const [summary, setSummary] = useState<StreakSummary | null>(null);
@@ -93,6 +107,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
     window.addEventListener(REALTIME_EVENTS.HABIT_LOGS_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.HABITS_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleSync);
+    window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
 
     return () => {
@@ -100,9 +115,24 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
       window.removeEventListener(REALTIME_EVENTS.HABIT_LOGS_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.HABITS_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleSync);
+      window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
     };
   }, [fetchStreak, loadHitlistPreview, loadWalking]);
+
+  useEffect(() => {
+    if (resetSignal > 0) {
+      setSubView('main');
+    }
+  }, [resetSignal]);
+
+  useEffect(() => {
+    if (initialShortcut === 'hitlist') {
+      setActiveTab('habit');
+      setSubView('daily_hitlist');
+      onConsumeShortcut?.();
+    }
+  }, [initialShortcut, onConsumeShortcut]);
 
   const formattedToday = now.toLocaleDateString('en-US', {
     weekday: 'long',
@@ -237,7 +267,6 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
 
   return (
     <div
-      className="habits-container-responsive"
       style={{ maxWidth: 520, margin: '0 auto', padding: '20px 24px 100px', fontFamily: "'Inter', sans-serif" }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
@@ -352,49 +381,93 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
       {activeTab === 'habit' && (
         <div style={{ animation: 'fadeIn 220ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
           {/* Habit Completion Status Banner */}
-          {summary && (
-            <div
-              style={{
-                backgroundColor: summary.todayIsStreak ? '#E6F4EA' : '#FFFBEB',
-                borderRadius: 20,
-                padding: '16px 20px',
-                border: summary.todayIsStreak ? '1px solid #A7F3D0' : '1px solid #FDE68A',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 14,
-                marginBottom: 20,
-              }}
-            >
+          {summary && (() => {
+            const isFrozen = summary.todayStatus === 'FROZEN';
+            const isPartial = summary.todayStatus === 'PARTIAL';
+            const isFull = summary.todayStatus === 'FULL';
+
+            const bannerBg = isFrozen
+              ? '#EFF6FF'
+              : isFull
+                ? '#E6F4EA'
+                : isPartial
+                  ? '#F0FDF4'
+                  : '#FFFBEB';
+            const bannerBorder = isFrozen
+              ? '#BFDBFE'
+              : isFull
+                ? '#A7F3D0'
+                : isPartial
+                  ? '#BBF7D0'
+                  : '#FDE68A';
+            const badgeBg = isFrozen
+              ? '#3B82F6'
+              : isFull || isPartial
+                ? '#5E9F76'
+                : '#F59E0B';
+            const badgeIcon = isFrozen ? '❄️' : isFull ? '✓' : isPartial ? '◐' : '⚡';
+
+            const titleText = isFrozen
+              ? 'Streak Freeze Active'
+              : isFull
+                ? "Today's Habits Completed!"
+                : isPartial
+                  ? 'Partial Credit Today (Grace)'
+                  : 'Habits In Progress';
+
+            const subtitleText = isFrozen
+              ? 'A Streak Freeze protected your streak for today.'
+              : isFull
+                ? summary.todayIsRestDay
+                  ? 'Streak day awarded for rest & meeting your nutrition targets.'
+                  : 'Streak day awarded for completing workout & nutrition targets.'
+                : isPartial
+                  ? 'Partial progress kept your streak alive today — complete remaining goals for full credit.'
+                  : summary.todayIsRestDay
+                    ? "Today is a scheduled rest day — hit your nutrition targets to secure today's streak."
+                    : "Complete your workout and daily nutrition goals to secure today's streak.";
+
+            return (
               <div
                 style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: '50%',
-                  backgroundColor: summary.todayIsStreak ? '#5E9F76' : '#F59E0B',
-                  color: '#FFFFFF',
+                  backgroundColor: bannerBg,
+                  borderRadius: 20,
+                  padding: '16px 20px',
+                  border: `1px solid ${bannerBorder}`,
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: 22,
+                  gap: 14,
+                  marginBottom: 20,
                 }}
               >
-                {summary.todayIsStreak ? '✓' : '⚡'}
-              </div>
+                <div
+                  style={{
+                    width: 44,
+                    height: 44,
+                    flexShrink: 0,
+                    borderRadius: '50%',
+                    backgroundColor: badgeBg,
+                    color: '#FFFFFF',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: isFrozen ? 18 : 22,
+                  }}
+                >
+                  {badgeIcon}
+                </div>
 
-              <div>
-                <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: 0 }}>
-                  {summary.todayIsStreak
-                    ? 'Today\'s Habits Completed!'
-                    : 'Habits In Progress'}
-                </h3>
-                <p style={{ fontSize: 13, color: '#4B5563', margin: '2px 0 0' }}>
-                  {summary.todayIsStreak
-                    ? 'Streak day awarded for completing workout & nutrition targets.'
-                    : 'Complete your workout and daily nutrition goals to secure today\'s streak.'}
-                </p>
+                <div>
+                  <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+                    {titleText}
+                  </h3>
+                  <p style={{ fontSize: 13, color: '#4B5563', margin: '2px 0 0' }}>
+                    {subtitleText}
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Daily Checklist Card */}
           <div className="hd-card" style={{ padding: 22, marginBottom: 20 }}>
@@ -404,6 +477,15 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
 
             {/* Habit 1: Workout / Rest Day */}
             <div
+              role={onNavigateWorkout ? 'button' : undefined}
+              tabIndex={onNavigateWorkout ? 0 : undefined}
+              onClick={() => onNavigateWorkout?.()}
+              onKeyDown={(e) => {
+                if (onNavigateWorkout && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onNavigateWorkout();
+                }
+              }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -413,6 +495,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
                 backgroundColor: '#FAFAF8',
                 marginBottom: 12,
                 border: '1px solid #E8E8E6',
+                cursor: onNavigateWorkout ? 'pointer' : 'default',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -435,22 +518,36 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: 12,
-                  backgroundColor: summary?.todayWorkoutComplete ? '#E6F4EA' : '#F3F4F6',
-                  color: summary?.todayWorkoutComplete ? '#5E9F76' : '#9CA3AF',
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                {summary?.todayWorkoutComplete ? '✓ Satisfied' : 'Pending'}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: 12,
+                    backgroundColor: summary?.todayWorkoutComplete ? '#E6F4EA' : '#F3F4F6',
+                    color: summary?.todayWorkoutComplete ? '#5E9F76' : '#9CA3AF',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  {summary?.todayWorkoutComplete ? '✓ Satisfied' : 'Pending'}
+                </div>
+                {onNavigateWorkout && (
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5C8D89' }}>Go →</span>
+                )}
               </div>
             </div>
 
             {/* Habit 2: Nutrition Targets */}
             <div
+              role={onNavigateMeal ? 'button' : undefined}
+              tabIndex={onNavigateMeal ? 0 : undefined}
+              onClick={() => onNavigateMeal?.()}
+              onKeyDown={(e) => {
+                if (onNavigateMeal && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault();
+                  onNavigateMeal();
+                }
+              }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -459,6 +556,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
                 borderRadius: 16,
                 backgroundColor: '#FAFAF8',
                 border: '1px solid #E8E8E6',
+                cursor: onNavigateMeal ? 'pointer' : 'default',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -482,17 +580,22 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({ profile, todayNutrition,
                 </div>
               </div>
 
-              <div
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: 12,
-                  backgroundColor: isNutritionComplete ? '#E6F4EA' : '#F3F4F6',
-                  color: isNutritionComplete ? '#5E9F76' : '#9CA3AF',
-                  fontSize: 12,
-                  fontWeight: 700,
-                }}
-              >
-                {isNutritionComplete ? '✓ Met' : 'Incomplete'}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div
+                  style={{
+                    padding: '4px 10px',
+                    borderRadius: 12,
+                    backgroundColor: isNutritionComplete ? '#E6F4EA' : '#F3F4F6',
+                    color: isNutritionComplete ? '#5E9F76' : '#9CA3AF',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  {isNutritionComplete ? '✓ Met' : 'Incomplete'}
+                </div>
+                {onNavigateMeal && (
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#5C8D89' }}>Go →</span>
+                )}
               </div>
             </div>
           </div>

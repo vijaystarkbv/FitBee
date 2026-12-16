@@ -1,41 +1,76 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 interface RestTimerProps {
   defaultSeconds?: number;
   onTimerComplete?: () => void;
+  autoStartTrigger?: number;
 }
 
-export const RestTimer: React.FC<RestTimerProps> = ({ defaultSeconds = 60, onTimerComplete }) => {
+export const RestTimer: React.FC<RestTimerProps> = ({
+  defaultSeconds = 60,
+  onTimerComplete,
+  autoStartTrigger = 0,
+}) => {
   const [timeLeft, setTimeLeft] = useState<number>(defaultSeconds);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [initialDuration, setInitialDuration] = useState<number>(defaultSeconds);
+  const targetEndRef = useRef<number | null>(null);
+  const onCompleteRef = useRef(onTimerComplete);
+  onCompleteRef.current = onTimerComplete;
 
   useEffect(() => {
-    let timerId: any = null;
-    if (isRunning && timeLeft > 0) {
-      timerId = setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
-    } else if (timeLeft === 0 && isRunning) {
-      setIsRunning(false);
-      if (onTimerComplete) onTimerComplete();
+    if (autoStartTrigger > 0) {
+      targetEndRef.current = Date.now() + initialDuration * 1000;
+      setTimeLeft(initialDuration);
+      setIsRunning(true);
     }
-    return () => {
-      if (timerId) clearInterval(timerId);
+  }, [autoStartTrigger, initialDuration]);
+
+  useEffect(() => {
+    if (!isRunning) {
+      targetEndRef.current = null;
+      return;
+    }
+
+    if (targetEndRef.current === null) {
+      targetEndRef.current = Date.now() + timeLeft * 1000;
+    }
+
+    const tick = () => {
+      if (targetEndRef.current === null) return;
+      const remaining = Math.max(0, Math.ceil((targetEndRef.current - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining <= 0) {
+        targetEndRef.current = null;
+        setIsRunning(false);
+        onCompleteRef.current?.();
+      }
     };
-  }, [isRunning, timeLeft, onTimerComplete]);
+
+    const timerId = setInterval(tick, 250);
+    return () => clearInterval(timerId);
+  }, [isRunning]);
 
   const handleStartPreset = (sec: number) => {
     setInitialDuration(sec);
     setTimeLeft(sec);
+    targetEndRef.current = Date.now() + sec * 1000;
     setIsRunning(true);
   };
 
   const togglePlayPause = () => {
-    setIsRunning(!isRunning);
+    if (isRunning) {
+      setIsRunning(false);
+    } else {
+      const startFrom = timeLeft > 0 ? timeLeft : initialDuration;
+      setTimeLeft(startFrom);
+      targetEndRef.current = Date.now() + startFrom * 1000;
+      setIsRunning(true);
+    }
   };
 
   const resetTimer = () => {
+    targetEndRef.current = null;
     setIsRunning(false);
     setTimeLeft(initialDuration);
   };
@@ -49,54 +84,121 @@ export const RestTimer: React.FC<RestTimerProps> = ({ defaultSeconds = 60, onTim
   const progressPct = initialDuration > 0 ? ((initialDuration - timeLeft) / initialDuration) * 100 : 0;
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800 p-3.5 rounded-xl space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
-          <span className="text-xs font-semibold text-zinc-200">Rest Timer</span>
+    <div
+      style={{
+        backgroundColor: '#FFFFFF',
+        border: '1px solid #E8E8E6',
+        borderRadius: 18,
+        padding: '12px 16px',
+        boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 10,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span
+            style={{
+              width: 9,
+              height: 9,
+              borderRadius: '50%',
+              backgroundColor: isRunning ? '#D9773F' : '#5C8D89',
+              display: 'inline-block',
+            }}
+          />
+          <span style={{ fontSize: 13, fontWeight: 700, color: '#374151' }}>Rest Timer</span>
         </div>
-        <span className="text-lg font-bold text-amber-400 font-mono">{formatTime(timeLeft)}</span>
+        <span
+          style={{
+            fontSize: 18,
+            fontWeight: 800,
+            color: timeLeft === 0 ? '#16A34A' : '#1F2937',
+            fontFamily: 'monospace',
+          }}
+        >
+          {formatTime(timeLeft)}
+        </span>
       </div>
 
       {/* Progress Bar */}
-      <div className="w-full bg-zinc-800 h-1.5 rounded-full overflow-hidden">
+      <div
+        style={{
+          width: '100%',
+          backgroundColor: '#F3F4F6',
+          height: 6,
+          borderRadius: 999,
+          overflow: 'hidden',
+        }}
+      >
         <div
-          className="h-full bg-amber-500 transition-all duration-1000 ease-linear"
-          style={{ width: `${progressPct}%` }}
+          style={{
+            height: '100%',
+            backgroundColor: '#5C8D89',
+            borderRadius: 999,
+            transition: 'width 250ms linear',
+            width: `${Math.max(0, Math.min(100, progressPct))}%`,
+          }}
         />
       </div>
 
       {/* Controls & Presets */}
-      <div className="flex items-center justify-between pt-1">
-        <div className="flex items-center gap-1.5">
-          {[30, 60, 90, 120].map((sec) => (
-            <button
-              key={sec}
-              type="button"
-              onClick={() => handleStartPreset(sec)}
-              className={`px-2 py-1 rounded text-[11px] font-semibold transition-colors ${
-                initialDuration === sec && isRunning
-                  ? 'bg-amber-500 text-zinc-950'
-                  : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
-              }`}
-            >
-              {sec}s
-            </button>
-          ))}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          {[30, 60, 90, 120].map((sec) => {
+            const active = initialDuration === sec && isRunning;
+            return (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => handleStartPreset(sec)}
+                style={{
+                  padding: '5px 10px',
+                  borderRadius: 8,
+                  border: active ? '1px solid #5C8D89' : '1px solid #E5E7EB',
+                  backgroundColor: active ? 'rgba(92, 141, 137, 0.14)' : '#FAFAF8',
+                  color: active ? '#5C8D89' : '#4B5563',
+                  fontSize: 12,
+                  fontWeight: 650,
+                  cursor: 'pointer',
+                }}
+              >
+                {sec}s
+              </button>
+            );
+          })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             type="button"
             onClick={togglePlayPause}
-            className="btn-primary text-xs py-1 px-3"
+            style={{
+              padding: '6px 14px',
+              borderRadius: 10,
+              border: 'none',
+              backgroundColor: isRunning ? '#FEE2E2' : '#5C8D89',
+              color: isRunning ? '#DC2626' : '#FFFFFF',
+              fontSize: 12.5,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
           >
             {isRunning ? 'Pause' : 'Start'}
           </button>
           <button
             type="button"
             onClick={resetTimer}
-            className="btn-secondary text-xs py-1 px-2.5"
+            style={{
+              padding: '6px 12px',
+              borderRadius: 10,
+              border: '1px solid #E5E7EB',
+              backgroundColor: '#FFFFFF',
+              color: '#4B5563',
+              fontSize: 12.5,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
           >
             Reset
           </button>

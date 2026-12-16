@@ -30,7 +30,7 @@ export const SuggestionsDropdown: React.FC<SuggestionsDropdownProps> = ({
       const regex = new RegExp(`(${escapeRegExp(trimmedQ)})`, 'gi');
       const parts = text.split(regex);
       return parts.map((part, i) =>
-        regex.test(part) ? (
+        part.toLowerCase() === trimmedQ.toLowerCase() ? (
           <mark key={`hl_${i}`} className="fitbee-sug-highlight">
             {part}
           </mark>

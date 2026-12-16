@@ -3,10 +3,11 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 const VERIFIED_MODELS = [
-  'gemini-flash-lite-latest',
-  'gemini-3.6-flash',
-  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
   'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+  'gemini-2.0-flash',
 ];
 
 /**
@@ -51,16 +52,26 @@ function geminiDevPlugin(apiKey: string): Plugin {
                 res.end(JSON.stringify({ error: 'Prompt is required.' }));
                 return;
               }
+              if (prompt.length > 25000) {
+                res.statusCode = 413;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify({ error: 'Prompt exceeds maximum allowed length.' }));
+                return;
+              }
 
+              let lastStatus = 502;
               let lastError: Error | null = null;
               let foundText: string | null = null;
 
               for (const modelName of VERIFIED_MODELS) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 12000);
                 try {
                   const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
                   const apiRes = await fetch(apiUrl, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
+                    signal: controller.signal,
                     body: JSON.stringify({
                       contents: [{ parts: [{ text: prompt }] }],
                       generationConfig: { responseMimeType },
@@ -68,6 +79,7 @@ function geminiDevPlugin(apiKey: string): Plugin {
                   });
 
                   if (!apiRes.ok) {
+                    lastStatus = apiRes.status;
                     lastError = new Error(`Model ${modelName} returned HTTP ${apiRes.status}`);
                     continue;
                   }
@@ -78,9 +90,12 @@ function geminiDevPlugin(apiKey: string): Plugin {
                     foundText = text;
                     break;
                   }
-                } catch (err) {
+                } catch (err: any) {
+                  lastStatus = err?.name === 'AbortError' ? 504 : 502;
                   lastError = err instanceof Error ? err : new Error(String(err));
                   continue;
+                } finally {
+                  clearTimeout(timeoutId);
                 }
               }
 
@@ -89,7 +104,17 @@ function geminiDevPlugin(apiKey: string): Plugin {
                 res.setHeader('Content-Type', 'application/json');
                 res.end(JSON.stringify({ text: foundText }));
               } else {
-                throw lastError || new Error('All models failed');
+                const status = lastStatus === 429 || lastStatus === 503 || lastStatus === 504 ? lastStatus : 502;
+                res.statusCode = status;
+                res.setHeader('Content-Type', 'application/json');
+                res.end(
+                  JSON.stringify({
+                    error:
+                      status === 429
+                        ? 'QUOTA_EXCEEDED: Gemini API rate limit exceeded.'
+                        : lastError?.message || 'Failed to generate response from AI service.',
+                  })
+                );
               }
             } catch (err: any) {
               res.statusCode = 502;

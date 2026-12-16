@@ -11,6 +11,7 @@ interface SearchResultsViewProps {
   onRemoveFilterChip: (category: keyof ActiveFilters, value: string) => void;
   onSelectExercise: (exerciseName: string) => void;
   onClearSearch: () => void;
+  onBack?: () => void;
   mode?: 'browse' | 'select';
   selectedExercises?: string[];
   onToggleSelect?: (exerciseName: string) => void;
@@ -96,6 +97,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
   onRemoveFilterChip,
   onSelectExercise,
   onClearSearch,
+  onBack,
   mode = 'browse',
   selectedExercises = [],
   onToggleSelect,
@@ -112,6 +114,19 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
   return (
     <div className="fitbee-search-results-container animate-fade-in">
+      {onBack && (
+        <div className="exlib-breadcrumb" style={{ marginBottom: 12 }}>
+          <button type="button" className="exlib-breadcrumb-btn" onClick={onBack}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Back
+          </button>
+          <span className="exlib-breadcrumb-sep">/</span>
+          <span className="exlib-breadcrumb-current">Search Results</span>
+        </div>
+      )}
+
       {/* Search Header Bar: Summary & Filter Trigger */}
       <div className="fitbee-search-results-header">
         <div>
@@ -144,13 +159,13 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
             <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
           </svg>
           <span>Filters</span>
-          {activeChips.length > 0 && <span className="fitbee-filter-count">{activeChips.length}</span>}
+          {activeChips.length > 0 && <span className="fitbee-chip-badge">{activeChips.length}</span>}
         </button>
       </div>
 
       {/* Active Filter Chips */}
       {activeChips.length > 0 && (
-        <div className="fitbee-active-chips-bar">
+        <div className="fitbee-filter-chips-bar">
           {activeChips.map((chip) => (
             <span key={`${chip.category}_${chip.label}`} className="fitbee-filter-chip">
               {chip.label}

@@ -203,32 +203,4 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.stop_active_habit_session(UUID, UUID, TIMESTAMPTZ) TO authenticated, anon, service_role;
-
--- 5. Clean up duplicate test sessions for vijaybvvijay3@gmail.com caused by old double-UUID bug
-DELETE FROM public.habit_sessions
-WHERE id IN (
-  SELECT id FROM (
-    SELECT id, ROW_NUMBER() OVER (
-      PARTITION BY user_id, habit_id, date, started_at, duration_seconds 
-      ORDER BY created_at ASC
-    ) as rnum
-    FROM public.habit_sessions
-    WHERE user_id = 'a789e533-cf57-45d5-8d02-e2be95765202'
-  ) t
-  WHERE t.rnum > 1
-);
-
--- Recompute habit_logs.actual_duration_seconds for vijaybvvijay3@gmail.com
-UPDATE public.habit_logs hl
-SET actual_duration_seconds = sub.total_duration,
-    is_completed = (hl.target_duration_seconds IS NOT NULL AND hl.target_duration_seconds > 0 AND sub.total_duration >= hl.target_duration_seconds)
-FROM (
-  SELECT habit_id, date, SUM(duration_seconds) as total_duration
-  FROM public.habit_sessions
-  WHERE user_id = 'a789e533-cf57-45d5-8d02-e2be95765202'
-  GROUP BY habit_id, date
-) sub
-WHERE hl.habit_id = sub.habit_id
-  AND hl.date = sub.date
-  AND hl.user_id = 'a789e533-cf57-45d5-8d02-e2be95765202';
+GRANT EXECUTE ON FUNCTION public.stop_active_habit_session(UUID, UUID, TIMESTAMPTZ) TO authenticated, service_role;

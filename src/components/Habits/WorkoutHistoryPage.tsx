@@ -62,11 +62,16 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({
     loadMonthlyData();
   }, [loadMonthlyData]);
 
+  const isNextMonthDisabled =
+    viewDate.getFullYear() > now.getFullYear() ||
+    (viewDate.getFullYear() === now.getFullYear() && viewDate.getMonth() >= now.getMonth());
+
   const handlePrevMonth = () => {
     setViewDate((d) => new Date(d.getFullYear(), d.getMonth() - 1, 1));
   };
 
   const handleNextMonth = () => {
+    if (isNextMonthDisabled) return;
     setViewDate((d) => new Date(d.getFullYear(), d.getMonth() + 1, 1));
   };
 
@@ -230,6 +235,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({
         viewDate={viewDate}
         onPrevMonth={handlePrevMonth}
         onNextMonth={handleNextMonth}
+        isNextMonthDisabled={isNextMonthDisabled}
         dailyMap={summary?.dailyMap || {}}
         todayDateStr={todayDateStr}
         onSelectDate={handleSelectDate}
@@ -295,6 +301,38 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({
             />
             <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
               Extra workout
+            </span>
+          </div>
+
+          {/* Pending Today / Upcoming */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                backgroundColor: '#F59E0B',
+                display: 'inline-block',
+              }}
+            />
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
+              Pending today
+            </span>
+          </div>
+
+          {/* Upcoming Scheduled */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span
+              style={{
+                width: 12,
+                height: 12,
+                borderRadius: '50%',
+                backgroundColor: '#38BDF8',
+                display: 'inline-block',
+              }}
+            />
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
+              Upcoming planned
             </span>
           </div>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Habit, HabitLog, HabitSession } from '../../types/database.types';
 import { formatDuration, formatTimeAmPm } from '../../services/habitService';
+import { PortalModal } from '../common/PortalModal';
 
 interface HabitDayDetailModalProps {
   isOpen: boolean;
@@ -35,21 +36,7 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
   const isCompleted = isTimed ? (targetSeconds > 0 && actualSeconds >= targetSeconds) : Boolean(log?.is_completed);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        animation: 'fadeIn 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
-      onClick={onClose}
-    >
+    <PortalModal isOpen={isOpen} onClose={onClose} ariaLabel="Habit History Log" zIndex={1250} align="center">
       <div
         id="habit-day-detail-modal"
         style={{
@@ -58,6 +45,8 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
           padding: '24px 22px',
           maxWidth: 440,
           width: '100%',
+          maxHeight: '90vh',
+          overflowY: 'auto',
           boxShadow: '0 24px 48px rgba(0, 0, 0, 0.12)',
           border: '1px solid #E8E8E6',
           position: 'relative',
@@ -247,6 +236,6 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </PortalModal>
   );
 };

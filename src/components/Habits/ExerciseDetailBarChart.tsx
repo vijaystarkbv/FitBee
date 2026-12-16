@@ -28,11 +28,11 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
     );
   }
 
-  // Brand colors:
-  // Previous week baseline = Blue (#4A80D4)
-  // Current week = Red / Coral (#D9534F)
-  const prevBarColor = '#4A80D4';
-  const currBarColor = '#D9534F';
+  // Brand colors matched to WorkoutPerformanceGraph:
+  // Previous week baseline = Red/Coral (#C96A6A)
+  // Current week = Blue (#6B9FE8)
+  const prevBarColor = '#C96A6A';
+  const currBarColor = '#6B9FE8';
 
   const badgeTheme = {
     improved: { bg: '#EAF5EE', color: '#2D6A4F', border: '#C6E8D2' },
@@ -79,23 +79,23 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
             <span
               key={idx}
               style={{
-                padding: '2px 7px',
+                padding: '2px 8px',
                 backgroundColor: '#F3F4F6',
-                borderRadius: 4,
+                borderRadius: 999,
                 fontSize: 11,
                 fontWeight: 600,
                 color: '#374151',
                 lineHeight: 1.3,
               }}
             >
-              {s.weight ? `${s.weight} kg × ` : ''}{s.reps || 0}
+              {s.weight && s.weight > 0 ? `${s.weight} kg × ${s.reps || 0}` : `BW × ${s.reps || 0}`}
             </span>
           ))}
         </div>
       );
     }
 
-    // Bodyweight / Rep-based: e.g. 3 sets  10  10  8  reps
+    // Bodyweight / Rep-based: e.g. 3 sets · 10 · 10 · 8 reps
     return (
       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
         <span style={{ fontSize: 11.5, color: '#6B7280', marginRight: 2 }}>{sets.length} sets</span>
@@ -103,19 +103,18 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
           <span
             key={idx}
             style={{
-              padding: '2px 7px',
+              padding: '2px 8px',
               backgroundColor: '#F3F4F6',
-              borderRadius: 4,
+              borderRadius: 999,
               fontSize: 11,
               fontWeight: 600,
               color: '#374151',
               lineHeight: 1.3,
             }}
           >
-            {s.reps || 0}
+            {s.reps || 0} reps
           </span>
         ))}
-        <span style={{ fontSize: 11.5, color: '#6B7280', marginLeft: 2 }}>reps</span>
       </div>
     );
   };
@@ -164,19 +163,27 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
       <div className="exercise-comparison-grid">
 
         {exercises.map((ex) => {
-          // Dynamic scale: calculate max ceiling so bars never overflow
-          const maxScale = Math.max(125, Math.ceil((ex.performancePct + 20) / 25) * 25);
+          // Dynamic linear scale ceiling (clean multiples of 25 or 50)
+          const maxScale = Math.max(150, Math.ceil((ex.performancePct + 20) / 50) * 50);
           const chartHeight = 110; // px
           const barWidth = 26; // px
 
-          // Bar heights
-          const prevBarHeight = Math.max(12, Math.round((100 / maxScale) * chartHeight));
-          const currBarHeight = Math.max(12, Math.round((ex.performancePct / maxScale) * chartHeight));
+          // Proportional bar heights on the same linear scale
+          const prevBarHeight = Math.max(4, Math.round((100 / maxScale) * chartHeight));
+          const currBarHeight =
+            ex.performancePct > 0
+              ? Math.max(4, Math.round((ex.performancePct / maxScale) * chartHeight))
+              : 0;
 
-          // Y-axis ticks (e.g. maxScale, 100%, 50%, 0%)
-          const ticks = [maxScale, 100, Math.round(maxScale / 2), 0];
-          // Deduplicate and sort descending
-          const uniqueTicks = Array.from(new Set(ticks)).sort((a, b) => b - a);
+          // Linear quartile ticks (evenly spaced vertically)
+          const uniqueTicks = [
+            maxScale,
+            Math.round(maxScale * 0.75),
+            Math.round(maxScale * 0.5),
+            Math.round(maxScale * 0.25),
+            0,
+          ];
+          const baselineBottomPx = Math.round((100 / maxScale) * chartHeight);
 
           return (
             <div
@@ -261,7 +268,7 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
                       style={{
                         fontSize: 9.5,
                         fontWeight: tickVal === 100 ? 700 : 500,
-                        color: tickVal === 100 ? '#4A80D4' : '#9CA3AF',
+                        color: tickVal === 100 ? '#C96A6A' : '#9CA3AF',
                         lineHeight: 1,
                       }}
                     >
@@ -270,7 +277,7 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
                   ))}
                 </div>
 
-                {/* Bars Area (Clean background, NO grid lines) */}
+                {/* Bars Area with subtle 100% baseline guide */}
                 <div
                   style={{
                     flex: 1,
@@ -283,6 +290,16 @@ export const ExerciseDetailBarChart: React.FC<ExerciseDetailBarChartProps> = ({
                     paddingBottom: 0,
                   }}
                 >
+                  <div
+                    style={{
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      bottom: baselineBottomPx,
+                      borderTop: '1px dashed rgba(201, 106, 106, 0.35)',
+                      pointerEvents: 'none',
+                    }}
+                  />
                   {/* The Two Bars Group */}
                   <div
                     style={{

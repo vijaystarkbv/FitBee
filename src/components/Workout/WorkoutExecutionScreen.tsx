@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { supabase } from '../../services/supabaseClient';
 import { clock } from '../../services/clock';
 import { useClock } from '../../hooks/useClock';
 import { WorkoutTemplateDay, UserWorkoutExercise } from '../../types/database.types';
 import { HorizontalWheelPicker } from './HorizontalWheelPicker';
 import { ExerciseDetailView } from './ExerciseDetail/ExerciseDetailView';
+import { PortalModal } from '../common/PortalModal';
+import { RestTimer } from '../common/RestTimer';
 
 interface WorkoutExecutionScreenProps {
   templateId: string;
@@ -21,9 +23,20 @@ interface SetRecord {
   reps: number;
   timeSeconds: number;
   isCompleted: boolean;
+  hasUnsavedChanges?: boolean;
 }
 
 const DAYS_ORDER = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MON_SUN_ORDER = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+function sortDaysMonSun(dayList: WorkoutTemplateDay[]): WorkoutTemplateDay[] {
+  return [...dayList].sort((a, b) => {
+    const aIdx = MON_SUN_ORDER.indexOf((a.day_name || a.name || '').trim());
+    const bIdx = MON_SUN_ORDER.indexOf((b.day_name || b.name || '').trim());
+    if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+    return (a.order_index || 0) - (b.order_index || 0);
+  });
+}
 
 export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({ 
   templateId, 
@@ -37,9 +50,14 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
   const [exercises, setExercises] = useState<UserWorkoutExercise[]>([]);
   const [loading, setLoading] = useState(true);
   const [nextWorkoutDayName, setNextWorkoutDayName] = useState<string>('Monday');
+  const [templateName, setTemplateName] = useState<string>('Workout Routine');
 
   // Menu & Modal state
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+  const [showRestTimer, setShowRestTimer] = useState(false);
+  const [restTimerTrigger, setRestTimerTrigger] = useState(0);
+  const [finishNotice, setFinishNotice] = useState<string | null>(null);
 
   // Exercise Detail Overlay
   const [selectedDetailExerciseName, setSelectedDetailExerciseName] = useState<string | null>(null);
@@ -49,21 +67,33 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 
   // Workout logging state
   const [workoutLogId, setWorkoutLogId] = useState<string | null>(null);
+  const workoutLogIdRef = useRef<string | null>(null);
+  const creatingLogPromiseRef = useRef<Promise<string | null> | null>(null);
   const [startTime, setStartTime] = useState<Date | null>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
   const [savedSetsMap, setSavedSetsMap] = useState<Record<string, SetRecord[]>>({});
+  const [loggedSetCount, setLoggedSetCount] = useState<number>(0);
 
   useEffect(() => {
     const fetchDaysAndCheckToday = async () => {
       try {
-        const { data, error } = await supabase
-          .from('workout_template_days')
-          .select('*')
-          .eq('template_id', templateId)
-          .order('order_index', { ascending: true });
+        const [daysRes, tmplRes] = await Promise.all([
+          supabase
+            .from('workout_template_days')
+            .select('*')
+            .eq('template_id', templateId)
+            .order('order_index', { ascending: true }),
+          supabase
+            .from('workout_templates')
+            .select('name')
+            .eq('id', templateId)
+            .maybeSingle(),
+        ]);
 
-        if (error) throw error;
+        if (daysRes.error) throw daysRes.error;
+        if (tmplRes.data?.name) setTemplateName(tmplRes.data.name);
 
-        const dayList = data || [];
+        const dayList = sortDaysMonSun(daysRes.data || []);
         setDays(dayList);
 
         const todayIndex = clock.now().getDay();
@@ -84,7 +114,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
             const checkName = DAYS_ORDER[(todayIndex + i) % 7];
             const match = dayList.find(d => (d.day_name || d.name || '').trim().toLowerCase() === checkName.toLowerCase());
             if (match) {
-              upcoming = match.day_name || match.name;
+              upcoming = match.day_name || match.name || '';
               break;
             }
           }
@@ -136,7 +166,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
       const dayName = (day.day_name || day.name || '').trim().toLowerCase();
       const isToday = dayName === todayName.toLowerCase();
 
-      // 2. Fetch or create today's workout_log ONLY if it is today's scheduled workout
+      // 2. Check for an existing workout_log for today (do NOT create an empty DB row until first set is saved!)
       if (isToday && session?.user) {
         const todayStart = clock.now();
         todayStart.setHours(0, 0, 0, 0);
@@ -151,37 +181,15 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
           .limit(1)
           .maybeSingle();
 
-        let activeLog = existingLog;
+        if (existingLog) {
+          workoutLogIdRef.current = existingLog.id;
+          setWorkoutLogId(existingLog.id);
+          setStartTime(new Date(existingLog.start_time));
 
-        if (!activeLog) {
-          const now = clock.now();
-          const { data: newLog, error: logError } = await supabase
-            .from('workout_logs')
-            .insert({
-              user_id: session.user.id,
-              template_id: templateId,
-              template_day_id: day.id,
-              template_name: 'Workout Routine',
-              day_name: day.day_name || day.name || 'Workout Day',
-              start_time: now.toISOString(),
-              status: 'in_progress'
-            })
-            .select()
-            .single();
-
-          if (logError) console.error('Note: workout_log error:', logError);
-          activeLog = newLog;
-        }
-
-        if (activeLog) {
-          setWorkoutLogId(activeLog.id);
-          setStartTime(new Date(activeLog.start_time));
-
-          // Load all saved set logs for today's workout!
           const { data: setsData } = await supabase
             .from('workout_log_sets')
             .select('*')
-            .eq('workout_log_id', activeLog.id)
+            .eq('workout_log_id', existingLog.id)
             .order('set_number', { ascending: true });
 
           if (setsData && setsData.length > 0) {
@@ -193,21 +201,31 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                 id: s.id,
                 setNumber: s.set_number,
                 weight: Number(s.weight_kg) || 0,
-                reps: s.reps_completed || 10,
+                reps: s.reps_completed ?? 10,
                 timeSeconds: s.duration_seconds || 0,
                 isCompleted: true,
               });
             });
             setSavedSetsMap(mapByEx);
+            setLoggedSetCount(setsData.length);
           } else {
             setSavedSetsMap({});
+            setLoggedSetCount(0);
           }
+        } else {
+          workoutLogIdRef.current = null;
+          setWorkoutLogId(null);
+          setStartTime(clock.now());
+          setSavedSetsMap({});
+          setLoggedSetCount(0);
         }
       } else {
         // View-only day: ensure no active log session or saved sets
+        workoutLogIdRef.current = null;
         setWorkoutLogId(null);
         setStartTime(null);
         setSavedSetsMap({});
+        setLoggedSetCount(0);
       }
 
       setScreen('workout');
@@ -219,22 +237,100 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
     }
   };
 
-  const handleFinishWorkout = async () => {
-    if (workoutLogId) {
+  // Lazy shared workout_logs creator called on first saved set
+  const ensureWorkoutLogId = useCallback(async (): Promise<string | null> => {
+    if (workoutLogIdRef.current) return workoutLogIdRef.current;
+    if (creatingLogPromiseRef.current) return creatingLogPromiseRef.current;
+
+    const promise = (async () => {
       try {
-        const now = new Date();
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.user) return null;
+        const logStart = startTime || clock.now();
+        const { data: newLog, error } = await supabase
+          .from('workout_logs')
+          .insert({
+            user_id: session.user.id,
+            template_id: templateId,
+            template_day_id: selectedDay?.id || null,
+            template_name: templateName || 'Workout Routine',
+            day_name: selectedDay?.day_name || selectedDay?.name || 'Training Day',
+            start_time: logStart.toISOString(),
+            status: 'in_progress',
+          })
+          .select()
+          .single();
+
+        if (error) {
+          console.error('Auto-create workout_log error:', error);
+          return null;
+        }
+        if (newLog?.id) {
+          workoutLogIdRef.current = newLog.id;
+          setWorkoutLogId(newLog.id);
+          return newLog.id as string;
+        }
+        return null;
+      } finally {
+        creatingLogPromiseRef.current = null;
+      }
+    })();
+
+    creatingLogPromiseRef.current = promise;
+    return promise;
+  }, [templateId, templateName, selectedDay, startTime]);
+
+  const handleFinishWorkout = async () => {
+    setFinishNotice(null);
+    const activeId = workoutLogIdRef.current || workoutLogId;
+    if (!activeId || loggedSetCount === 0) {
+      setFinishNotice('Log at least one set before finishing, or tap Quit to exit.');
+      return;
+    }
+
+    try {
+      const endNow = clock.now();
+      const duration = startTime ? Math.max(0, Math.floor((endNow.getTime() - startTime.getTime()) / 1000)) : 0;
+      await supabase
+        .from('workout_logs')
+        .update({
+          end_time: endNow.toISOString(),
+          status: 'completed',
+          duration_seconds: duration,
+        })
+        .eq('id', activeId);
+    } catch (err) {
+      console.error('Failed to finish workout:', err);
+    }
+    onClose();
+  };
+
+  const handleConfirmQuit = async (action: 'save_exit' | 'discard') => {
+    const activeId = workoutLogIdRef.current || workoutLogId;
+    if (action === 'discard' && activeId) {
+      try {
+        await supabase.from('workout_log_sets').delete().eq('workout_log_id', activeId);
+        await supabase.from('workout_logs').delete().eq('id', activeId);
+      } catch (err) {
+        console.error('Failed to discard workout log:', err);
+      }
+    } else if (action === 'save_exit' && activeId && loggedSetCount > 0) {
+      try {
+        const endNow = clock.now();
+        const duration = startTime ? Math.max(0, Math.floor((endNow.getTime() - startTime.getTime()) / 1000)) : 0;
         await supabase
           .from('workout_logs')
           .update({
-            end_time: now.toISOString(),
+            end_time: endNow.toISOString(),
             status: 'completed',
-            duration_seconds: startTime ? Math.floor((now.getTime() - startTime.getTime()) / 1000) : 0
+            duration_seconds: duration,
           })
-          .eq('id', workoutLogId);
+          .eq('id', activeId);
       } catch (err) {
-        console.error('Failed to finish workout:', err);
+        console.error('Failed to save workout on exit:', err);
       }
     }
+    setShowQuitConfirm(false);
     onClose();
   };
 
@@ -260,6 +356,29 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
     const dayName = (selectedDay.day_name || selectedDay.name || '').trim().toLowerCase();
     return dayName === todayName.toLowerCase();
   }, [selectedDay, now]);
+
+  useEffect(() => {
+    if (screen !== 'workout' || !isCurrentDayWorkout || !startTime) {
+      setElapsedSeconds(0);
+      return;
+    }
+    const updateElapsed = () => {
+      setElapsedSeconds(Math.max(0, Math.floor((Date.now() - startTime.getTime()) / 1000)));
+    };
+    updateElapsed();
+    const interval = setInterval(updateElapsed, 1000);
+    return () => clearInterval(interval);
+  }, [screen, isCurrentDayWorkout, startTime]);
+
+  const formatElapsedClock = (totalSec: number) => {
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   const getLocationClass = (location?: string) => {
     if (location === 'Home') return 'location-home';
@@ -545,16 +664,19 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
   return (
     <div className="exlib-container" style={{ padding: '24px 20px', paddingBottom: 100 }}>
       {/* Top Bar */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-        <button 
-          className="workout-back-btn" 
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 8 }}>
+        <button
+          type="button"
+          className="workout-back-btn"
           onClick={() => {
             if (!isCurrentDayWorkout) {
               setScreen('select_day');
-            } else {
+            } else if (loggedSetCount === 0 && !workoutLogIdRef.current) {
               onClose();
+            } else {
+              setShowQuitConfirm(true);
             }
-          }} 
+          }}
           style={{ margin: 0 }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -563,47 +685,97 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
           <span>{isCurrentDayWorkout ? 'Quit' : 'Back'}</span>
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: '#1F2937' }}>
-            {selectedDay?.day_name || selectedDay?.name || 'Workout'}
-          </span>
-          {!isCurrentDayWorkout && (
-            <span style={{ 
-              fontSize: 11, 
-              fontWeight: 700, 
-              backgroundColor: '#F3F4F6', 
-              color: '#4B5563', 
-              padding: '3px 8px', 
-              borderRadius: 8,
-              letterSpacing: '0.04em',
-              textTransform: 'uppercase'
-            }}>
-              View Only
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: '#1F2937' }}>
+              {selectedDay?.day_name || selectedDay?.name || 'Workout'}
+            </span>
+            {!isCurrentDayWorkout && (
+              <span style={{
+                fontSize: 11,
+                fontWeight: 700,
+                backgroundColor: '#F3F4F6',
+                color: '#4B5563',
+                padding: '3px 8px',
+                borderRadius: 8,
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+              }}>
+                View Only
+              </span>
+            )}
+          </div>
+          {isCurrentDayWorkout && (
+            <span style={{ fontSize: 12, fontWeight: 600, color: '#5C8D89', fontFamily: 'monospace' }}>
+              {formatElapsedClock(elapsedSeconds)}
             </span>
           )}
         </div>
 
         {isCurrentDayWorkout ? (
-          <button 
-            onClick={handleFinishWorkout}
-            style={{
-              backgroundColor: '#5C8D89',
-              color: '#FFF',
-              border: 'none',
-              borderRadius: 20,
-              padding: '8px 20px',
-              fontWeight: 650,
-              fontSize: 14,
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
-            }}
-          >
-            Finish
-          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              onClick={() => setShowRestTimer((prev) => !prev)}
+              aria-label="Toggle rest timer"
+              style={{
+                backgroundColor: showRestTimer ? 'rgba(92, 141, 137, 0.14)' : '#FFFFFF',
+                color: '#5C8D89',
+                border: '1px solid #E5E7EB',
+                borderRadius: 16,
+                padding: '7px 11px',
+                fontWeight: 650,
+                fontSize: 12.5,
+                cursor: 'pointer',
+              }}
+            >
+              Timer
+            </button>
+            <button
+              type="button"
+              onClick={handleFinishWorkout}
+              style={{
+                backgroundColor: '#5C8D89',
+                color: '#FFF',
+                border: 'none',
+                borderRadius: 20,
+                padding: '8px 18px',
+                fontWeight: 650,
+                fontSize: 14,
+                cursor: 'pointer',
+                boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
+              }}
+            >
+              Finish
+            </button>
+          </div>
         ) : (
           <div style={{ width: 68 }} />
         )}
       </div>
+
+      {finishNotice && (
+        <div
+          style={{
+            backgroundColor: '#FFFBEB',
+            border: '1px solid #FDE68A',
+            color: '#92400E',
+            borderRadius: 14,
+            padding: '10px 14px',
+            fontSize: 13,
+            fontWeight: 600,
+            marginBottom: 14,
+          }}
+        >
+          {finishNotice}
+        </div>
+      )}
+
+      {isCurrentDayWorkout && showRestTimer && (
+        <div style={{ marginBottom: 18 }}>
+          <RestTimer defaultSeconds={60} autoStartTrigger={restTimerTrigger} />
+        </div>
+      )}
 
       {/* Info Banner when in View-Only Preview Mode */}
       {!isCurrentDayWorkout && (
@@ -695,10 +867,19 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                           key={exItem.id}
                           exerciseItem={exItem}
                           workoutLogId={workoutLogId}
+                          ensureWorkoutLogId={ensureWorkoutLogId}
                           savedSetsMap={savedSetsMap}
                           getLocationClass={getLocationClass}
                           getDifficultyClass={getDifficultyClass}
                           onOpenDetail={(name) => setSelectedDetailExerciseName(name)}
+                          onSetCountDelta={(delta) => {
+                            setFinishNotice(null);
+                            setLoggedSetCount((c) => Math.max(0, c + delta));
+                            if (delta > 0) {
+                              setShowRestTimer(true);
+                              setRestTimerTrigger((t) => t + 1);
+                            }
+                          }}
                         />
                       ) : (
                         <ExerciseReadOnlyCard
@@ -717,6 +898,92 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
           })}
         </div>
       )}
+
+      {/* Quit Workout Confirmation Modal */}
+      <PortalModal
+        isOpen={showQuitConfirm}
+        onClose={() => setShowQuitConfirm(false)}
+        labelledBy="quit-workout-title"
+        zIndex={1250}
+        align="center"
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          style={{
+            backgroundColor: '#FFFFFF',
+            borderRadius: 24,
+            padding: '26px 24px',
+            width: '100%',
+            maxWidth: 380,
+            boxShadow: '0 20px 40px rgba(0,0,0,0.16)',
+            textAlign: 'center',
+          }}
+        >
+          <h2 id="quit-workout-title" style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
+            Quit Workout?
+          </h2>
+          <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 22px', lineHeight: 1.5 }}>
+            {loggedSetCount > 0
+              ? `You have ${loggedSetCount} saved ${loggedSetCount === 1 ? 'set' : 'sets'} logged in this session.`
+              : 'No sets have been logged yet.'}
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {loggedSetCount > 0 && (
+              <button
+                type="button"
+                onClick={() => handleConfirmQuit('save_exit')}
+                style={{
+                  width: '100%',
+                  height: 46,
+                  borderRadius: 14,
+                  backgroundColor: '#5C8D89',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  fontSize: 14.5,
+                  fontWeight: 650,
+                  cursor: 'pointer',
+                }}
+              >
+                Save Progress &amp; Finish
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => handleConfirmQuit('discard')}
+              style={{
+                width: '100%',
+                height: 46,
+                borderRadius: 14,
+                backgroundColor: '#FEE2E2',
+                color: '#DC2626',
+                border: 'none',
+                fontSize: 14.5,
+                fontWeight: 650,
+                cursor: 'pointer',
+              }}
+            >
+              Discard Session
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowQuitConfirm(false)}
+              style={{
+                width: '100%',
+                height: 44,
+                borderRadius: 14,
+                backgroundColor: '#F3F4F6',
+                color: '#374151',
+                border: 'none',
+                fontSize: 14,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              Keep Training
+            </button>
+          </div>
+        </div>
+      </PortalModal>
     </div>
   );
 };
@@ -727,11 +994,22 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 const ExerciseWorkoutItem: React.FC<{
   exerciseItem: UserWorkoutExercise;
   workoutLogId: string | null;
+  ensureWorkoutLogId: () => Promise<string | null>;
   savedSetsMap: Record<string, SetRecord[]>;
   getLocationClass: (loc?: string) => string;
   getDifficultyClass: (diff?: string) => string;
   onOpenDetail: (name: string) => void;
-}> = ({ exerciseItem, workoutLogId: initialWorkoutLogId, savedSetsMap, getLocationClass, getDifficultyClass, onOpenDetail }) => {
+  onSetCountDelta: (delta: number) => void;
+}> = ({
+  exerciseItem,
+  workoutLogId: initialWorkoutLogId,
+  ensureWorkoutLogId,
+  savedSetsMap,
+  getLocationClass,
+  getDifficultyClass,
+  onOpenDetail,
+  onSetCountDelta,
+}) => {
   const ex = exerciseItem.exercise;
   const exName = ex?.exercise_name || ex?.name || 'Exercise';
   const isTimer = ex?.tracking_type === 'timer';
@@ -744,21 +1022,20 @@ const ExerciseWorkoutItem: React.FC<{
     }
   }, [initialWorkoutLogId]);
 
-  // State for sets (Populate from savedSetsMap if available today)
+  // State for sets (Populate from savedSetsMap if available today, otherwise match template target_sets)
   const [sets, setSets] = useState<SetRecord[]>(() => {
     const existing = savedSetsMap[exerciseItem.exercise_id];
     if (existing && existing.length > 0) {
       return existing;
     }
-    return [
-      {
-        setNumber: 1,
-        weight: exerciseItem.default_weight_kg || 0,
-        reps: exerciseItem.target_reps || 10,
-        timeSeconds: 0,
-        isCompleted: false,
-      },
-    ];
+    const targetCount = Math.max(1, exerciseItem.target_sets || 3);
+    return Array.from({ length: targetCount }, (_, idx) => ({
+      setNumber: idx + 1,
+      weight: exerciseItem.default_weight_kg || 0,
+      reps: exerciseItem.target_reps || 10,
+      timeSeconds: isTimer ? exerciseItem.target_time_seconds || 60 : 0,
+      isCompleted: false,
+    }));
   });
 
   useEffect(() => {
@@ -787,7 +1064,14 @@ const ExerciseWorkoutItem: React.FC<{
 
   const handleUpdateSet = (index: number, updated: Partial<SetRecord>) => {
     setSets((prev) =>
-      prev.map((s, idx) => (idx === index ? { ...s, ...updated } : s))
+      prev.map((s, idx) => {
+        if (idx !== index) return s;
+        const next = { ...s, ...updated };
+        if (s.isCompleted && updated.hasUnsavedChanges === undefined && updated.isCompleted === undefined) {
+          next.hasUnsavedChanges = true;
+        }
+        return next;
+      })
     );
   };
 
@@ -796,6 +1080,7 @@ const ExerciseWorkoutItem: React.FC<{
     if (set1 && set1.id) {
       try {
         await supabase.from('workout_log_sets').delete().eq('id', set1.id);
+        onSetCountDelta(-1);
       } catch (err) {
         console.error('Error deleting reset set from Supabase:', err);
       }
@@ -803,7 +1088,16 @@ const ExerciseWorkoutItem: React.FC<{
 
     setSets((prev) =>
       prev.map((s, idx) =>
-        idx === 0 ? { setNumber: 1, weight: 0, reps: 10, timeSeconds: 0, isCompleted: false } : s
+        idx === 0
+          ? {
+              setNumber: 1,
+              weight: exerciseItem.default_weight_kg || 0,
+              reps: exerciseItem.target_reps || 10,
+              timeSeconds: exerciseItem.target_time_seconds || 0,
+              isCompleted: false,
+              hasUnsavedChanges: false,
+            }
+          : s
       )
     );
   };
@@ -816,6 +1110,7 @@ const ExerciseWorkoutItem: React.FC<{
     if (setToRemove.id) {
       try {
         await supabase.from('workout_log_sets').delete().eq('id', setToRemove.id);
+        onSetCountDelta(-1);
       } catch (err) {
         console.error('Failed to delete set record:', err);
       }
@@ -831,35 +1126,34 @@ const ExerciseWorkoutItem: React.FC<{
     const s = sets[index];
     if (!s) return;
 
-    let targetLogId = activeWorkoutLogId;
-
-    // Ensure workout_logs session exists
-    if (!targetLogId) {
+    // If set was already persisted and is being updated
+    if (s.id) {
       try {
-        const { data: { session } } = await supabase.auth.getSession();
-        const now = new Date();
-        const { data: newLog, error: logErr } = await supabase
-          .from('workout_logs')
-          .insert({
-            user_id: session?.user?.id || null,
-            template_id: (exerciseItem as any).template_id || null,
-            template_name: 'Workout Routine',
-            day_name: 'Training Day',
-            start_time: now.toISOString(),
-            status: 'in_progress'
+        const { error } = await supabase
+          .from('workout_log_sets')
+          .update({
+            weight_kg: s.weight,
+            reps_completed: isTimer ? null : s.reps,
+            duration_seconds: isTimer ? s.timeSeconds : null,
           })
-          .select()
-          .single();
+          .eq('id', s.id);
 
-        if (logErr) {
-          console.error('Auto-create workout_log error:', logErr);
-        } else if (newLog) {
-          targetLogId = newLog.id;
-          setActiveWorkoutLogId(newLog.id);
+        if (error) {
+          console.error('Supabase set update error:', error);
+          alert(`Failed to update set: ${error.message}`);
+          throw error;
         }
+
+        handleUpdateSet(index, { isCompleted: true, hasUnsavedChanges: false });
       } catch (err) {
-        console.error('Failed to auto-create workout log:', err);
+        console.error('Failed to update set log:', err);
       }
+      return;
+    }
+
+    let targetLogId = activeWorkoutLogId || (await ensureWorkoutLogId());
+    if (targetLogId && targetLogId !== activeWorkoutLogId) {
+      setActiveWorkoutLogId(targetLogId);
     }
 
     if (!targetLogId) {
@@ -888,7 +1182,8 @@ const ExerciseWorkoutItem: React.FC<{
         throw error;
       }
 
-      handleUpdateSet(index, { id: data.id, isCompleted: true });
+      handleUpdateSet(index, { id: data.id, isCompleted: true, hasUnsavedChanges: false });
+      onSetCountDelta(1);
     } catch (err) {
       console.error('Failed to save set log:', err);
     }
@@ -950,7 +1245,7 @@ const ExerciseWorkoutItem: React.FC<{
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {sets.map((set, idx) => (
           <CompactSetCard
-            key={`set_${set.setNumber}`}
+            key={set.id || `set_${idx}_${set.setNumber}`}
             set={set}
             isTimer={isTimer}
             isSet1={idx === 0}
@@ -1008,21 +1303,33 @@ const CompactSetCard: React.FC<{
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  // Compact Digital Timer State
+  // Compact Digital Timer State (timestamp-based, side-effect free)
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(set.timeSeconds);
+  const timerStartRef = useRef<number | null>(null);
+  const onUpdateRef = useRef(onUpdate);
+  onUpdateRef.current = onUpdate;
 
   useEffect(() => {
-    let interval: any = null;
-    if (timerRunning) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => {
-          const next = prev + 1;
-          onUpdate({ timeSeconds: next });
-          return next;
-        });
-      }, 1000);
+    if (!timerRunning) {
+      setTimerSeconds(set.timeSeconds);
     }
+  }, [set.timeSeconds, timerRunning]);
+
+  useEffect(() => {
+    if (!timerRunning) {
+      timerStartRef.current = null;
+      return;
+    }
+
+    timerStartRef.current = Date.now() - timerSeconds * 1000;
+    const interval = setInterval(() => {
+      if (timerStartRef.current === null) return;
+      const next = Math.max(0, Math.floor((Date.now() - timerStartRef.current) / 1000));
+      setTimerSeconds(next);
+      onUpdateRef.current({ timeSeconds: next });
+    }, 250);
+
     return () => clearInterval(interval);
   }, [timerRunning]);
 
@@ -1073,8 +1380,17 @@ const CompactSetCard: React.FC<{
             Set {set.setNumber}
           </span>
           {set.isCompleted && (
-            <span style={{ fontSize: 12, fontWeight: 650, color: '#16A34A', backgroundColor: '#DCFCE7', padding: '2px 8px', borderRadius: 10 }}>
-              ✓ Saved to Database
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 650,
+                color: set.hasUnsavedChanges ? '#B45309' : '#16A34A',
+                backgroundColor: set.hasUnsavedChanges ? '#FEF3C7' : '#DCFCE7',
+                padding: '2px 8px',
+                borderRadius: 10,
+              }}
+            >
+              {set.hasUnsavedChanges ? 'Unsaved Edits' : '✓ Saved to Database'}
             </span>
           )}
         </div>
@@ -1257,21 +1573,31 @@ const CompactSetCard: React.FC<{
         </div>
       </div>
 
-      {/* Save Set Button with Visual Feedback & Unclickable State */}
+      {/* Save / Update Set Button */}
       <button
         type="button"
-        disabled={set.isCompleted || isSaving}
+        disabled={(set.isCompleted && !set.hasUnsavedChanges) || isSaving}
         onClick={handleSaveClick}
         style={{
           width: '100%',
           height: 44,
           borderRadius: 14,
-          backgroundColor: set.isCompleted ? '#DCFCE7' : (isSaving ? '#E5E7EB' : '#5C8D89'),
-          color: set.isCompleted ? '#16A34A' : (isSaving ? '#6B7280' : '#FFFFFF'),
-          border: `1.5px solid ${set.isCompleted ? '#86EFAC' : 'transparent'}`,
+          backgroundColor:
+            set.isCompleted && !set.hasUnsavedChanges
+              ? '#DCFCE7'
+              : isSaving
+              ? '#E5E7EB'
+              : '#5C8D89',
+          color:
+            set.isCompleted && !set.hasUnsavedChanges
+              ? '#16A34A'
+              : isSaving
+              ? '#6B7280'
+              : '#FFFFFF',
+          border: `1.5px solid ${set.isCompleted && !set.hasUnsavedChanges ? '#86EFAC' : 'transparent'}`,
           fontSize: 14,
           fontWeight: 650,
-          cursor: (set.isCompleted || isSaving) ? 'default' : 'pointer',
+          cursor: (set.isCompleted && !set.hasUnsavedChanges) || isSaving ? 'default' : 'pointer',
           transition: 'all 200ms ease',
           display: 'flex',
           alignItems: 'center',
@@ -1279,7 +1605,7 @@ const CompactSetCard: React.FC<{
           gap: 8,
         }}
       >
-        {set.isCompleted ? (
+        {set.isCompleted && !set.hasUnsavedChanges ? (
           <>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
               <polyline points="20 6 9 17 4 12" />
@@ -1287,7 +1613,9 @@ const CompactSetCard: React.FC<{
             <span>Saved to Database</span>
           </>
         ) : isSaving ? (
-          <span>Saving to Supabase...</span>
+          <span>Saving...</span>
+        ) : set.isCompleted && set.hasUnsavedChanges ? (
+          <span>Update Set {set.setNumber}</span>
         ) : (
           <span>Complete Set {set.setNumber}</span>
         )}

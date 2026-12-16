@@ -122,7 +122,12 @@ export async function saveMealEntry(
     .select('calories, protein, carbs, fat')
     .eq('nutrition_log_id', nutritionLogId);
 
-  if (!mealsErr && allMeals) {
+  if (mealsErr) {
+    console.error('Error fetching meal entries to re-sum nutrition_logs:', mealsErr);
+    throw mealsErr;
+  }
+
+  if (allMeals) {
     const authoritativeTotals = allMeals.reduce(
       (acc, m) => ({
         calories: acc.calories + (Number(m.calories) || 0),
@@ -150,6 +155,37 @@ export async function saveMealEntry(
   }
 
   return meal;
+}
+
+/**
+ * Fetches recent distinct meal entries for Quick Re-Log.
+ */
+export async function getRecentMealEntries(userId: string, limit = 6): Promise<MealEntry[]> {
+  if (!userId) return [];
+  try {
+    const { data, error } = await supabase
+      .from('meal_entries')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(Math.max(limit * 4, 24));
+
+    if (error || !data) return [];
+
+    const seen = new Set<string>();
+    const distinct: MealEntry[] = [];
+    for (const entry of data as MealEntry[]) {
+      const key = (entry.raw_text || '').trim().toLowerCase();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      distinct.push(entry);
+      if (distinct.length >= limit) break;
+    }
+    return distinct;
+  } catch (err) {
+    console.warn('Failed to load recent meal entries:', err);
+    return [];
+  }
 }
 
 /**

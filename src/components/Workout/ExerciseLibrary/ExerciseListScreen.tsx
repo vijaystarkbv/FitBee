@@ -67,7 +67,7 @@ export const ExerciseListScreen: React.FC<ExerciseListScreenProps> = ({
           <span className="exlib-count-badge">{exercises.length} Exercises</span>
         </div>
         <p className="exlib-subtitle">
-          Showing {difficulty} level exercises from master blueprint
+          Showing {difficulty} level exercises
         </p>
       </div>
 

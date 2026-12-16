@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ExerciseLibraryFlow } from './ExerciseLibrary/ExerciseLibraryFlow';
 import { CreateTemplateFlow } from './CreateTemplateFlow';
 import { WorkoutExecutionScreen } from './WorkoutExecutionScreen';
 import { ExtraWorkoutFlow } from './ExtraWorkoutFlow';
 import { DailyWalkingCard } from './DailyWalkingCard';
+import { DeleteTemplateModal } from './DeleteTemplateModal';
 import { supabase } from '../../services/supabaseClient';
 import { WorkoutTemplate, WorkoutTemplateDay, Profile } from '../../types/database.types';
 import './ExerciseLibrary/exerciseLibrary.css';
@@ -11,28 +12,80 @@ import './ExerciseLibrary/exerciseLibrary.css';
 interface WorkoutPageProps {
   profile?: Profile | null;
   onBackToHome?: () => void;
+  resetSignal?: number;
+  initialShortcut?: 'walking' | null;
+  onConsumeShortcut?: () => void;
 }
 
 interface TemplateWithDays extends WorkoutTemplate {
   workout_template_days?: WorkoutTemplateDay[];
 }
 
-export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, onBackToHome }) => {
+export const WorkoutPage: React.FC<WorkoutPageProps> = ({
+  profile: propProfile,
+  onBackToHome,
+  resetSignal = 0,
+  initialShortcut = null,
+  onConsumeShortcut,
+}) => {
   const [profile, setProfile] = useState<Profile | null>(propProfile || null);
+  const profileRef = useRef<Profile | null>(propProfile || null);
+  const walkingSectionRef = useRef<HTMLDivElement>(null);
   const [inLibrary, setInLibrary] = useState(false);
   const [isExtraWorkout, setIsExtraWorkout] = useState(false);
   const [isCreatingTemplate, setIsCreatingTemplate] = useState(false);
   const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  
+  const [deletingTemplate, setDeletingTemplate] = useState<TemplateWithDays | null>(null);
+
   const [templates, setTemplates] = useState<TemplateWithDays[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (propProfile) {
+      setProfile(propProfile);
+      profileRef.current = propProfile;
+    }
+  }, [propProfile]);
+
+  useEffect(() => {
+    if (resetSignal > 0) {
+      setInLibrary(false);
+      setIsExtraWorkout(false);
+      setIsCreatingTemplate(false);
+      setEditingTemplateId(null);
+      setActiveTemplateId(null);
+      setOpenMenuId(null);
+      setDeletingTemplate(null);
+    }
+  }, [resetSignal]);
+
+  useEffect(() => {
+    if (initialShortcut === 'walking') {
+      setInLibrary(false);
+      setIsExtraWorkout(false);
+      setIsCreatingTemplate(false);
+      setEditingTemplateId(null);
+      setActiveTemplateId(null);
+      setOpenMenuId(null);
+      setDeletingTemplate(null);
+      const timer = setTimeout(() => {
+        walkingSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        onConsumeShortcut?.();
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [initialShortcut, onConsumeShortcut]);
 
   const fetchTemplates = useCallback(async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
+      if (!session?.user) {
+        setTemplates([]);
+        return;
+      }
 
       const { data, error } = await supabase
         .from('workout_templates')
@@ -50,13 +103,17 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, 
         console.error('Error fetching templates:', error);
       }
 
-      if (!profile) {
+      if (!profileRef.current) {
         const { data: profData } = await supabase
           .from('profiles')
           .select('*')
           .eq('id', session.user.id)
           .maybeSingle();
-        if (profData) setProfile(profData as Profile);
+        if (profData) {
+          const typedProfile = profData as Profile;
+          profileRef.current = typedProfile;
+          setProfile(typedProfile);
+        }
       }
 
       setTemplates(data || []);
@@ -65,7 +122,7 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, 
     } finally {
       setLoading(false);
     }
-  }, [profile]);
+  }, []);
 
   useEffect(() => {
     fetchTemplates();
@@ -189,7 +246,9 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, 
       </div>
 
       {/* ── Daily Walking Activity Tracking ── */}
-      <DailyWalkingCard profile={profile} />
+      <div ref={walkingSectionRef}>
+        <DailyWalkingCard profile={profile} />
+      </div>
 
       <div style={{ marginTop: 32, marginBottom: 16 }}>
         <h3 style={{ fontSize: 18, fontWeight: 600, color: '#1F2937' }}>My Templates</h3>
@@ -294,6 +353,30 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, 
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                       Edit Template
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpenMenuId(null);
+                        setDeletingTemplate(template);
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '10px 16px',
+                        textAlign: 'left',
+                        border: 'none',
+                        backgroundColor: 'transparent',
+                        color: '#DC2626',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                      }}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                      Delete Routine
+                    </button>
                   </div>
                 )}
               </div>
@@ -302,8 +385,8 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, 
         </div>
       )}
 
-      {/* Create New Template Card - Only shown when user has no templates */}
-      {templates.length === 0 && (
+      {/* Create New Template Card - Only shown after loading when user has no active routine */}
+      {!loading && templates.length === 0 && (
         <div className="workout-entry-card" style={{ border: '2px dashed #E5E7EB', backgroundColor: 'transparent', boxShadow: 'none' }} onClick={() => setIsCreatingTemplate(true)} role="button" tabIndex={0}>
           <div className="workout-entry-icon" style={{ backgroundColor: '#F3F4F6', color: '#6B7280' }}>
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -316,6 +399,18 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({ profile: propProfile, 
             <p className="workout-entry-desc" style={{ color: '#9CA3AF' }}>Build a custom workout routine</p>
           </div>
         </div>
+      )}
+
+      {deletingTemplate && (
+        <DeleteTemplateModal
+          templateId={deletingTemplate.id}
+          templateName={deletingTemplate.name}
+          onClose={() => setDeletingTemplate(null)}
+          onDeleted={() => {
+            setDeletingTemplate(null);
+            fetchTemplates();
+          }}
+        />
       )}
     </div>
   );

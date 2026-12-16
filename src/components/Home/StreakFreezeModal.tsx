@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PortalModal } from '../common/PortalModal';
 
 interface StreakFreezeModalProps {
   missedDateStr: string;
@@ -15,7 +16,6 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
 }) => {
   const [submitting, setSubmitting] = useState(false);
 
-  // Format date string (YYYY-MM-DD) for display
   const formattedDate = (() => {
     try {
       const parts = missedDateStr.split('-');
@@ -23,9 +23,7 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
         const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
         return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
       }
-    } catch (e) {
-      // fallback
-    }
+    } catch (_) {}
     return missedDateStr;
   })();
 
@@ -48,27 +46,7 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="streak-freeze-title"
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(31, 41, 55, 0.45)',
-        backdropFilter: 'blur(5px)',
-        WebkitBackdropFilter: 'blur(5px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-        animation: 'fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
-    >
+    <PortalModal labelledBy="streak-freeze-title" onClose={submitting ? undefined : handleDecline}>
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -76,13 +54,14 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           padding: '28px 24px',
           maxWidth: 400,
           width: '100%',
+          maxHeight: '90dvh',
+          overflowY: 'auto',
           boxShadow: '0 24px 48px rgba(0, 0, 0, 0.14)',
           border: '1px solid #E8E8E6',
           textAlign: 'center',
           animation: 'scaleIn 220ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
-        {/* Ice / Freeze Icon Badge */}
         <div
           style={{
             width: 64,
@@ -101,7 +80,6 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           ❄️
         </div>
 
-        {/* Title */}
         <h2
           id="streak-freeze-title"
           style={{
@@ -115,7 +93,6 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           Keep your streak going?
         </h2>
 
-        {/* Explanation */}
         <p
           style={{
             fontSize: 14,
@@ -131,7 +108,6 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           available. Using one will protect your progress and preserve your current streak.
         </p>
 
-        {/* Freeze Resource Card */}
         <div
           style={{
             backgroundColor: '#F0F6FF',
@@ -164,7 +140,6 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           </span>
         </div>
 
-        {/* Action Buttons */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <button
             type="button"
@@ -215,6 +190,6 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </PortalModal>
   );
 };

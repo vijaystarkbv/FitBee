@@ -8,6 +8,7 @@ import {
   registerPushSubscription,
   getNotificationPermissionState,
 } from '../../services/pushNotificationService';
+import { supabase } from '../../services/supabaseClient';
 
 interface NotificationDevEvaluatorProps {
   profile: Profile;
@@ -61,11 +62,17 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
         },
       };
 
+      const { data: { session } } = await supabase.auth.getSession();
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (session?.access_token) {
+        headers['Authorization'] = `Bearer ${session.access_token}`;
+      }
+
       let res: Response;
       try {
         res = await fetch('/api/notifications/evaluate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(requestBody),
         });
         if (!res.ok && res.status === 404) {
@@ -74,7 +81,7 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
       } catch {
         res = await fetch('https://fitbee.veyro.workers.dev/api/notifications/evaluate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify(requestBody),
         });
       }

@@ -208,7 +208,8 @@ export function calculateNutritionTargetsScore(
   const burn = Math.max(0, walkingBurnCalories || 0);
   const netCalories = Math.max(0, foodCal - burn);
 
-  const caloriesScore = calculateMetricProximityScore(netCalories, targetCal);
+  // Evaluate calorie adherence strictly on food intake; walking burn is tracked separately.
+  const caloriesScore = calculateMetricProximityScore(foodCal, targetCal);
   const proteinScore = calculateMetricProximityScore(actual.protein || 0, targetP);
   const carbsScore = calculateMetricProximityScore(actual.carbs || 0, targetC);
   const fatScore = calculateMetricProximityScore(actual.fat || 0, targetF);
@@ -426,7 +427,8 @@ export function calculateWeeklyAverages(
 export async function fetchNutritionLogsRange(
   userId: string,
   startDateStr: string,
-  endDateStr: string
+  endDateStr: string,
+  throwOnError = false
 ): Promise<Record<string, NutritionLog>> {
   const { data, error } = await supabase
     .from('nutrition_logs')
@@ -437,6 +439,7 @@ export async function fetchNutritionLogsRange(
 
   if (error) {
     console.error('Error fetching nutrition logs range:', error);
+    if (throwOnError) throw error;
     return {};
   }
 
@@ -504,7 +507,19 @@ export function buildMonthWeeklySummaries(
     });
 
     const weekLogs = daySummaries.map((d) => d.log);
-    const avgs = calculateWeeklyAverages(weekLogs, targets);
+    const effectiveTargets = profile
+      ? (() => {
+          const dayTargets = days.map((d) => getUserNutritionTargets(profile, formatDateKey(d)));
+          const n = dayTargets.length || 1;
+          return {
+            calories: Math.round(dayTargets.reduce((s, t) => s + t.calories, 0) / n),
+            protein: Math.round(dayTargets.reduce((s, t) => s + t.protein, 0) / n),
+            carbs: Math.round(dayTargets.reduce((s, t) => s + t.carbs, 0) / n),
+            fat: Math.round(dayTargets.reduce((s, t) => s + t.fat, 0) / n),
+          };
+        })()
+      : targets;
+    const avgs = calculateWeeklyAverages(weekLogs, effectiveTargets);
 
     // Friendly date label (e.g. "Sep 1 – Sep 6")
     const startMonthStr = monday.toLocaleDateString('en-US', { month: 'short' });

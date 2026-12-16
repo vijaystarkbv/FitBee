@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../../services/supabaseClient';
+import { PortalModal } from '../common/PortalModal';
 
 interface DeleteTemplateModalProps {
   templateId: string;
@@ -31,8 +32,10 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
 
       const logIds = (logs || []).map((l: any) => l.id);
       if (logIds.length > 0) {
-        await supabase.from('workout_log_sets').delete().in('workout_log_id', logIds);
-        await supabase.from('workout_logs').delete().in('id', logIds);
+        const { error: setsErr } = await supabase.from('workout_log_sets').delete().in('workout_log_id', logIds);
+        if (setsErr) throw setsErr;
+        const { error: logsErr } = await supabase.from('workout_logs').delete().in('id', logIds);
+        if (logsErr) throw logsErr;
       }
 
       // 2. Fetch template days
@@ -43,12 +46,15 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
 
       const dayIds = (days || []).map((d: any) => d.id);
       if (dayIds.length > 0) {
-        await supabase.from('workout_template_exercises').delete().in('template_day_id', dayIds);
-        await supabase.from('workout_template_days').delete().in('id', dayIds);
+        const { error: exErr } = await supabase.from('workout_template_exercises').delete().in('template_day_id', dayIds);
+        if (exErr) throw exErr;
+        const { error: daysErr } = await supabase.from('workout_template_days').delete().in('id', dayIds);
+        if (daysErr) throw daysErr;
       }
 
       // 3. Delete template row
-      await supabase.from('workout_templates').delete().eq('id', templateId);
+      const { error: tmplErr } = await supabase.from('workout_templates').delete().eq('id', templateId);
+      if (tmplErr) throw tmplErr;
 
       onDeleted();
     } catch (err) {
@@ -63,10 +69,11 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
   const handleSoftDelete = async () => {
     setLoading(true);
     try {
-      await supabase
+      const { error: softErr } = await supabase
         .from('workout_templates')
         .update({ deleted_at: new Date().toISOString() })
         .eq('id', templateId);
+      if (softErr) throw softErr;
 
       onDeleted();
     } catch (err) {
@@ -78,20 +85,14 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-        animation: 'fadeIn 200ms ease-out',
+    <PortalModal
+      isOpen={true}
+      onClose={() => {
+        if (!loading) onClose();
       }}
-      onClick={onClose}
+      labelledBy="delete-template-modal-title"
+      zIndex={1250}
+      align="center"
     >
       <div
         style={{
@@ -131,11 +132,11 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
               </svg>
             </div>
 
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
-              Delete Workout Logs?
+            <h2 id="delete-template-modal-title" style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
+              Delete Routine?
             </h2>
             <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 24px', lineHeight: 1.5 }}>
-              Would you want your workout save logs to be deleted along with the template?
+              Do you want your saved workout logs deleted along with this template?
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
@@ -156,7 +157,7 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)',
                 }}
               >
-                Yes
+                Yes, delete routine &amp; logs
               </button>
 
               {/* No */}
@@ -175,7 +176,25 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   cursor: 'pointer',
                 }}
               >
-                No
+                No, keep my workout logs
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                style={{
+                  width: '100%',
+                  height: 42,
+                  borderRadius: 14,
+                  backgroundColor: 'transparent',
+                  color: '#6B7280',
+                  fontSize: 14,
+                  fontWeight: 600,
+                  border: 'none',
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
               </button>
             </div>
           </>
@@ -331,6 +350,6 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
           </>
         )}
       </div>
-    </div>
+    </PortalModal>
   );
 };

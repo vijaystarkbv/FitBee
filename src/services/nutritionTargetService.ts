@@ -57,20 +57,41 @@ function saveLocalProgressUpdates(userId: string, updates: NutritionProgressUpda
  * Synchronously resolves the nutrition target version active on a specific date from local cache.
  * Falls back to profile target_* if no versioned record is found in cache.
  */
+function toLocalDateStr(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function resolveTargetDateStr(targetDate: Date | string): string {
+  if (typeof targetDate === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}/.test(targetDate)) return targetDate.slice(0, 10);
+    const parsed = new Date(targetDate);
+    return isNaN(parsed.getTime()) ? toLocalDateStr(clock.now()) : toLocalDateStr(parsed);
+  }
+  return toLocalDateStr(targetDate);
+}
+
 export function getActiveTargetForDateSync(
   userId: string,
   targetDate?: Date | string,
   fallbackProfile?: Profile | null
 ): { calories: number; protein: number; carbs: number; fat: number; versionId?: string } {
   if (targetDate && userId) {
-    const dateObj = typeof targetDate === 'string' ? new Date(targetDate) : targetDate;
+    const targetDateStr = resolveTargetDateStr(targetDate);
     const localVersions = getLocalTargetVersions(userId);
-    const matchingLocal = localVersions.find((v) => {
-      const fromTime = new Date(v.effective_from).getTime();
-      const toTime = v.effective_to ? new Date(v.effective_to).getTime() : Infinity;
-      const checkTime = dateObj.getTime();
-      return checkTime >= fromTime && checkTime <= toTime;
-    });
+    const sorted = [...localVersions].sort(
+      (a, b) => new Date(a.effective_from).getTime() - new Date(b.effective_from).getTime()
+    );
+    let matchingLocal: NutritionTargetVersion | undefined;
+    for (const v of sorted) {
+      const fromStr = toLocalDateStr(new Date(v.effective_from));
+      const toStr = v.effective_to ? toLocalDateStr(new Date(v.effective_to)) : null;
+      if (targetDateStr >= fromStr && (!toStr || targetDateStr < toStr)) {
+        matchingLocal = v;
+      }
+    }
 
     if (matchingLocal) {
       return {
@@ -85,14 +106,14 @@ export function getActiveTargetForDateSync(
 
   if (fallbackProfile && fallbackProfile.target_calories) {
     return {
-      calories: Number(fallbackProfile.target_calories) || (fallbackProfile.onboarding_completed ? 0 : 2500),
-      protein: Number(fallbackProfile.target_protein) || (fallbackProfile.onboarding_completed ? 0 : 140),
-      carbs: Number(fallbackProfile.target_carbs) || (fallbackProfile.onboarding_completed ? 0 : 320),
-      fat: Number(fallbackProfile.target_fat) || (fallbackProfile.onboarding_completed ? 0 : 65),
+      calories: Number(fallbackProfile.target_calories) || (fallbackProfile.onboarding_completed ? 0 : 2000),
+      protein: Number(fallbackProfile.target_protein) || (fallbackProfile.onboarding_completed ? 0 : 120),
+      carbs: Number(fallbackProfile.target_carbs) || (fallbackProfile.onboarding_completed ? 0 : 250),
+      fat: Number(fallbackProfile.target_fat) || (fallbackProfile.onboarding_completed ? 0 : 55),
     };
   }
 
-  return { calories: 2500, protein: 140, carbs: 320, fat: 65 };
+  return { calories: 2000, protein: 120, carbs: 250, fat: 55 };
 }
 
 /**
@@ -105,17 +126,23 @@ export async function getActiveTargetForDate(
   targetDate: Date | string,
   fallbackProfile?: Profile | null
 ): Promise<{ calories: number; protein: number; carbs: number; fat: number; versionId?: string }> {
-  const dateObj = typeof targetDate === 'string' ? new Date(targetDate) : targetDate;
-  const isoDate = dateObj.toISOString();
+  const targetDateStr = resolveTargetDateStr(targetDate);
+  const [y, m, d] = targetDateStr.split('-').map(Number);
+  const endOfTargetDayIso = new Date(y, (m || 1) - 1, d || 1, 23, 59, 59, 999).toISOString();
 
-  // 1. Try local cache first for instant resolution
+  // 1. Try local cache with date-string boundary matching
   const localVersions = getLocalTargetVersions(userId);
-  const matchingLocal = localVersions.find((v) => {
-    const fromTime = new Date(v.effective_from).getTime();
-    const toTime = v.effective_to ? new Date(v.effective_to).getTime() : Infinity;
-    const checkTime = dateObj.getTime();
-    return checkTime >= fromTime && checkTime <= toTime;
-  });
+  const sortedLocal = [...localVersions].sort(
+    (a, b) => new Date(a.effective_from).getTime() - new Date(b.effective_from).getTime()
+  );
+  let matchingLocal: NutritionTargetVersion | undefined;
+  for (const v of sortedLocal) {
+    const fromStr = toLocalDateStr(new Date(v.effective_from));
+    const toStr = v.effective_to ? toLocalDateStr(new Date(v.effective_to)) : null;
+    if (targetDateStr >= fromStr && (!toStr || targetDateStr < toStr)) {
+      matchingLocal = v;
+    }
+  }
 
   if (matchingLocal) {
     return {
@@ -133,8 +160,8 @@ export async function getActiveTargetForDate(
       .from('nutrition_target_versions')
       .select('*')
       .eq('user_id', userId)
-      .lte('effective_from', isoDate)
-      .or(`effective_to.is.null,effective_to.gte.${isoDate}`)
+      .lte('effective_from', endOfTargetDayIso)
+      .or(`effective_to.is.null,effective_to.gte.${endOfTargetDayIso}`)
       .order('effective_from', { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -229,6 +256,12 @@ export async function createTargetVersion(
 
     if (!error && data) {
       newVersion.id = data.id;
+      const syncedLocal = getLocalTargetVersions(userId);
+      const targetIdx = syncedLocal.findIndex((v) => v.effective_from === newVersion.effective_from && v.source === newVersion.source);
+      if (targetIdx !== -1) {
+        syncedLocal[targetIdx].id = data.id;
+        saveLocalTargetVersions(userId, syncedLocal);
+      }
     }
 
     // 3. Keep profiles table synchronized
@@ -340,6 +373,12 @@ export async function recordProgressUpdate(
 
     if (!error && data) {
       record.id = data.id;
+      const syncedLocal = getLocalProgressUpdates(userId);
+      const idx = syncedLocal.findIndex((p) => p.recorded_at === record.recorded_at && p.weight_kg === record.weight_kg);
+      if (idx !== -1) {
+        syncedLocal[idx].id = data.id;
+        saveLocalProgressUpdates(userId, syncedLocal);
+      }
     }
   } catch (err) {
     console.warn('Supabase progress update save failed, stored locally:', err);
@@ -356,18 +395,9 @@ export async function getRecentProgressUpdates(
   userId: string,
   limit = 6
 ): Promise<NutritionProgressUpdate[]> {
-  // 1. Check local cache
-  const local = getLocalProgressUpdates(userId);
-  if (local.length > 0) {
-    // Sort descending by recorded_at, take limit, then reverse to chronological
-    const sorted = [...local].sort(
-      (a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime()
-    );
-    const sliced = sorted.slice(0, limit);
-    return sliced.reverse(); // oldest -> newest
-  }
+  if (!userId) return [];
 
-  // 2. Query Supabase
+  // 1. Query Supabase first so multi-device / backend changes are authoritative
   try {
     const { data, error } = await supabase
       .from('nutrition_progress_updates')
@@ -376,12 +406,28 @@ export async function getRecentProgressUpdates(
       .order('recorded_at', { ascending: false })
       .limit(limit);
 
-    if (!error && data && data.length > 0) {
-      const records = (data as NutritionProgressUpdate[]).reverse(); // oldest -> newest
-      saveLocalProgressUpdates(userId, data);
-      return records;
+    if (!error && data) {
+      const dbRecords = (data as NutritionProgressUpdate[]).slice();
+      // Preserve any unsynced offline-only records
+      const localUnsynced = getLocalProgressUpdates(userId).filter(
+        (lp) => typeof lp.id === 'string' && lp.id.startsWith('prog_') && !dbRecords.some((d) => d.recorded_at === lp.recorded_at)
+      );
+      const combined = [...dbRecords, ...localUnsynced]
+        .sort((a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime())
+        .slice(0, limit);
+      saveLocalProgressUpdates(userId, combined);
+      return combined.slice().reverse(); // oldest -> newest
     }
   } catch (_) {}
+
+  // 2. Fallback to local cache when offline or Supabase unreachable
+  const local = getLocalProgressUpdates(userId);
+  if (local.length > 0) {
+    const sorted = [...local].sort(
+      (a, b) => new Date(b.recorded_at).getTime() - new Date(a.recorded_at).getTime()
+    );
+    return sorted.slice(0, limit).reverse();
+  }
 
   return [];
 }
@@ -440,17 +486,26 @@ export async function getDaysSinceLastWeightUpdate(
   profileOrDate?: Profile | string | null
 ): Promise<number> {
   const currentNow = clock.now();
-
-  // Check progress updates first
-  const updates = getLocalProgressUpdates(userId);
   let lastTimestamp: number | null = null;
 
-  if (updates.length > 0) {
-    lastTimestamp = new Date(updates[0].recorded_at).getTime();
-  } else if (typeof profileOrDate === 'string') {
-    lastTimestamp = new Date(profileOrDate).getTime();
-  } else if (profileOrDate && typeof profileOrDate === 'object' && profileOrDate.updated_at) {
-    lastTimestamp = new Date(profileOrDate.updated_at).getTime();
+  try {
+    const updates = await getRecentProgressUpdates(userId, 10);
+    if (updates.length > 0) {
+      const timestamps = updates
+        .map((u) => new Date(u.recorded_at || u.created_at || u.date || '').getTime())
+        .filter((ts) => !isNaN(ts));
+      if (timestamps.length > 0) {
+        lastTimestamp = Math.max(...timestamps);
+      }
+    }
+  } catch (_) {}
+
+  if (!lastTimestamp) {
+    if (typeof profileOrDate === 'string') {
+      lastTimestamp = new Date(profileOrDate).getTime();
+    } else if (profileOrDate && typeof profileOrDate === 'object' && profileOrDate.updated_at) {
+      lastTimestamp = new Date(profileOrDate.updated_at).getTime();
+    }
   }
 
   if (!lastTimestamp || isNaN(lastTimestamp)) {
@@ -607,12 +662,20 @@ export function ensureTargetMatchesGoalInvariants(
     activity_level: (profile.activity_level as any) || 'moderate',
   });
 
-  const tdee = baseline.tdee || 2200;
-  const isGainViolation = goalDir === 'WEIGHT_GAIN' && currentTarget.calories < tdee;
-  const isLossViolation = goalDir === 'WEIGHT_LOSS' && currentTarget.calories > tdee;
+  const tdee = baseline.tdee || 2000;
+  const maxLossAllowed = Math.max(tdee, baseline.calories);
+  const minGainAllowed = Math.min(tdee, baseline.calories);
+  const isGainViolation = goalDir === 'WEIGHT_GAIN' && currentTarget.calories < minGainAllowed - 50;
+  const isLossViolation = goalDir === 'WEIGHT_LOSS' && currentTarget.calories > maxLossAllowed + 50;
   const isMaintenanceViolation = goalDir === 'MAINTENANCE' && Math.abs(currentTarget.calories - tdee) > 250;
 
-  if (isGainViolation || isLossViolation || isMaintenanceViolation) {
+  const isAlreadyBaseline =
+    currentTarget.calories === baseline.calories &&
+    currentTarget.protein === baseline.protein &&
+    currentTarget.carbs === baseline.carbs &&
+    currentTarget.fat === baseline.fat;
+
+  if (!isAlreadyBaseline && (isGainViolation || isLossViolation || isMaintenanceViolation)) {
     console.warn(
       `FitBee Invariant Enforcement: Current target calories (${currentTarget.calories}) violates goal direction ${goalDir} vs TDEE (${tdee}). Repairing to baseline targets.`
     );

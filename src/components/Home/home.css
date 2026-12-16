@@ -69,8 +69,8 @@
 }
 
 .hd-topbar-avatar {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: #F3F4F6;
   border: none;
@@ -129,11 +129,9 @@
 @keyframes hdFadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -183,25 +181,13 @@
   animation-delay: 160ms;
 }
 
+/* NOTE: Opacity-only animations prevent creating a transform containing block that traps position: fixed modals */
 @keyframes hdSlideUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -367,7 +353,7 @@
   transform: scale(0.97);
 }
 
-/* ── Bottom navigation ── */
+/* ── Bottom navigation (full-width on mobile, centered 520px dock on desktop) ── */
 .hd-bottom-nav {
   position: fixed;
   bottom: 0;
@@ -378,6 +364,21 @@
   border-top: 1px solid var(--hd-divider);
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.04);
   padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 640px) {
+  .hd-bottom-nav {
+    max-width: 520px;
+    left: 50%;
+    right: auto;
+    width: calc(100% - 32px);
+    transform: translateX(-50%);
+    bottom: 14px;
+    border: 1px solid var(--hd-divider);
+    border-radius: 24px;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+    padding: 8px 16px;
+  }
 }
 
 .hd-bottom-nav-inner {
@@ -544,15 +545,22 @@
 }
 
 .hd-settings-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--hd-divider);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--hd-divider);
+  padding: 16px 8px;
+  margin: 0 -8px;
+  border-radius: 12px;
   cursor: pointer;
+  text-align: left;
+  font-family: inherit;
   -webkit-tap-highlight-color: transparent;
   outline: none;
-  transition: opacity var(--hd-transition);
+  transition: background-color var(--hd-transition);
 }
 
 .hd-settings-item:focus:not(:focus-visible) {
@@ -565,7 +573,7 @@
 }
 
 .hd-settings-item:hover {
-  opacity: 0.7;
+  background-color: #F9FAFB;
 }
 
 .hd-settings-item-left {
@@ -672,8 +680,20 @@
 }
 
 @keyframes fitbeeTabEntrance {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fitbeeSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.fitbee-spinner {
+  width: 16px;
+  height: 16px;
+  animation: fitbeeSpin 0.8s linear infinite;
+  flex-shrink: 0;
 }
 
 @keyframes shimmer {

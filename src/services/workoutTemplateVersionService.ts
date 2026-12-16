@@ -114,6 +114,13 @@ export async function recordTemplateVersion(
  * Synchronously resolves the workout template version effective on a given date from cache.
  * Returns null if no template version existed on that date.
  */
+function toLocalDateStr(d: Date): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 export function getActiveTemplateVersionForDateSync(
   userId: string,
   targetDate: Date | string,
@@ -121,20 +128,32 @@ export function getActiveTemplateVersionForDateSync(
 ): WorkoutTemplateVersion | null {
   if (!userId || !targetDate) return null;
 
-  const dateObj = typeof targetDate === 'string' ? new Date(targetDate) : targetDate;
-  const checkTime = dateObj.getTime();
+  const targetDateStr =
+    typeof targetDate === 'string'
+      ? (/^\d{4}-\d{2}-\d{2}/.test(targetDate) ? targetDate.slice(0, 10) : toLocalDateStr(new Date(targetDate)))
+      : toLocalDateStr(targetDate);
 
   const versions = versionsList || getLocalTemplateVersions(userId);
   if (!versions || versions.length === 0) return null;
 
-  // Find version where effective_from <= checkTime and (effective_to is null or effective_to > checkTime)
-  const active = versions.find((v) => {
-    const fromTime = new Date(v.effective_from).getTime();
-    const toTime = v.effective_to ? new Date(v.effective_to).getTime() : Infinity;
-    return checkTime >= fromTime && checkTime < toTime;
-  });
+  // Sort ascending so latest same-day revision wins cleanly
+  const sorted = [...versions].sort(
+    (a, b) => new Date(a.effective_from).getTime() - new Date(b.effective_from).getTime()
+  );
 
-  return active || null;
+  let active: WorkoutTemplateVersion | null = null;
+  for (const v of sorted) {
+    const fromStr = toLocalDateStr(new Date(v.effective_from));
+    const toStr = v.effective_to ? toLocalDateStr(new Date(v.effective_to)) : null;
+
+    // Include start day via date-string comparison so same-day template edits apply immediately;
+    // exclude old versions closed on or before targetDateStr when superseded.
+    if (targetDateStr >= fromStr && (!toStr || targetDateStr < toStr)) {
+      active = v;
+    }
+  }
+
+  return active;
 }
 
 /**

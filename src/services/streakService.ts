@@ -103,37 +103,59 @@ function saveLocalFreezeData(
  */
 export async function consumeStreakFreeze(
   profile: Profile,
-  missedDateStr: string
+  missedDateStr: string,
+  options?: { freezeCount?: number; milestonesEarned?: number }
 ): Promise<{ success: boolean; newFreezeCount: number }> {
   const userId = profile.id;
   const local = getLocalFreezeData(userId);
 
-  const dbFreezeCount = profile.streak_freeze_count ?? local.freezeCount;
-  const dbFrozenDates = profile.frozen_dates ?? local.frozenDates;
-  const milestonesAwarded = profile.streak_milestones_awarded ?? local.milestonesAwarded;
+  let dbFreezeCount = profile.streak_freeze_count ?? local.freezeCount;
+  let dbFrozenDates = profile.frozen_dates ?? local.frozenDates;
+  let milestonesAwarded = profile.streak_milestones_awarded ?? local.milestonesAwarded;
+  let dbDeclinedDates = profile.declined_freeze_dates ?? local.declinedDates;
 
-  if (dbFreezeCount <= 0) {
+  try {
+    const { data: freshProfile } = await supabase
+      .from('profiles')
+      .select('streak_freeze_count, frozen_dates, streak_milestones_awarded, declined_freeze_dates')
+      .eq('id', userId)
+      .maybeSingle();
+    if (freshProfile) {
+      dbFreezeCount = freshProfile.streak_freeze_count ?? dbFreezeCount;
+      dbFrozenDates = freshProfile.frozen_dates ?? dbFrozenDates;
+      milestonesAwarded = freshProfile.streak_milestones_awarded ?? milestonesAwarded;
+      dbDeclinedDates = freshProfile.declined_freeze_dates ?? dbDeclinedDates;
+    }
+  } catch (_) {}
+
+  const effectiveMilestones = Math.max(milestonesAwarded, options?.milestonesEarned ?? milestonesAwarded);
+  const availableFreezeCount = Math.max(dbFreezeCount, options?.freezeCount ?? dbFreezeCount);
+
+  if (availableFreezeCount <= 0) {
     return { success: false, newFreezeCount: 0 };
   }
 
-  const newCount = dbFreezeCount - 1;
+  const newCount = availableFreezeCount - 1;
   const newFrozenDates = Array.from(new Set([...dbFrozenDates, missedDateStr]));
+  const newDeclinedDates = dbDeclinedDates.filter((d) => d !== missedDateStr);
 
   // Update local storage
   saveLocalFreezeData(userId, {
     freezeCount: newCount,
     frozenDates: newFrozenDates,
-    milestonesAwarded,
-    declinedDates: local.declinedDates.filter((d) => d !== missedDateStr),
+    milestonesAwarded: effectiveMilestones,
+    declinedDates: newDeclinedDates,
   });
 
-  // Attempt to update Supabase profiles
+  // Update Supabase profiles cleanly on explicit user freeze action
   try {
     await supabase
       .from('profiles')
       .update({
         streak_freeze_count: newCount,
         frozen_dates: newFrozenDates,
+        streak_milestones_awarded: effectiveMilestones,
+        declined_freeze_dates: newDeclinedDates,
       })
       .eq('id', userId);
   } catch (err) {
@@ -149,18 +171,31 @@ export async function consumeStreakFreeze(
 export async function declineStreakFreeze(profile: Profile, missedDateStr: string): Promise<void> {
   const userId = profile.id;
   const local = getLocalFreezeData(userId);
-  const newDeclined = Array.from(new Set([...local.declinedDates, missedDateStr]));
+  const existingDeclined = profile.declined_freeze_dates ?? local.declinedDates;
+  const newDeclined = Array.from(new Set([...existingDeclined, missedDateStr]));
 
   saveLocalFreezeData(userId, {
     ...local,
     declinedDates: newDeclined,
   });
+
+  try {
+    await supabase
+      .from('profiles')
+      .update({
+        declined_freeze_dates: newDeclined,
+      })
+      .eq('id', userId);
+  } catch (err) {
+    console.warn('Could not sync declined streak freeze to Supabase:', err);
+  }
 }
 
 /**
  * Sets workout completion override for testing purposes
  */
 export function setWorkoutCompletionForTesting(dateStr: string, complete: boolean | null): void {
+  if (!import.meta.env.DEV) return;
   try {
     if (complete === null) {
       localStorage.removeItem(`fitbee_test_workout_${dateStr}`);
@@ -181,48 +216,104 @@ export async function getStreakSummary(profile: Profile): Promise<StreakSummary>
   const now = clock.now();
   const todayStr = formatDateKey(now);
 
-  // Freeze state resolution (Supabase + Local fallback)
+  // Freeze state resolution (Read fresh freeze columns from profiles with local fallback — never write during read)
   const local = getLocalFreezeData(userId);
-  let freezeCount = profile.streak_freeze_count ?? local.freezeCount;
+  let dbFreezeCount = profile.streak_freeze_count ?? local.freezeCount;
   let frozenDates = profile.frozen_dates ?? local.frozenDates;
   let milestonesAwarded = profile.streak_milestones_awarded ?? local.milestonesAwarded;
-  const declinedDates = new Set<string>(local.declinedDates);
+  let dbDeclinedDates = profile.declined_freeze_dates ?? [];
 
-  // 1. Fetch user's template versions for historical schedule accuracy
-  const templateVersions = await getUserTemplateVersions(userId);
+  try {
+    const { data: freezeProfile, error: freezeErr } = await supabase
+      .from('profiles')
+      .select('streak_freeze_count, frozen_dates, streak_milestones_awarded, declined_freeze_dates')
+      .eq('id', userId)
+      .maybeSingle();
 
-  // 2. Fetch past 60 days of nutrition logs
+    if (!freezeErr && freezeProfile) {
+      dbFreezeCount = freezeProfile.streak_freeze_count ?? dbFreezeCount;
+      frozenDates = freezeProfile.frozen_dates ?? frozenDates;
+      milestonesAwarded = freezeProfile.streak_milestones_awarded ?? milestonesAwarded;
+      dbDeclinedDates = freezeProfile.declined_freeze_dates ?? dbDeclinedDates;
+    }
+  } catch (_) {}
+
+  const declinedDates = new Set<string>([...local.declinedDates, ...dbDeclinedDates]);
+
+  // 1. Fetch template versions & earliest user activity to size lookback >60 days safely
+  const [templateVersions, { data: earliestNutRow }, { data: earliestWorkoutRow }] =
+    await Promise.all([
+      getUserTemplateVersions(userId),
+      supabase
+        .from('nutrition_logs')
+        .select('date')
+        .eq('user_id', userId)
+        .order('date', { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from('workout_logs')
+        .select('start_time')
+        .eq('user_id', userId)
+        .not('start_time', 'is', null)
+        .order('start_time', { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    ]);
+
+  // 2. Fetch full lookback window (>60 days up to 365 days based on earliest logged activity)
+  let earliestMs = Infinity;
+  if (earliestNutRow?.date) {
+    const t = new Date(`${earliestNutRow.date}T12:00:00`).getTime();
+    if (!Number.isNaN(t)) earliestMs = Math.min(earliestMs, t);
+  }
+  if (earliestWorkoutRow?.start_time) {
+    const t = new Date(earliestWorkoutRow.start_time).getTime();
+    if (!Number.isNaN(t)) earliestMs = Math.min(earliestMs, t);
+  }
+  const historySpanDays = Number.isFinite(earliestMs)
+    ? Math.ceil((now.getTime() - earliestMs) / 86400000) + 2
+    : 60;
+  const lookbackDays = Math.max(60, Math.min(365, historySpanDays));
   const startDate = new Date(now);
-  startDate.setDate(startDate.getDate() - 60);
+  startDate.setDate(startDate.getDate() - lookbackDays);
   const startDateStr = formatDateKey(startDate);
 
-  const { data: nutritionLogs } = await supabase
-    .from('nutrition_logs')
-    .select('*')
-    .eq('user_id', userId)
-    .gte('date', startDateStr)
-    .lte('date', todayStr);
+  const [{ data: nutritionLogs, error: nutritionErr }, { data: walkingLogs, error: walkingErr }] =
+    await Promise.all([
+      supabase
+        .from('nutrition_logs')
+        .select('*')
+        .eq('user_id', userId)
+        .gte('date', startDateStr)
+        .lte('date', todayStr),
+      supabase
+        .from('daily_walking_logs')
+        .select('date, calories_burned')
+        .eq('user_id', userId)
+        .gte('date', startDateStr)
+        .lte('date', todayStr),
+    ]);
+
+  if (nutritionErr) {
+    throw new Error(`Could not load nutrition logs for streak calculation: ${nutritionErr.message}`);
+  }
+  if (walkingErr) {
+    console.warn('Could not load walking logs for streak summary:', walkingErr.message);
+  }
 
   const nutritionMap: Record<string, any> = {};
   (nutritionLogs || []).forEach((log: any) => {
     nutritionMap[log.date] = log;
   });
 
-  // Fetch walking logs for net calories
-  const { data: walkingLogs } = await supabase
-    .from('daily_walking_logs')
-    .select('date, calories_burned')
-    .eq('user_id', userId)
-    .gte('date', startDateStr)
-    .lte('date', todayStr);
-
   const walkingMap: Record<string, number> = {};
   (walkingLogs || []).forEach((w: any) => {
     walkingMap[w.date] = Number(w.calories_burned) || 0;
   });
 
-  // 3. Fetch past 60 days of workout logs & sets
-  const workoutLogs = await fetchWorkoutLogsForRange(userId, startDateStr, todayStr);
+  // 3. Fetch workout logs & sets across full lookback range
+  const workoutLogs = await fetchWorkoutLogsForRange(userId, startDateStr, todayStr, undefined, true);
 
   const workoutLogsByDate: Record<string, any[]> = {};
   (workoutLogs || []).forEach((log: any) => {
@@ -238,7 +329,7 @@ export async function getStreakSummary(profile: Profile): Promise<StreakSummary>
   // Target nutrition values from profile
   const targets = getUserNutritionTargets(profile);
 
-  // 4. Build daily info for past 60 days up to today
+  // 4. Build daily info across lookback range up to today
   const dailyRawList: {
     date: Date;
     dateStr: string;
@@ -253,7 +344,7 @@ export async function getStreakSummary(profile: Profile): Promise<StreakSummary>
     rawStatus: StreakDayStatus;
   }[] = [];
 
-  for (let i = 60; i >= 0; i--) {
+  for (let i = lookbackDays; i >= 0; i--) {
     const d = new Date(now);
     d.setDate(d.getDate() - i);
     const dateStr = formatDateKey(d);
@@ -276,9 +367,11 @@ export async function getStreakSummary(profile: Profile): Promise<StreakSummary>
       !isFuture
     );
 
-    // Support test override if present
+    // Support test override strictly in DEV builds
     const testOverride =
-      typeof window !== 'undefined' ? localStorage.getItem(`fitbee_test_workout_${dateStr}`) : null;
+      import.meta.env.DEV && typeof window !== 'undefined'
+        ? localStorage.getItem(`fitbee_test_workout_${dateStr}`)
+        : null;
     const hasSatisfiedWorkout =
       testOverride !== null ? testOverride === 'true' : workoutCompletion.isCompleted;
     const hasAnyWorkout = workoutCompletion.hasAnyWorkout;
@@ -414,8 +507,9 @@ export async function getStreakSummary(profile: Profile): Promise<StreakSummary>
       // Neither completed -> MISSED
       countsTowardStreak = false;
 
-      // If this was a past day (or yesterday) that broke an active streak, check freeze eligibility
-      if (!isToday && runningStreak > 0 && !declinedDates.has(dateStr)) {
+      // Only prompt to freeze if yesterday broke an active streak (never stale or multi-day gaps)
+      const isYesterday = i === dailyRawList.length - 2;
+      if (isYesterday && runningStreak > 0 && !declinedDates.has(dateStr)) {
         missedDayEligibleForFreeze = dateStr;
       }
 
@@ -465,35 +559,11 @@ export async function getStreakSummary(profile: Profile): Promise<StreakSummary>
     currentStreak = testStreak;
   }
 
-  // 7. Milestone Award System: 1 freeze per 25 completed streak days
+  // 7. Milestone Award System: 1 freeze per 25 completed streak days (pure in-memory calculation)
   const effectiveMaxStreak = Math.max(currentStreak, longestStreak);
   const totalMilestonesEarned = Math.floor(effectiveMaxStreak / 25);
-  if (totalMilestonesEarned > milestonesAwarded) {
-    const newAwarded = totalMilestonesEarned - milestonesAwarded;
-    freezeCount += newAwarded;
-    milestonesAwarded = totalMilestonesEarned;
-
-    // Persist new freeze counts
-    saveLocalFreezeData(userId, {
-      freezeCount,
-      frozenDates,
-      milestonesAwarded,
-      declinedDates: Array.from(declinedDates),
-    });
-
-    try {
-      supabase
-        .from('profiles')
-        .update({
-          streak_freeze_count: freezeCount,
-          streak_milestones_awarded: milestonesAwarded,
-        })
-        .eq('id', userId)
-        .then();
-    } catch (e) {
-      // Ignored if column missing
-    }
-  }
+  const unclaimedMilestones = Math.max(0, totalMilestonesEarned - milestonesAwarded);
+  const freezeCount = dbFreezeCount + unclaimedMilestones;
 
   // Determine if missed day should trigger freeze prompt modal
   // Eligible if: freezeCount > 0, missedDay is identified, and wasn't declined

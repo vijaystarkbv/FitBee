@@ -25,21 +25,25 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
   const { now } = useClock();
   const todayDateStr = formatDateKey(now);
 
-  // Targets strictly resolved from user profile without arbitrary hardcoding
-  const targets: UserNutritionTargets = getUserNutritionTargets(profile);
+  // Resolve date-versioned targets for today
+  const targets: UserNutritionTargets = getUserNutritionTargets(profile, todayDateStr);
 
   // Active viewing month initialized from centralized clock
   const [viewDate, setViewDate] = useState<Date>(() => new Date(now.getFullYear(), now.getMonth(), 1));
   const [nutritionMap, setNutritionMap] = useState<Record<string, NutritionLog>>({});
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<{ date: Date; log: NutritionLog | null } | null>(null);
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
+  const isNextMonthDisabled =
+    year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth());
 
   // Load data for the selected month (+ padding days for complete weeks)
   const loadMonthData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       // Fetch from 7 days before start of month to 7 days after end of month to cover all boundary weeks
       const startDate = new Date(year, month, -6);
@@ -48,10 +52,11 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
       const startStr = formatDateKey(startDate);
       const endStr = formatDateKey(endDate);
 
-      const logs = await fetchNutritionLogsRange(profile.id, startStr, endStr);
+      const logs = await fetchNutritionLogsRange(profile.id, startStr, endStr, true);
       setNutritionMap(logs);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load month nutrition history:', err);
+      setLoadError(err?.message || 'Unable to load nutrition records. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -67,11 +72,12 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
   };
 
   const handleNextMonth = () => {
+    if (isNextMonthDisabled) return;
     setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
   };
 
-  // Build weekly summaries for this month
-  const weeklySummaries: WeekSummary[] = buildMonthWeeklySummaries(year, month, nutritionMap, targets);
+  // Build weekly summaries for this month (with date-versioned targets)
+  const weeklySummaries: WeekSummary[] = buildMonthWeeklySummaries(year, month, nutritionMap, targets, profile);
 
   const monthTitle = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -112,6 +118,42 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
         </p>
       </div>
 
+      {loadError && (
+        <div
+          style={{
+            backgroundColor: '#FEF2F2',
+            border: '1px solid #FCA5A5',
+            color: '#991B1B',
+            borderRadius: 14,
+            padding: '12px 16px',
+            marginBottom: 18,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+            fontSize: 13,
+          }}
+        >
+          <span>{loadError}</span>
+          <button
+            type="button"
+            onClick={loadMonthData}
+            style={{
+              backgroundColor: '#FFFFFF',
+              border: '1px solid #FCA5A5',
+              color: '#991B1B',
+              borderRadius: 8,
+              padding: '5px 10px',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {loading ? (
         <div style={{ padding: '40px 0', textAlign: 'center', color: '#6B7280' }}>
           Loading nutrition records for {monthTitle}...
@@ -123,8 +165,10 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
             viewDate={viewDate}
             onPrevMonth={handlePrevMonth}
             onNextMonth={handleNextMonth}
+            isNextMonthDisabled={isNextMonthDisabled}
             nutritionMap={nutritionMap}
             targets={targets}
+            profile={profile}
             todayDateStr={todayDateStr}
             onSelectDate={(date, log) => setSelectedDay({ date, log })}
           />
@@ -146,7 +190,22 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {(() => {
-                const activeWeeks = weeklySummaries.filter((w) => w.hasLogs);
+                const activeWeeks = weeklySummaries.filter(
+                  (w) =>
+                    w.hasLogs &&
+                    (w.days.some(
+                      (d) =>
+                        d.date.getMonth() === month &&
+                        Boolean(
+                          d.log &&
+                            ((d.log.total_calories ?? 0) > 0 ||
+                              (d.log.total_protein ?? 0) > 0 ||
+                              (d.log.total_carbs ?? 0) > 0 ||
+                              (d.log.total_fat ?? 0) > 0)
+                        )
+                    ) ||
+                      w.days[3]?.date.getMonth() === month)
+                );
                 const hasInactiveWeeks = activeWeeks.length > 0 && activeWeeks.length < weeklySummaries.length;
                 const inactiveCount = weeklySummaries.length - activeWeeks.length;
 
@@ -313,7 +372,8 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
           date={selectedDay.date}
           dateStr={formatDateKey(selectedDay.date)}
           log={selectedDay.log}
-          targets={targets}
+          targets={getUserNutritionTargets(profile, formatDateKey(selectedDay.date))}
+          profile={profile}
           userId={profile.id}
           onClose={() => setSelectedDay(null)}
         />

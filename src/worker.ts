@@ -4,6 +4,8 @@ import {
   evaluateNotificationDecision,
   getUserLocalTimeInfo,
   EvaluationSlot,
+  DEFAULT_NOTIFICATION_SLOTS,
+  isHourInQuietHours,
 } from './services/notificationEngine';
 
 export interface Env {
@@ -17,6 +19,8 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+  CRON_SECRET?: string;
+  ALLOW_DEV_NOTIF_TEST?: string;
 }
 
 export interface ScheduledEvent {
@@ -30,62 +34,80 @@ export interface ExecutionContext {
   passThroughOnException(): void;
 }
 
-const DEFAULT_VAPID_PUBLIC_KEY =
-  'BHT2BsY6ChvtsuFkXLxRIlQFacUv7643c583OUdZRAUBFwfOTXCxggu9txysmILuYNkWr4Z4wIG4mUpmLs-YvLY';
-const DEFAULT_VAPID_PRIVATE_KEY =
-  'h9E7GuVdXpdjl9Etfpvi1EgZpBSFL0Xe7-KYQUkbc90';
 const DEFAULT_VAPID_SUBJECT = 'mailto:support@fitbee.com';
-
 const DEFAULT_SUPABASE_URL = 'https://rbbaqzpfimffcgixyukr.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_L9KrnrVHAkBfHOPospS55A_cQOTr8II';
 
 const VERIFIED_MODELS = [
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
   'gemini-flash-latest',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
   'gemini-flash-lite-latest',
+  'gemini-2.0-flash',
 ];
 
-const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-};
+const ALLOWED_ORIGINS = new Set([
+  'https://fitbee.veyro.workers.dev',
+]);
 
-function jsonResponse(data: any, status: number = 200): Response {
+function isAllowedOrigin(origin: string | null): origin is string {
+  if (!origin) return false;
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+}
+
+function getCorsHeaders(request: Request): Record<string, string> {
+  const origin = request.headers.get('Origin');
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    Vary: 'Origin',
+  };
+  if (isAllowedOrigin(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
+}
+
+function jsonResponse(request: Request, data: any, status: number = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'Content-Type': 'application/json',
-      ...CORS_HEADERS,
+      ...getCorsHeaders(request),
     },
   });
 }
 
+class UpstreamGeminiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 /**
- * Calls Gemini via Google Generative Language REST API using server-side secret
+ * Calls Gemini via Google Generative Language REST API with timeout & status preservation.
  */
 async function callGemini(
   apiKey: string,
   prompt: string,
   responseMimeType: string = 'application/json'
 ): Promise<string> {
-  let lastError: Error | null = null;
+  let lastError: UpstreamGeminiError | null = null;
 
   for (const modelName of VERIFIED_MODELS) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const response = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }],
-            },
-          ],
+          contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
             responseMimeType: responseMimeType || 'application/json',
           },
@@ -95,7 +117,10 @@ async function callGemini(
       if (!response.ok) {
         const errBody = await response.text().catch(() => '');
         console.error(`Gemini model ${modelName} error (${response.status}):`, errBody);
-        lastError = new Error(`Gemini model ${modelName} returned HTTP ${response.status}: ${errBody}`);
+        lastError = new UpstreamGeminiError(
+          `Gemini model ${modelName} returned HTTP ${response.status}: ${errBody}`,
+          response.status
+        );
         continue;
       }
 
@@ -104,36 +129,55 @@ async function callGemini(
       if (text) {
         return text;
       }
-      lastError = new Error(`Gemini model ${modelName} returned empty candidate text`);
+      lastError = new UpstreamGeminiError(`Gemini model ${modelName} returned empty candidate text`, 502);
     } catch (err: any) {
-      lastError = err instanceof Error ? err : new Error(String(err));
+      const isAbort = err?.name === 'AbortError';
+      lastError = new UpstreamGeminiError(
+        isAbort ? `Gemini model ${modelName} timed out` : err?.message || String(err),
+        isAbort ? 504 : 502
+      );
       continue;
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
-  throw lastError || new Error('All verified Gemini models failed to respond');
+  throw lastError || new UpstreamGeminiError('All verified Gemini models failed to respond', 502);
 }
 
 /**
- * Creates a Supabase client configured for the Worker environment.
+ * Creates a privileged Supabase client using SUPABASE_SERVICE_ROLE_KEY.
+ * Fails explicitly if the service role key is not configured.
  */
-function getWorkerSupabase(env: Env, authToken?: string) {
+function getWorkerServiceSupabase(env: Env) {
   const url = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-  const key = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
-
-  return createClient(url, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
-    global: authToken
-      ? {
-          headers: {
-            Authorization: `Bearer ${authToken}`,
-          },
-        }
-      : undefined,
+  const serviceKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey || serviceKey.trim() === '') {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured on the Worker.');
+  }
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+/**
+ * Verifies a user's Supabase Bearer JWT and returns their authenticated user record.
+ */
+async function verifyRequestUser(request: Request, env: Env) {
+  const authHeader = request.headers.get('Authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) return null;
+
+  const url = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
+  const anonKey = env.SUPABASE_ANON_KEY || DEFAULT_SUPABASE_ANON_KEY;
+  const authClient = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+
+  const { data: { user }, error } = await authClient.auth.getUser(token);
+  if (error || !user) return null;
+  return user;
 }
 
 /**
@@ -161,23 +205,16 @@ async function sendWebPushNotification(
         tag: payloadData.tag || 'fitbee-notification',
         data: payloadData.data || {},
       }),
-      options: {
-        ttl: 3600,
-        urgency: 'high',
-      },
+      options: { ttl: 3600, urgency: 'high' },
     };
 
     const pushSub: PushSubscription = {
       endpoint: subscription.endpoint,
       expirationTime: null,
-      keys: {
-        auth: subscription.auth,
-        p256dh: subscription.p256dh,
-      },
+      keys: { auth: subscription.auth, p256dh: subscription.p256dh },
     };
 
     const pushPayload = await buildPushPayload(message, pushSub, vapid);
-
     const pushRes = await fetch(subscription.endpoint, {
       method: pushPayload.method,
       headers: pushPayload.headers,
@@ -186,11 +223,10 @@ async function sendWebPushNotification(
 
     if (!pushRes.ok) {
       const errText = await pushRes.text().catch(() => '');
-      const isExpired = pushRes.status === 404 || pushRes.status === 410;
       return {
         success: false,
         statusCode: pushRes.status,
-        expired: isExpired,
+        expired: pushRes.status === 404 || pushRes.status === 410,
         error: errText,
       };
     }
@@ -206,8 +242,7 @@ async function sendWebPushNotification(
 }
 
 /**
- * Dispatches a push notification to all active devices of a given user,
- * deactivating any expired subscriptions, and recording the delivery atomically.
+ * Atomically reserves notification quota/slot BEFORE dispatching Web Push to prevent concurrent duplicates.
  */
 async function dispatchUserPush(
   env: Env,
@@ -229,14 +264,25 @@ async function dispatchUserPush(
   deliveredCount: number;
   totalSubscriptions: number;
 }> {
-  const supabase = getWorkerSupabase(env);
+  const publicKey = env.VAPID_PUBLIC_KEY?.trim();
+  const privateKey = env.VAPID_PRIVATE_KEY?.trim();
+  if (!publicKey || !privateKey) {
+    return {
+      allowed: false,
+      reason: 'VAPID push keys are not configured on the Worker.',
+      deliveredCount: 0,
+      totalSubscriptions: 0,
+    };
+  }
+
+  const supabase = getWorkerServiceSupabase(env);
   const vapid: VapidKeys = {
     subject: env.VAPID_SUBJECT || DEFAULT_VAPID_SUBJECT,
-    publicKey: env.VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY,
-    privateKey: env.VAPID_PRIVATE_KEY || DEFAULT_VAPID_PRIVATE_KEY,
+    publicKey,
+    privateKey,
   };
 
-  // 1. Fetch active push subscriptions for user via SECURITY DEFINER RPC
+  // 1. Fetch active push subscriptions for user via privileged RPC
   const { data: subs, error: subsError } = await supabase.rpc(
     'get_active_push_subscriptions',
     { p_user_id: userId }
@@ -251,7 +297,38 @@ async function dispatchUserPush(
     };
   }
 
-  // 2. Dispatch push in parallel to all active endpoints
+  // 2. Reserve slot & 5/day cap BEFORE sending push (prevents concurrent cron double-delivery)
+  if (!notification.metadata?.manualTest) {
+    const { data: rpcResult, error: rpcError } = await supabase.rpc(
+      'check_and_record_notification',
+      {
+        p_user_id: userId,
+        p_local_date: notification.localDate,
+        p_slot_time: notification.slotTime,
+        p_notification_state: notification.state,
+        p_intensity: notification.intensity,
+        p_message_id: notification.messageId,
+        p_title: notification.title,
+        p_body: notification.body,
+        p_delivered_devices: subs.length,
+        p_metadata: {
+          deepLinkUrl: notification.deepLinkUrl,
+          ...notification.metadata,
+        },
+      }
+    );
+
+    if (rpcError || rpcResult?.allowed === false) {
+      return {
+        allowed: false,
+        reason: rpcError?.message || rpcResult?.reason || 'Notification suppressed by quota/slot guard.',
+        deliveredCount: 0,
+        totalSubscriptions: subs.length,
+      };
+    }
+  }
+
+  // 3. Dispatch push in parallel to all active endpoints
   let deliveredCount = 0;
   const expiredEndpoints: string[] = [];
 
@@ -261,13 +338,14 @@ async function dispatchUserPush(
       {
         title: notification.title,
         body: notification.body,
-        icon: '/favicon.svg',
-        badge: '/favicon.svg',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/badge-72.png',
         data: {
           url: notification.deepLinkUrl,
           state: notification.state,
           intensity: notification.intensity,
           slot: notification.slotTime,
+          messageId: notification.messageId,
           ...notification.metadata,
         },
       },
@@ -283,7 +361,6 @@ async function dispatchUserPush(
 
   await Promise.allSettled(pushPromises);
 
-  // 3. Mark expired endpoints as inactive via RPC
   if (expiredEndpoints.length > 0) {
     await Promise.allSettled(
       expiredEndpoints.map((ep) =>
@@ -292,58 +369,9 @@ async function dispatchUserPush(
     );
   }
 
-  if (deliveredCount === 0) {
-    return {
-      allowed: false,
-      reason: 'All push subscription delivery attempts failed.',
-      deliveredCount: 0,
-      totalSubscriptions: subs.length,
-    };
-  }
-
-  // 4. For manual developer tests, do not consume production slots or enforce daily cap
-  if (notification.metadata?.manualTest) {
-    return {
-      allowed: true,
-      deliveredCount,
-      totalSubscriptions: subs.length,
-    };
-  }
-
-  // 5. Record single delivery event atomically in notification_logs
-  // enforcing the 5-per-day hard cap and slot idempotency
-  const { data: rpcResult, error: rpcError } = await supabase.rpc(
-    'check_and_record_notification',
-    {
-      p_user_id: userId,
-      p_local_date: notification.localDate,
-      p_slot_time: notification.slotTime,
-      p_notification_state: notification.state,
-      p_intensity: notification.intensity,
-      p_message_id: notification.messageId,
-      p_title: notification.title,
-      p_body: notification.body,
-      p_delivered_devices: deliveredCount,
-      p_metadata: {
-        deepLinkUrl: notification.deepLinkUrl,
-        ...notification.metadata,
-      },
-    }
-  );
-
-  if (rpcError) {
-    console.error('Error in check_and_record_notification RPC:', rpcError);
-    return {
-      allowed: false,
-      reason: rpcError.message,
-      deliveredCount,
-      totalSubscriptions: subs.length,
-    };
-  }
-
   return {
-    allowed: rpcResult?.allowed !== false,
-    reason: rpcResult?.reason,
+    allowed: deliveredCount > 0,
+    reason: deliveredCount === 0 ? 'All push subscription delivery attempts failed.' : undefined,
     deliveredCount,
     totalSubscriptions: subs.length,
   };
@@ -358,7 +386,6 @@ async function runScheduledNotifications(env: Env): Promise<{
   skippedCount: number;
   errors: any[];
 }> {
-  const supabase = getWorkerSupabase(env);
   const results = {
     processedUsers: 0,
     sentCount: 0,
@@ -367,27 +394,24 @@ async function runScheduledNotifications(env: Env): Promise<{
   };
 
   try {
-    // 1. Fetch eligible candidates via SECURITY DEFINER RPC (bypasses RLS for worker cron)
-    const { data: userSettingsList, error: settingsError } = await supabase.rpc(
-      'get_notification_cron_candidates'
-    );
+    const supabase = getWorkerServiceSupabase(env);
 
-    if (settingsError || !userSettingsList) {
-      results.errors.push(settingsError || 'Failed to fetch notification candidates');
-      return results;
+    // Fetch eligible candidates (preferring v2 with reminder/quiet hours)
+    let userSettingsList: any[] | null = null;
+    const v2Res = await supabase.rpc('get_notification_cron_candidates_v2');
+    if (!v2Res.error && v2Res.data) {
+      userSettingsList = v2Res.data as any[];
+    } else {
+      const v1Res = await supabase.rpc('get_notification_cron_candidates');
+      if (v1Res.error || !v1Res.data) {
+        results.errors.push(v1Res.error || v2Res.error || 'Failed to fetch notification candidates');
+        return results;
+      }
+      userSettingsList = v1Res.data as any[];
     }
 
-    const CANDIDATE_HOURS: Record<number, EvaluationSlot> = {
-      8: '08:00',
-      12: '12:00',
-      15: '15:00',
-      19: '19:00',
-      22: '22:00',
-    };
-
-    for (const settings of (userSettingsList as any[])) {
+    for (const settings of userSettingsList) {
       try {
-        // Must have at least one category turned on
         if (
           !settings.habit_notifications_enabled &&
           !settings.food_notifications_enabled &&
@@ -397,27 +421,68 @@ async function runScheduledNotifications(env: Env): Promise<{
           continue;
         }
 
-        // Calculate user's local hour
         const timeInfo = getUserLocalTimeInfo(settings.timezone);
-        const matchingSlot = CANDIDATE_HOURS[timeInfo.hour];
+        const currentHour = timeInfo.hour;
 
-        // If current hour is not one of the 5 windows (08:00, 12:00, 15:00, 19:00, 22:00), skip
-        if (!matchingSlot) {
+        if (isHourInQuietHours(currentHour, settings.quiet_hours_start, settings.quiet_hours_end)) {
           results.skippedCount++;
           continue;
         }
 
+        // Check whether this hour matches default smart slots, category reminder hour, or any habit reminder hour
+        const candidateHours = new Set<number>(Object.keys(DEFAULT_NOTIFICATION_SLOTS).map(Number));
+        if (typeof settings.habit_reminder_hour === 'number') candidateHours.add(settings.habit_reminder_hour);
+        if (typeof settings.food_reminder_hour === 'number') candidateHours.add(settings.food_reminder_hour);
+        if (typeof settings.workout_reminder_hour === 'number') candidateHours.add(settings.workout_reminder_hour);
+
+        let habitHoursMatch = false;
+        const { data: userHabits } = await supabase
+          .from('habits')
+          .select('reminder_hour')
+          .eq('user_id', settings.user_id)
+          .eq('is_active', true)
+          .eq('notifications_enabled', true);
+
+        (userHabits || []).forEach((h: any) => {
+          if (typeof h.reminder_hour === 'number') {
+            candidateHours.add(h.reminder_hour);
+            if (h.reminder_hour === currentHour) habitHoursMatch = true;
+          }
+        });
+
+        if (!candidateHours.has(currentHour) && !habitHoursMatch) {
+          results.skippedCount++;
+          continue;
+        }
+
+        const matchingSlot: EvaluationSlot | string =
+          DEFAULT_NOTIFICATION_SLOTS[currentHour] || `${String(currentHour).padStart(2, '0')}:00`;
+
         results.processedUsers++;
 
-        // Evaluate decision engine with service role client to bypass RLS in worker environment
-        const evaluation = await evaluateNotificationDecision(settings.user_id, matchingSlot, undefined, [], supabase);
+        // Fetch recent message IDs for rotation
+        const { data: recentLogs } = await supabase
+          .from('notification_logs')
+          .select('message_id')
+          .eq('user_id', settings.user_id)
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        const recentMessageIds = (recentLogs || []).map((r: any) => r.message_id).filter(Boolean);
+
+        const evaluation = await evaluateNotificationDecision(
+          settings.user_id,
+          matchingSlot,
+          undefined,
+          recentMessageIds,
+          supabase
+        );
 
         if (!evaluation.shouldSend || !evaluation.message) {
           results.skippedCount++;
           continue;
         }
 
-        // Dispatch push to user's active devices
         const dispatchRes = await dispatchUserPush(env, settings.user_id, {
           localDate: evaluation.localDate,
           slotTime: String(evaluation.slot),
@@ -459,53 +524,47 @@ export default {
     if (request.method === 'OPTIONS') {
       return new Response(null, {
         status: 204,
-        headers: CORS_HEADERS,
+        headers: getCorsHeaders(request),
       });
     }
 
     // ── Route: GET /api/notifications/vapid-public-key ──
     if (url.pathname === '/api/notifications/vapid-public-key') {
-      const publicKey = env.VAPID_PUBLIC_KEY || DEFAULT_VAPID_PUBLIC_KEY;
-      return jsonResponse({ publicKey });
+      const publicKey = env.VAPID_PUBLIC_KEY?.trim();
+      if (!publicKey) {
+        return jsonResponse(request, { error: 'VAPID public key is not configured.' }, 503);
+      }
+      return jsonResponse(request, { publicKey });
     }
 
-    // ── Route: POST /api/notifications/evaluate ──
+    // ── Route: POST /api/notifications/evaluate (Authenticated User Only) ──
     if (url.pathname === '/api/notifications/evaluate') {
       if (request.method !== 'POST') {
-        return jsonResponse({ error: 'Method not allowed' }, 405);
+        return jsonResponse(request, { error: 'Method not allowed' }, 405);
       }
 
       try {
+        const user = await verifyRequestUser(request, env);
+        if (!user) {
+          return jsonResponse(request, { error: 'Authentication required.' }, 401);
+        }
+
         const body: any = await request.json().catch(() => ({}));
-        let userId = body?.userId;
-
-        // Optionally extract userId from Authorization Bearer token
-        const authHeader = request.headers.get('Authorization') || '';
-        const token = authHeader.replace(/^Bearer\s+/i, '').trim();
-
-        const supabaseClient = getWorkerSupabase(env, token);
-
-        if (!userId && token) {
-          const { data: { user } } = await supabaseClient.auth.getUser();
-          if (user) {
-            userId = user.id;
-          }
+        if (body?.userId && body.userId !== user.id) {
+          return jsonResponse(request, { error: 'Forbidden: userId mismatch.' }, 403);
         }
 
-        if (!userId) {
-          return jsonResponse({ error: 'User ID or valid bearer token is required' }, 400);
-        }
-
-        const slotOverride = body?.slotOverride;
+        const userId = user.id;
+        const serviceClient = getWorkerServiceSupabase(env);
+        const slotOverride = typeof body?.slotOverride === 'string' ? body.slotOverride : undefined;
         const sendPush = Boolean(body?.sendPush);
-        const testPayload = body?.testPayload;
+        const allowCustomTestPayload = env.ALLOW_DEV_NOTIF_TEST === 'true';
+        const testPayload = allowCustomTestPayload ? body?.testPayload : undefined;
 
-        // Run decision engine evaluation with worker client
-        const evaluation = await evaluateNotificationDecision(userId, slotOverride, undefined, [], supabaseClient);
+        const evaluation = await evaluateNotificationDecision(userId, slotOverride, undefined, [], serviceClient);
 
         let pushResult: any = null;
 
-        // If sendPush requested:
         if (sendPush) {
           const title = testPayload?.title || evaluation.message?.title || 'FitBee Check-in 🐝';
           const messageBody = testPayload?.body || evaluation.message?.body || 'Stay on track with your goals today!';
@@ -521,13 +580,13 @@ export default {
             body: messageBody,
             deepLinkUrl: evaluation.deepLinkUrl,
             metadata: {
-              manualTest: Boolean(testPayload),
+              manualTest: Boolean(body?.testPayload),
               pendingCategories: evaluation.pendingCategories,
             },
           });
         }
 
-        return jsonResponse({
+        return jsonResponse(request, {
           success: true,
           evaluation,
           pushResult,
@@ -535,6 +594,7 @@ export default {
       } catch (err: any) {
         console.error('Error evaluating notifications:', err);
         return jsonResponse(
+          request,
           {
             error: 'Failed to evaluate notifications',
             details: err?.message || String(err),
@@ -544,20 +604,32 @@ export default {
       }
     }
 
-    // ── Route: POST /api/notifications/cron ──
+    // ── Route: POST /api/notifications/cron (Secret-Protected) ──
     if (url.pathname === '/api/notifications/cron') {
       if (request.method !== 'POST') {
-        return jsonResponse({ error: 'Method not allowed' }, 405);
+        return jsonResponse(request, { error: 'Method not allowed' }, 405);
+      }
+
+      const cronSecret = env.CRON_SECRET?.trim();
+      if (!cronSecret) {
+        return jsonResponse(request, { error: 'Cron endpoint is not configured.' }, 503);
+      }
+
+      const authHeader = request.headers.get('Authorization') || '';
+      const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+      if (!token || token !== cronSecret) {
+        return jsonResponse(request, { error: 'Unauthorized.' }, 401);
       }
 
       try {
         const cronResult = await runScheduledNotifications(env);
-        return jsonResponse({
+        return jsonResponse(request, {
           success: true,
           cronResult,
         });
       } catch (err: any) {
         return jsonResponse(
+          request,
           {
             error: 'Failed to execute scheduled notification runner',
             details: err?.message || String(err),
@@ -567,15 +639,20 @@ export default {
       }
     }
 
-    // ── API Route: /api/gemini ──
+    // ── API Route: /api/gemini (Authenticated User Only) ──
     if (url.pathname === '/api/gemini' || url.pathname === '/api/gemini/') {
       if (request.method !== 'POST') {
-        return jsonResponse({ error: 'Method not allowed' }, 405);
+        return jsonResponse(request, { error: 'Method not allowed' }, 405);
+      }
+
+      const user = await verifyRequestUser(request, env);
+      if (!user) {
+        return jsonResponse(request, { error: 'Authentication required.' }, 401);
       }
 
       const apiKey = env.GEMINI_API_KEY;
       if (!apiKey || apiKey.trim() === '' || apiKey.includes('placeholder')) {
-        return jsonResponse({ error: 'Gemini service is not configured on the server.' }, 503);
+        return jsonResponse(request, { error: 'Gemini service is not configured on the server.' }, 503);
       }
 
       try {
@@ -585,19 +662,30 @@ export default {
           typeof body?.responseMimeType === 'string' ? body.responseMimeType : 'application/json';
 
         if (!prompt) {
-          return jsonResponse({ error: 'Prompt is required.' }, 400);
+          return jsonResponse(request, { error: 'Prompt is required.' }, 400);
+        }
+        if (prompt.length > 25000) {
+          return jsonResponse(request, { error: 'Prompt exceeds maximum allowed length.' }, 413);
         }
 
         const text = await callGemini(apiKey, prompt, responseMimeType);
-        return jsonResponse({ text }, 200);
+        return jsonResponse(request, { text }, 200);
       } catch (err: any) {
         console.error('FitBee Worker Gemini API error:', err?.message || 'Unknown error');
+        const upstreamStatus = typeof err?.status === 'number' ? err.status : 502;
+        const status = upstreamStatus === 429 || upstreamStatus === 503 || upstreamStatus === 504 ? upstreamStatus : 502;
         return jsonResponse(
+          request,
           {
-            error: 'Failed to generate response from AI service.',
+            error:
+              status === 429
+                ? 'QUOTA_EXCEEDED: Gemini API rate limit exceeded.'
+                : status === 503
+                ? 'Gemini service is temporarily unavailable.'
+                : 'Failed to generate response from AI service.',
             details: String(err?.message || '').replace(/[a-zA-Z0-9_-]{35,}/g, '[REDACTED]'),
           },
-          502
+          status
         );
       }
     }

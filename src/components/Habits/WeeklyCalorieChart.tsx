@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { DayMacroSummary } from '../../services/nutritionHistoryService';
 
 interface WeeklyCalorieChartProps {
@@ -12,6 +12,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
   targetCalories,
   todayDateStr,
 }) => {
+  const gradId = useId();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
   // Collect calories values for scaling
@@ -19,9 +20,9 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
     .map((d) => (d.log && d.log.total_calories > 0 ? d.log.total_calories : null))
     .filter((v): v is number => v !== null);
 
-  // Determine chart vertical range
+  // Determine chart vertical range (always >= 200 to avoid 0/0 NaN coordinates)
   const maxCal = Math.max(targetCalories * 1.2, ...(loggedCalories.length > 0 ? loggedCalories : [targetCalories]));
-  const maxY = Math.ceil(maxCal / 200) * 200;
+  const maxY = Math.max(200, Math.ceil(maxCal / 200) * 200);
   const minY = 0;
 
   // Chart coordinates
@@ -143,7 +144,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
         onMouseLeave={() => setHoveredIndex(null)}
       >
         <defs>
-          <linearGradient id="calorieAreaGradient" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#5C8D89" stopOpacity="0.22" />
             <stop offset="100%" stopColor="#5C8D89" stopOpacity="0.0" />
           </linearGradient>
@@ -212,7 +213,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
         )}
 
         {/* Gradient Area under Path */}
-        {areaD && <path d={areaD} fill="url(#calorieAreaGradient)" />}
+        {areaD && <path d={areaD} fill={`url(#${gradId})`} />}
 
         {/* Connected Line Path */}
         {pathD && (

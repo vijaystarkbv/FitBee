@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Habit, HabitType } from '../../types/database.types';
-import { createHabit } from '../../services/habitService';
+import { createHabit, formatHourLabel } from '../../services/habitService';
+import { PortalModal } from '../common/PortalModal';
 
 interface CreateHabitModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
   const [hours, setHours] = useState<number>(3);
   const [minutes, setMinutes] = useState<number>(0);
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(false);
+  const [reminderHour, setReminderHour] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -56,6 +58,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
         targetHours: type === 'DURATION' ? hours : undefined,
         targetMinutes: type === 'DURATION' ? minutes : undefined,
         notifications_enabled: notificationsEnabled,
+        reminder_hour: notificationsEnabled && reminderHour !== '' ? Number(reminderHour) : null,
       });
 
       onHabitCreated(habit);
@@ -69,21 +72,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        animation: 'fadeIn 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
-      onClick={onClose}
-    >
+    <PortalModal isOpen={isOpen} onClose={onClose} ariaLabel="Create Daily Habit" zIndex={1250} align="center">
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -91,6 +80,8 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
           padding: '24px 22px',
           maxWidth: 440,
           width: '100%',
+          maxHeight: '90vh',
+          overflowY: 'auto',
           boxShadow: '0 24px 48px rgba(0, 0, 0, 0.12)',
           border: '1px solid #E8E8E6',
           position: 'relative',
@@ -377,6 +368,35 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 No
               </button>
             </div>
+
+            {notificationsEnabled && (
+              <div style={{ marginTop: 10 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#4B5563', marginBottom: 4 }}>
+                  Preferred reminder hour (optional)
+                </label>
+                <select
+                  value={reminderHour}
+                  onChange={(e) => setReminderHour(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '9px 12px',
+                    borderRadius: 10,
+                    border: '1px solid #D1D5DB',
+                    backgroundColor: '#FFFFFF',
+                    color: '#1F2937',
+                    fontSize: 13,
+                    fontWeight: 500,
+                  }}
+                >
+                  <option value="">Use default habit schedule</option>
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <option key={h} value={String(h)}>
+                      {formatHourLabel(h)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
 
           {/* Action Buttons */}
@@ -421,6 +441,6 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </PortalModal>
   );
 };

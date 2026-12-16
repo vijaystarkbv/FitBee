@@ -6,7 +6,7 @@ import {
   getEffectiveScheduleForDateSync,
 } from './workoutTemplateVersionService';
 
-export type WorkoutDayStatus = 'COMPLETED' | 'MISSED' | 'REST' | 'EXTRA' | 'NONE';
+export type WorkoutDayStatus = 'COMPLETED' | 'MISSED' | 'REST' | 'EXTRA' | 'PENDING' | 'UPCOMING' | 'NONE';
 
 export interface SetDataItem {
   setNumber: number;
@@ -145,7 +145,8 @@ export function calculateWorkoutDayCompletion(
   activeVersion: any | null,
   dayLogs: any[],
   isPastOrToday: boolean,
-  fallbackTemplateDays?: any[]
+  fallbackTemplateDays?: any[],
+  isToday = false
 ): WorkoutDayCompletionResult {
   const dayOfWeek = targetDate.getDay();
   const weekdayName = FULL_WEEKDAY_NAMES[dayOfWeek].toLowerCase();
@@ -319,10 +320,12 @@ export function calculateWorkoutDayCompletion(
     status = 'COMPLETED';
   } else if (isExtraOnly) {
     status = 'EXTRA';
-  } else if (isPastOrToday) {
-    status = 'MISSED';
+  } else if (isToday) {
+    status = 'PENDING';
+  } else if (!isPastOrToday) {
+    status = 'UPCOMING';
   } else {
-    status = 'REST';
+    status = 'MISSED';
   }
 
   return {
@@ -452,7 +455,8 @@ export async function fetchWorkoutLogsForRange(
   userId: string,
   startDateStr: string,
   endDateStr: string,
-  client?: any
+  client?: any,
+  throwOnError: boolean = false
 ): Promise<any[]> {
   const db = client || supabase;
   try {
@@ -486,6 +490,7 @@ export async function fetchWorkoutLogsForRange(
 
     if (error) {
       console.error('Error fetching workout logs range:', error);
+      if (throwOnError) throw error;
       return [];
     }
 
@@ -497,6 +502,7 @@ export async function fetchWorkoutLogsForRange(
     });
   } catch (err) {
     console.error('Failed to fetch workout logs range:', err);
+    if (throwOnError) throw err;
     return [];
   }
 }
@@ -905,7 +911,8 @@ export function calculateWeeklyWorkoutAnalysis(
       activeVersion,
       logsForDay,
       isPastOrToday,
-      fallbackTemplateDays
+      fallbackTemplateDays,
+      dateStr === clockDateStr
     );
 
     const isPlanned = compResult.isScheduled;
@@ -1197,10 +1204,11 @@ export async function fetchMonthlyWorkoutHistory(
       activeVersion,
       dayLogs,
       isPastOrToday,
-      fallbackTemplateDays
+      fallbackTemplateDays,
+      dateStr === clockDateStr
     );
 
-    if (compResult.isScheduled && isPastOrToday) {
+    if (compResult.isScheduled && (dateStr < clockDateStr || compResult.isCompleted)) {
       plannedWorkouts++;
     }
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { PortalModal } from '../../common/PortalModal';
 import { supabase } from '../../../services/supabaseClient';
 import { MainCategory, WarmUpSubcategory } from '../../../utils/exerciseLibraryParser';
 import { MuscleGroupSelectionScreen } from './MuscleGroupSelectionScreen';
@@ -144,13 +145,15 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
         return next;
       });
 
-      const { data: masterEx } = await supabase
+      const { data: masterRows, error: masterErr } = await supabase
         .from('master_exercises')
         .select('id')
         .eq('exercise_name', exerciseName)
-        .single();
+        .order('exercise_code', { ascending: true })
+        .limit(1);
 
-      if (masterEx) {
+      const masterEx = masterRows?.[0];
+      if (!masterErr && masterEx?.id) {
         if (isFav) {
           await supabase
             .from('exercise_favorites')
@@ -197,6 +200,14 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
 
     return () => clearTimeout(timer);
   }, [searchQuery]);
+
+  const handleSearchInputChange = (text: string) => {
+    setSearchQuery(text);
+    if (text.trim().length === 0 && screen === 'search_results') {
+      setActiveSearchQuery('');
+      setScreen('main');
+    }
+  };
 
   // Execute search when activeSearchQuery or activeFilters change in search_results mode
   useEffect(() => {
@@ -342,7 +353,7 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
           <div className="fitbee-search-relative-box">
             <SearchBar
               value={searchQuery}
-              onChange={setSearchQuery}
+              onChange={handleSearchInputChange}
               onSearchSubmit={handlePerformSearch}
               onFocus={() => setIsInputFocused(true)}
               onBlur={() => {
@@ -422,6 +433,7 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
           onRemoveFilterChip={handleToggleFilter}
           onSelectExercise={handleSelectExercise}
           onClearSearch={handleClearSearch}
+          onBack={handleBack}
           mode={mode}
           selectedExercises={selectedExercises}
           onToggleSelect={handleToggleSelectExercise}
@@ -478,91 +490,124 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
       )}
 
       {/* Selected Exercises Review Slide Modal */}
-      {showReviewSlide && (
-        <div 
+      <PortalModal
+        isOpen={showReviewSlide}
+        onClose={() => setShowReviewSlide(false)}
+        labelledBy="selected-exercises-review-title"
+        zIndex={1250}
+        align="bottom"
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
           style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.4)',
-            backdropFilter: 'blur(4px)',
-            zIndex: 1000,
+            width: '100%',
+            maxWidth: 520,
+            backgroundColor: '#FAFAF8',
+            borderTopLeftRadius: 28,
+            borderTopRightRadius: 28,
+            padding: '24px 24px 32px',
+            boxShadow: '0 -12px 48px rgba(0,0,0,0.15)',
+            maxHeight: '85vh',
             display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            animation: 'fadeIn 200ms ease-out',
+            flexDirection: 'column',
+            animation: 'slideUp 250ms cubic-bezier(0.16, 1, 0.3, 1)',
           }}
-          onClick={() => setShowReviewSlide(false)}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: 520,
-              backgroundColor: '#FAFAF8',
-              borderTopLeftRadius: 28,
-              borderTopRightRadius: 28,
-              padding: '28px 24px 32px',
-              boxShadow: '0 -12px 48px rgba(0,0,0,0.15)',
-              maxHeight: '85vh',
-              display: 'flex',
-              flexDirection: 'column',
-              animation: 'slideUp 250ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          >
-            {/* Grab Handle */}
-            <div style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: '#E5E7EB', margin: '0 auto 20px' }} />
+          {/* Grab Handle */}
+          <div style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: '#E5E7EB', margin: '0 auto 16px' }} />
 
-            <h2 style={{ fontSize: 24, fontWeight: 700, color: '#1F2937', margin: '0 0 6px' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
+            <h2 id="selected-exercises-review-title" style={{ fontSize: 24, fontWeight: 700, color: '#1F2937', margin: 0 }}>
               Selected Exercises
             </h2>
-            <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 20px' }}>
-              Review the exercises chosen for this workout day.
-            </p>
-
-            {/* List of Selected Exercises */}
-            <div 
-              style={{ 
-                flex: 1, 
-                overflowY: 'auto', 
-                display: 'flex', 
-                flexDirection: 'column', 
-                gap: 12, 
-                marginBottom: 24,
-                paddingRight: 4
+            <button
+              type="button"
+              onClick={() => setShowReviewSlide(false)}
+              aria-label="Close selected exercises"
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                border: '1px solid #E5E7EB',
+                backgroundColor: '#FFFFFF',
+                color: '#6B7280',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                fontSize: 16,
+                flexShrink: 0,
               }}
             >
-              {selectedExercises.map((exName, index) => (
-                <div
-                  key={exName + index}
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: 20,
-                    padding: '16px 20px',
-                    border: '1px solid #E8E8E6',
-                    boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <span style={{ fontSize: 16, fontWeight: 600, color: '#1F2937' }}>
-                    {exName}
-                  </span>
-                  <div style={{ width: 24, height: 24, borderRadius: '50%', backgroundColor: 'rgba(92, 141, 137, 0.12)', color: '#5C8D89', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  </div>
-                </div>
-              ))}
-            </div>
+              ✕
+            </button>
+          </div>
+          <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 20px' }}>
+            Review the exercises chosen for this workout day.
+          </p>
 
-            {/* Bottom Save Button */}
+          {/* List of Selected Exercises */}
+          <div
+            style={{
+              flex: 1,
+              overflowY: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+              marginBottom: 24,
+              paddingRight: 4,
+            }}
+          >
+            {selectedExercises.map((exName, index) => (
+              <div
+                key={exName + index}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: 20,
+                  padding: '16px 20px',
+                  border: '1px solid #E8E8E6',
+                  boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <span style={{ fontSize: 16, fontWeight: 600, color: '#1F2937' }}>
+                  {exName}
+                </span>
+                <div style={{ width: 24, height: 24, borderRadius: '50%', backgroundColor: 'rgba(92, 141, 137, 0.12)', color: '#5C8D89', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Actions */}
+          <div style={{ display: 'flex', gap: 10 }}>
+            <button
+              type="button"
+              onClick={() => setShowReviewSlide(false)}
+              style={{
+                flex: 1,
+                height: 54,
+                borderRadius: 18,
+                backgroundColor: '#FFFFFF',
+                color: '#4B5563',
+                fontSize: 15,
+                fontWeight: 600,
+                border: '1px solid #E5E7EB',
+                cursor: 'pointer',
+              }}
+            >
+              Cancel
+            </button>
             <button
               type="button"
               onClick={handleConfirmSaveSelection}
               style={{
-                width: '100%',
+                flex: 2,
                 height: 54,
                 borderRadius: 18,
                 backgroundColor: '#5C8D89',
@@ -579,7 +624,7 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
             </button>
           </div>
         </div>
-      )}
+      </PortalModal>
     </div>
   );
 };

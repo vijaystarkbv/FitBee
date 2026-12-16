@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useId } from 'react';
 import { DayPerformancePoint } from '../../services/workoutHistoryService';
 
 interface WorkoutPerformanceGraphProps {
@@ -10,6 +10,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
   dayPoints,
   isBaselineOnly = false,
 }) => {
+  const glowId = useId();
   const [activeTooltip, setActiveTooltip] = useState<{
     x: number;
     y: number;
@@ -157,7 +158,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
         }}
       >
         <defs>
-          <filter id="soft-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <filter id={glowId} x="-20%" y="-20%" width="140%" height="140%">
             <feDropShadow dx="0" dy="2" stdDeviation="2" floodColor="#6B9FE8" floodOpacity="0.25" />
           </filter>
         </defs>
@@ -226,7 +227,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
           strokeWidth={3}
           strokeLinecap="round"
           strokeLinejoin="round"
-          filter="url(#soft-glow)"
+          filter={`url(#${glowId})`}
         />
 
         {/* Blue Interactive Dots */}

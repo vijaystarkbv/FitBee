@@ -3,6 +3,7 @@ import { OnboardingFormState, EquipmentDetail } from '../../types/fitness.types'
 import { supabase } from '../../services/supabaseClient';
 import { logUserWeight } from '../../services/weightService';
 import { estimateUserTargets } from '../../services/geminiService';
+import { createTargetVersion } from '../../services/nutritionTargetService';
 import { WelcomeScreen } from './WelcomeScreen';
 import { NameScreen } from './NameScreen';
 import { AgeScreen } from './AgeScreen';
@@ -90,10 +91,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userId, onCo
   const handleFinish = async () => {
     setIsLoading(true);
     try {
-      // 1. Call Gemini to calculate nutrition targets using all onboarding data
-      const targets = await estimateUserTargets(formData);
-
-      // Check if dumbbells are in equipment list
+      // 1. Compute equipment flags BEFORE calling target estimator so Gemini sees actual resistance access
       const hasDumbbells = formData.equipment.some(
         (e) => e === 'Dumbbells' || e === 'Adjustable Dumbbells'
       );
@@ -103,7 +101,16 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userId, onCo
            10)
         : null;
 
-      // 2. Upsert profile with Gemini-calculated targets
+      const enrichedFormData: OnboardingFormState = {
+        ...formData,
+        has_dumbbells: hasDumbbells,
+        max_dumbbell_weight_kg: maxDumbbellKg,
+      };
+
+      // 2. Call Gemini / deterministic estimator with complete onboarding data
+      const targets = await estimateUserTargets(enrichedFormData);
+
+      // 3. Upsert profile with calculated targets
       const { error: profileError } = await supabase.from('profiles').upsert({
         id: userId,
         updated_at: new Date().toISOString(),
@@ -129,13 +136,15 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userId, onCo
 
       if (profileError) throw profileError;
 
-      // 3. Log initial weight
-      await logUserWeight(userId, formData.weight_kg);
+      // 4. Create initial target version ('onboarding') and log initial weight
+      await Promise.all([
+        createTargetVersion(userId, targets, 'onboarding'),
+        logUserWeight(userId, formData.weight_kg),
+      ]);
 
-      // 4. Save equipment (if any)
-      if (formData.equipment.length > 0) {
-        await supabase.from('user_equipment').delete().eq('user_id', userId);
-
+      // 5. Replace equipment cleanly
+      await supabase.from('user_equipment').delete().eq('user_id', userId);
+      if (formData.equipment.length > 0 && (formData.training_location === 'home' || formData.training_location === 'both')) {
         const equipmentRows = formData.equipment.map((name) => ({
           user_id: userId,
           equipment_name: name,
@@ -281,7 +290,19 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userId, onCo
       {screen === 9 && (
         <LocationEquipmentScreen
           location={formData.training_location}
-          onLocationChange={(loc) => update({ training_location: loc })}
+          onLocationChange={(loc) =>
+            update(
+              loc === 'gym' || loc === 'none'
+                ? {
+                    training_location: loc,
+                    equipment: [],
+                    equipmentDetails: {},
+                    has_dumbbells: false,
+                    max_dumbbell_weight_kg: null,
+                  }
+                : { training_location: loc }
+            )
+          }
           equipment={formData.equipment}
           equipmentDetails={formData.equipmentDetails}
           onEquipmentToggle={handleEquipmentToggle}

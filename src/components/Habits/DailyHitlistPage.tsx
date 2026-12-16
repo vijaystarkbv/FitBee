@@ -5,16 +5,17 @@ import {
   fetchHabitDataForDate,
   toggleChecklistHabit,
   calculateHabitStreak,
+  calculateAllHabitStreaks,
   formatDuration,
   formatDurationShort,
   formatTimeAmPm,
-  flushPendingHabitSessions,
   fetchAllActiveHabitSessions,
   startHabitSession,
   pauseHabitSession,
   resumeHabitSession,
   stopHabitSession,
 } from '../../services/habitService';
+import { clock } from '../../services/clock';
 import { formatDateKey } from '../../services/streakService';
 import { useClock } from '../../hooks/useClock';
 import { CreateHabitModal } from './CreateHabitModal';
@@ -114,8 +115,10 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
   const [liveElapsedSeconds, setLiveElapsedSeconds] = useState<number>(() =>
     calculateCurrentElapsed(getStoredTimer(profile.id, todayKey))
   );
+  const [isStartingHabitId, setIsStartingHabitId] = useState<string | null>(null);
   const [isStoppingHabitId, setIsStoppingHabitId] = useState<string | null>(null);
   const [stopError, setStopError] = useState<string | null>(null);
+  const [errorHabitId, setErrorHabitId] = useState<string | null>(null);
 
   const setActiveTimer = (timer: ActiveTimerState | null) => {
     setActiveTimerState(timer);
@@ -139,14 +142,12 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
       setTodayLogs(todayData.logs);
       setTodaySessions(todayData.sessions);
 
-      // Compute streaks for each habit
+      // Compute streaks for all habits in a single batched query
+      const streakResults = await calculateAllHabitStreaks(userHabits, profile.id, now);
       const streaks: Record<string, number> = {};
-      await Promise.all(
-        userHabits.map(async (h) => {
-          const { currentStreak } = await calculateHabitStreak(h, profile.id, now);
-          streaks[h.id] = currentStreak;
-        })
-      );
+      userHabits.forEach((h) => {
+        streaks[h.id] = streakResults[h.id]?.currentStreak ?? 0;
+      });
       setStreaksMap(streaks);
     } catch (err) {
       console.error('Failed to load Daily Hitlist data:', err);
@@ -155,18 +156,20 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
     }
   }, [profile.id, todayKey, now]);
 
-  // Load active timer from Supabase active_habit_sessions
+  // Load active timer from Supabase active_habit_sessions (preserving cross-midnight timers)
   const loadActiveTimer = useCallback(async () => {
     try {
       const activeSessions = await fetchAllActiveHabitSessions(profile.id);
-      const currentActive = activeSessions.find((s) => s.date === todayKey);
+      const currentActive = activeSessions[0] || null;
       if (currentActive) {
         const timerState: ActiveTimerState = {
           habitId: currentActive.habit_id,
           status: currentActive.status === 'RUNNING' ? 'running' : 'paused',
           startedAt: currentActive.started_at,
           accumulatedSeconds: currentActive.accumulated_seconds || 0,
-          lastTickTimestamp: currentActive.last_resumed_at ? new Date(currentActive.last_resumed_at).getTime() : Date.now(),
+          lastTickTimestamp: currentActive.last_resumed_at
+            ? new Date(currentActive.last_resumed_at).getTime()
+            : clock.now().getTime(),
           dateKey: currentActive.date,
           activeSessionId: currentActive.id,
         };
@@ -179,20 +182,18 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
     } catch (err) {
       console.warn('Could not load active habit session from DB:', err);
     }
-  }, [profile.id, todayKey]);
+  }, [profile.id]);
 
   useEffect(() => {
     loadAllData();
     loadActiveTimer();
-    flushPendingHabitSessions(profile.id);
-  }, [loadAllData, loadActiveTimer, profile.id]);
+  }, [loadAllData, loadActiveTimer]);
 
   // Listen for cross-device Realtime updates to habits, logs, and timer sessions
   useEffect(() => {
     const handleHabitsSync = () => {
       loadAllData();
       loadActiveTimer();
-      flushPendingHabitSessions(profile.id);
     };
 
     const handleActiveTimerSync = (event: any) => {
@@ -204,13 +205,15 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
 
       if (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE') {
         const row = payload.new;
-        if (row && row.date === todayKey) {
+        if (row) {
           const timerState: ActiveTimerState = {
             habitId: row.habit_id,
             status: row.status === 'RUNNING' ? 'running' : 'paused',
             startedAt: row.started_at,
             accumulatedSeconds: row.accumulated_seconds || 0,
-            lastTickTimestamp: row.last_resumed_at ? new Date(row.last_resumed_at).getTime() : Date.now(),
+            lastTickTimestamp: row.last_resumed_at
+              ? new Date(row.last_resumed_at).getTime()
+              : clock.now().getTime(),
             dateKey: row.date,
             activeSessionId: row.id,
           };
@@ -236,7 +239,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
       window.removeEventListener(REALTIME_EVENTS.HABITS_UPDATED, handleHabitsSync);
       window.removeEventListener(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, handleActiveTimerSync);
     };
-  }, [loadAllData, loadActiveTimer, profile.id, todayKey]);
+  }, [loadAllData, loadActiveTimer]);
 
   // ─────────────────────────────────────────────────────────────
   // Midnight Reset Handling: Reload fresh data without killing active timer
@@ -245,12 +248,11 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
     if (prevDateKeyRef.current !== todayKey) {
       // Date changed (crossed 12:00 AM midnight or time machine shifted)
       prevDateKeyRef.current = todayKey;
-      // Reload fresh data for the new day and flush any pending sessions
+      // Reload fresh data for the new day while keeping any live active timer intact
       loadAllData();
       loadActiveTimer();
-      flushPendingHabitSessions(profile.id);
     }
-  }, [todayKey, loadAllData, loadActiveTimer, profile.id]);
+  }, [todayKey, loadAllData, loadActiveTimer]);
 
   // ─────────────────────────────────────────────────────────────
   // Live Timer Interval & Background/Visibility Sync
@@ -291,23 +293,27 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
   // Timer Actions: Start, Pause, Resume, Stop
   // ─────────────────────────────────────────────────────────────
   const handleStartTimer = async (habitId: string) => {
+    if (isStartingHabitId || isStoppingHabitId) return;
+
     if (activeTimer && activeTimer.habitId !== habitId) {
-      await handleStopTimer();
+      const stoppedOk = await handleStopTimer();
+      if (!stoppedOk) return;
     }
 
-    // Always generate fresh ISO timestamp when Start is clicked (prevents stale memoized timestamps)
-    const startedIso = new Date().toISOString();
+    const startedIso = clock.now().toISOString();
     const newTimer: ActiveTimerState = {
       habitId,
       status: 'running',
       startedAt: startedIso,
       accumulatedSeconds: 0,
-      lastTickTimestamp: Date.now(),
+      lastTickTimestamp: clock.now().getTime(),
       dateKey: todayKey,
     };
+    setIsStartingHabitId(habitId);
     setActiveTimer(newTimer);
     setLiveElapsedSeconds(0);
     setStopError(null);
+    setErrorHabitId(null);
 
     try {
       const persisted = await startHabitSession(profile.id, habitId, todayKey, startedIso);
@@ -318,13 +324,20 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
         });
       }
     } catch (err) {
-      console.warn('Failed to persist start session to Supabase:', err);
+      console.error('Failed to persist start session to Supabase:', err);
+      setActiveTimer(null);
+      setLiveElapsedSeconds(0);
+      setErrorHabitId(habitId);
+      setStopError('Could not start timer session. Please check your connection and try again.');
+    } finally {
+      setIsStartingHabitId(null);
     }
   };
 
   const handlePauseTimer = async () => {
-    if (!activeTimer || activeTimer.status !== 'running') return;
-    const nowMs = Date.now();
+    if (!activeTimer || activeTimer.status !== 'running' || isStartingHabitId || isStoppingHabitId) return;
+    const prevTimer = activeTimer;
+    const nowMs = clock.now().getTime();
     const delta = Math.max(0, Math.floor((nowMs - activeTimer.lastTickTimestamp) / 1000));
     const newAccum = activeTimer.accumulatedSeconds + delta;
 
@@ -336,40 +349,54 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
     };
     setActiveTimer(pausedTimer);
     setLiveElapsedSeconds(newAccum);
+    setStopError(null);
+    setErrorHabitId(null);
 
     try {
       await pauseHabitSession(profile.id, activeTimer.habitId);
     } catch (err) {
-      console.warn('Failed to persist pause session to Supabase:', err);
+      console.error('Failed to persist pause session to Supabase:', err);
+      setActiveTimer(prevTimer);
+      setLiveElapsedSeconds(calculateCurrentElapsed(prevTimer));
+      setErrorHabitId(prevTimer.habitId);
+      setStopError('Could not pause timer. Check your connection and try again.');
     }
   };
 
   const handleResumeTimer = async () => {
-    if (!activeTimer || activeTimer.status !== 'paused') return;
+    if (!activeTimer || activeTimer.status !== 'paused' || isStartingHabitId || isStoppingHabitId) return;
+    const prevTimer = activeTimer;
     const resumedTimer: ActiveTimerState = {
       ...activeTimer,
       status: 'running',
-      lastTickTimestamp: Date.now(),
+      lastTickTimestamp: clock.now().getTime(),
     };
     setActiveTimer(resumedTimer);
     setLiveElapsedSeconds(resumedTimer.accumulatedSeconds);
+    setStopError(null);
+    setErrorHabitId(null);
 
     try {
       await resumeHabitSession(profile.id, activeTimer.habitId);
     } catch (err) {
-      console.warn('Failed to persist resume session to Supabase:', err);
+      console.error('Failed to persist resume session to Supabase:', err);
+      setActiveTimer(prevTimer);
+      setLiveElapsedSeconds(calculateCurrentElapsed(prevTimer));
+      setErrorHabitId(prevTimer.habitId);
+      setStopError('Could not resume timer. Check your connection and try again.');
     }
   };
 
-  const handleStopTimer = async () => {
-    if (!activeTimer || isStoppingHabitId) return;
+  const handleStopTimer = async (): Promise<boolean> => {
+    if (!activeTimer || isStoppingHabitId || isStartingHabitId === activeTimer.habitId) return false;
 
     const timerToStop = activeTimer;
     const habitId = timerToStop.habitId;
-    const endedIso = new Date().toISOString();
+    const endedIso = clock.now().toISOString();
 
     setIsStoppingHabitId(habitId);
     setStopError(null);
+    setErrorHabitId(null);
 
     try {
       // Pass activeSessionId to guarantee database-level 1:1 idempotent stop
@@ -409,10 +436,13 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
           });
         }
       }
+      return true;
     } catch (err: any) {
       console.error('Failed to stop habit session:', err);
       // PRESERVE TIMER STATE ON FAILURE so user never loses their tracked time!
+      setErrorHabitId(habitId);
       setStopError('Could not save session. Your active timer was preserved. Please tap Stop again.');
+      return false;
     } finally {
       setIsStoppingHabitId(null);
     }
@@ -470,7 +500,6 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
 
   return (
     <div
-      className="habits-container-responsive"
       style={{ maxWidth: 520, margin: '0 auto', padding: '20px 24px 100px', fontFamily: "'Inter', sans-serif" }}
     >
       {/* ── Back to Habit Tab Button ── */}
@@ -614,12 +643,14 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
 
             const isThisTimerActive = activeTimer?.habitId === habit.id;
             const currentLiveSessionSeconds = isThisTimerActive ? liveElapsedSeconds : 0;
-            const displayedActualDuration = loggedDuration + currentLiveSessionSeconds;
+            const isStartPending = isStartingHabitId === habit.id;
 
-            // Strict target completion: actual >= target
+            // Keep green completion badge strictly synchronized with saved Today's Total
             const isTargetReached = isTimed
-              ? (targetDuration > 0 && displayedActualDuration >= targetDuration)
+              ? (targetDuration > 0 && loggedDuration >= targetDuration)
               : Boolean(log?.is_completed);
+            const liveMeetsTarget =
+              isTimed && targetDuration > 0 && !isTargetReached && loggedDuration + currentLiveSessionSeconds >= targetDuration;
 
             return (
               <div
@@ -785,7 +816,15 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                       {/* Subtitle / Status */}
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         {isThisTimerActive ? (
-                          activeTimer?.status === 'running' ? (
+                          isStartPending ? (
+                            <span style={{ fontSize: 11, fontWeight: 750, color: '#5C8D89', letterSpacing: '0.04em' }}>
+                              ⏳ STARTING SESSION...
+                            </span>
+                          ) : liveMeetsTarget ? (
+                            <span style={{ fontSize: 11, fontWeight: 750, color: '#2D6A4F', letterSpacing: '0.04em' }}>
+                              🎯 TARGET REACHED — TAP STOP TO SAVE
+                            </span>
+                          ) : activeTimer?.status === 'running' ? (
                             <span style={{ fontSize: 11, fontWeight: 750, color: '#5C8D89', letterSpacing: '0.04em' }}>
                               ● SESSION IN PROGRESS
                             </span>
@@ -821,6 +860,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                           /* Idle State: Start Session Button */
                           <button
                             type="button"
+                            disabled={Boolean(isStartingHabitId || isStoppingHabitId)}
                             onClick={() => handleStartTimer(habit.id)}
                             style={{
                               flex: 1,
@@ -831,7 +871,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                               color: '#FFFFFF',
                               fontSize: 13,
                               fontWeight: 700,
-                              cursor: 'pointer',
+                              cursor: isStartingHabitId || isStoppingHabitId ? 'not-allowed' : 'pointer',
+                              opacity: isStartingHabitId || isStoppingHabitId ? 0.65 : 1,
                               display: 'flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -849,6 +890,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                             {activeTimer?.status === 'running' ? (
                               <button
                                 type="button"
+                                disabled={isStartPending || isStoppingHabitId === habit.id}
                                 onClick={handlePauseTimer}
                                 style={{
                                   flex: 1,
@@ -859,7 +901,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   color: '#1F2937',
                                   fontSize: 13,
                                   fontWeight: 700,
-                                  cursor: 'pointer',
+                                  cursor: isStartPending || isStoppingHabitId === habit.id ? 'not-allowed' : 'pointer',
+                                  opacity: isStartPending || isStoppingHabitId === habit.id ? 0.6 : 1,
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -873,6 +916,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                             ) : (
                               <button
                                 type="button"
+                                disabled={isStartPending || isStoppingHabitId === habit.id}
                                 onClick={handleResumeTimer}
                                 style={{
                                   flex: 1,
@@ -883,7 +927,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   color: '#FFFFFF',
                                   fontSize: 13,
                                   fontWeight: 700,
-                                  cursor: 'pointer',
+                                  cursor: isStartPending || isStoppingHabitId === habit.id ? 'not-allowed' : 'pointer',
+                                  opacity: isStartPending || isStoppingHabitId === habit.id ? 0.6 : 1,
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -900,24 +945,24 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                             {/* Separate Red Stop Button */}
                             <button
                               type="button"
-                              onClick={handleStopTimer}
-                              disabled={isStoppingHabitId === habit.id}
+                              onClick={() => void handleStopTimer()}
+                              disabled={isStartPending || isStoppingHabitId === habit.id}
                               style={{
                                 padding: '11px 20px',
                                 borderRadius: 12,
                                 border: 'none',
-                                backgroundColor: isStoppingHabitId === habit.id ? '#9CA3AF' : '#DC2626',
+                                backgroundColor: isStartPending || isStoppingHabitId === habit.id ? '#9CA3AF' : '#DC2626',
                                 color: '#FFFFFF',
                                 fontSize: 13,
                                 fontWeight: 700,
-                                cursor: isStoppingHabitId === habit.id ? 'not-allowed' : 'pointer',
+                                cursor: isStartPending || isStoppingHabitId === habit.id ? 'not-allowed' : 'pointer',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 gap: 6,
-                                boxShadow: isStoppingHabitId === habit.id ? 'none' : '0 2px 6px rgba(220, 38, 38, 0.25)',
+                                boxShadow: isStartPending || isStoppingHabitId === habit.id ? 'none' : '0 2px 6px rgba(220, 38, 38, 0.25)',
                                 transition: 'all 150ms ease',
-                                opacity: isStoppingHabitId === habit.id ? 0.7 : 1,
+                                opacity: isStartPending || isStoppingHabitId === habit.id ? 0.7 : 1,
                               }}
                             >
                               <span>{isStoppingHabitId === habit.id ? '⏳' : '⏹'}</span>
@@ -927,8 +972,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                         )}
                       </div>
 
-                      {/* Preserved Timer Error Notice if Stop fails */}
-                      {isThisTimerActive && stopError && (
+                      {/* Timer Action Error Notice (shown even if start failed before active) */}
+                      {(isThisTimerActive || errorHabitId === habit.id) && stopError && errorHabitId === habit.id && (
                         <div
                           style={{
                             width: '100%',
@@ -1191,6 +1236,11 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
           onHabitDeleted={(habitId) => {
             setHabits((prev) => prev.filter((h) => h.id !== habitId));
             if (expandedHabitId === habitId) setExpandedHabitId(null);
+            if (activeTimer?.habitId === habitId) {
+              if (timerIntervalRef.current) clearInterval(timerIntervalRef.current);
+              setActiveTimer(null);
+              setLiveElapsedSeconds(0);
+            }
             loadAllData();
           }}
         />

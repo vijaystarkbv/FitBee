@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   isPushNotificationSupported,
   getNotificationPermissionState,
@@ -14,23 +14,31 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
   const [visible, setVisible] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [success, setSuccess] = useState<boolean>(false);
+  const hideTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    return () => {
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
     if (!userId || !isPushNotificationSupported()) return;
 
     const checkEligibility = async () => {
       try {
         const perm = getNotificationPermissionState();
-        // If already granted, auto-registration handles it; if denied, don't nag
         if (perm !== 'default') return;
 
-        // Check if user dismissed prompt or unregistered
-        const dismissed = localStorage.getItem('fitbee_push_prompt_dismissed');
+        const dismissed = localStorage.getItem('fitbee_push_prompt_dismissed_' + userId);
         const unregistered = localStorage.getItem('fitbee_push_unregistered_' + userId);
         if (dismissed || unregistered) return;
 
-        const alreadyRegistered = await isCurrentDeviceRegistered();
-        if (!alreadyRegistered) {
+        const alreadyRegistered = await isCurrentDeviceRegistered(userId);
+        if (active && !alreadyRegistered) {
           setVisible(true);
         }
       } catch (err) {
@@ -39,6 +47,9 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
     };
 
     checkEligibility();
+    return () => {
+      active = false;
+    };
   }, [userId]);
 
   const handleEnable = async () => {
@@ -47,7 +58,7 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
       const ok = await registerPushSubscription(userId);
       if (ok) {
         setSuccess(true);
-        setTimeout(() => {
+        hideTimerRef.current = window.setTimeout(() => {
           setVisible(false);
         }, 2200);
       } else {
@@ -63,7 +74,7 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
 
   const handleDismiss = () => {
     try {
-      localStorage.setItem('fitbee_push_prompt_dismissed', 'true');
+      localStorage.setItem('fitbee_push_prompt_dismissed_' + userId, 'true');
     } catch {}
     setVisible(false);
   };
@@ -104,7 +115,7 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                 flexShrink: 0,
               }}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
@@ -134,7 +145,7 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                   marginTop: 1,
                 }}
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
                   <path d="M13.73 21a2 2 0 0 1-3.46 0" />
                 </svg>
@@ -164,12 +175,13 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#9CA3AF',
-                  fontSize: 12,
+                  color: '#6B7280',
+                  fontSize: 12.5,
                   fontWeight: 500,
-                  padding: '5px 10px',
+                  minHeight: 40,
+                  padding: '8px 14px',
                   cursor: 'pointer',
-                  borderRadius: 6,
+                  borderRadius: 8,
                   WebkitTapHighlightColor: 'transparent',
                 }}
               >
@@ -183,10 +195,11 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                   backgroundColor: '#5C8D89',
                   color: '#FFFFFF',
                   border: 'none',
-                  fontSize: 12,
+                  fontSize: 12.5,
                   fontWeight: 600,
-                  padding: '6px 14px',
-                  borderRadius: 8,
+                  minHeight: 40,
+                  padding: '8px 16px',
+                  borderRadius: 10,
                   cursor: loading ? 'not-allowed' : 'pointer',
                   opacity: loading ? 0.7 : 1,
                   boxShadow: '0 2px 6px rgba(92, 141, 137, 0.25)',

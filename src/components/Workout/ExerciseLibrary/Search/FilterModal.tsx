@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ActiveFilters, DynamicFiltersState, DynamicFilterOption } from '../../../../services/search/searchEngine';
+import { PortalModal } from '../../../common/PortalModal';
 
 interface FilterModalProps {
   isOpen: boolean;
@@ -64,13 +65,16 @@ export const FilterModal: React.FC<FilterModalProps> = ({
   );
 
   return (
-    <div className="fitbee-filter-overlay animate-fade-in" onClick={onClose}>
+    <PortalModal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="filter-modal-title"
+      zIndex={1250}
+      align="center"
+    >
       <div
         className="fitbee-filter-modal-content animate-slide-up"
         onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="filter-modal-title"
       >
         {/* Header */}
         <div className="fitbee-filter-header">
@@ -261,7 +265,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
           </button>
         </div>
       </div>
-    </div>
+    </PortalModal>
   );
 };
 

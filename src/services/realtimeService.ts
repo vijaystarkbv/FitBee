@@ -14,6 +14,7 @@ export const REALTIME_EVENTS = {
 
 let currentChannel: RealtimeChannel | null = null;
 let currentUserId: string | null = null;
+let subscriberCount = 0;
 
 /**
  * Dispatches a custom window event for decoupled UI component reactivity.
@@ -33,17 +34,26 @@ export function initRealtime(userId: string): () => void {
   if (!userId) return () => {};
 
   if (currentChannel && currentUserId === userId) {
-    return () => {};
+    const channelRef = currentChannel;
+    subscriberCount += 1;
+    let disposed = false;
+    return () => {
+      if (disposed) return;
+      disposed = true;
+      subscriberCount = Math.max(0, subscriberCount - 1);
+      if (subscriberCount === 0 && currentChannel === channelRef) {
+        cleanupRealtime();
+      }
+    };
   }
 
-  // Teardown previous channel if switching users
+  // Teardown previous channel if switching users or uninitialized
   if (currentChannel) {
-    supabase.removeChannel(currentChannel);
-    currentChannel = null;
-    currentUserId = null;
+    cleanupRealtime();
   }
 
   currentUserId = userId;
+  subscriberCount = 1;
   const channelName = `realtime:fitbee_user_${userId}_${Date.now()}`;
 
   const channel = supabase.channel(channelName);
@@ -183,12 +193,14 @@ export function initRealtime(userId: string): () => void {
   });
 
   currentChannel = channel;
+  let disposed = false;
 
   return () => {
-    if (currentChannel === channel) {
-      supabase.removeChannel(channel);
-      currentChannel = null;
-      currentUserId = null;
+    if (disposed) return;
+    disposed = true;
+    subscriberCount = Math.max(0, subscriberCount - 1);
+    if (subscriberCount === 0 && currentChannel === channel) {
+      cleanupRealtime();
     }
   };
 }
@@ -197,6 +209,7 @@ export function initRealtime(userId: string): () => void {
  * Manually cleans up current Realtime channel on logout.
  */
 export function cleanupRealtime(): void {
+  subscriberCount = 0;
   if (currentChannel) {
     supabase.removeChannel(currentChannel);
     currentChannel = null;

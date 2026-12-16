@@ -5,6 +5,7 @@ interface WorkoutCalendarProps {
   viewDate: Date;
   onPrevMonth: () => void;
   onNextMonth: () => void;
+  isNextMonthDisabled?: boolean;
   dailyMap: Record<
     string,
     {
@@ -34,6 +35,7 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
   viewDate,
   onPrevMonth,
   onNextMonth,
+  isNextMonthDisabled = false,
   dailyMap,
   todayDateStr,
   onSelectDate,
@@ -102,6 +104,20 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
           dot: '#6B9FE8',
           label: 'Extra workout',
         };
+      case 'PENDING':
+        return {
+          bg: '#FEF3C7',
+          text: '#92400E',
+          dot: '#F59E0B',
+          label: 'Scheduled for today',
+        };
+      case 'UPCOMING':
+        return {
+          bg: '#F0F9FF',
+          text: '#0369A1',
+          dot: '#38BDF8',
+          label: 'Upcoming scheduled workout',
+        };
       case 'NONE':
         return {
           bg: 'transparent',
@@ -150,8 +166,8 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
             type="button"
             onClick={onPrevMonth}
             style={{
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               border: '1px solid #E8E8E6',
               backgroundColor: '#FAFAF8',
@@ -171,17 +187,19 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
           <button
             type="button"
             onClick={onNextMonth}
+            disabled={isNextMonthDisabled}
             style={{
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               border: '1px solid #E8E8E6',
               backgroundColor: '#FAFAF8',
-              color: '#374151',
+              color: isNextMonthDisabled ? '#9CA3AF' : '#374151',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: isNextMonthDisabled ? 'not-allowed' : 'pointer',
+              opacity: isNextMonthDisabled ? 0.5 : 1,
               fontSize: 15,
               fontWeight: 600,
               transition: 'all 180ms ease',

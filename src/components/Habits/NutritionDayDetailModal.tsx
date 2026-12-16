@@ -1,14 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { NutritionLog, MealEntry, DailyWalkingLog } from '../../types/database.types';
+import { NutritionLog, MealEntry, DailyWalkingLog, Profile } from '../../types/database.types';
 import { UserNutritionTargets, fetchMealEntriesForLog } from '../../services/nutritionHistoryService';
 import { getDailyWalkingLog } from '../../services/walkingService';
 import { formatNumber } from '../../utils/formatters';
+import { PortalModal } from '../common/PortalModal';
 
 interface NutritionDayDetailModalProps {
   date: Date;
   dateStr: string;
   log: NutritionLog | null;
   targets: UserNutritionTargets;
+  profile?: Profile | null;
   userId?: string;
   onClose: () => void;
 }
@@ -18,6 +20,7 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
   dateStr,
   log,
   targets,
+  profile,
   userId,
   onClose,
 }) => {
@@ -71,15 +74,6 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
     }
   }, [userId, log?.user_id, dateStr]);
 
-  // Handle ESC key to dismiss
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
-
   const calories = log?.total_calories || 0;
   const protein = log?.total_protein || 0;
   const carbs = log?.total_carbs || 0;
@@ -89,22 +83,15 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
   const pGoal = targets.protein;
   const cGoal = targets.carbs;
   const fGoal = targets.fat;
+  const useImperial = profile?.weight_unit === 'lbs';
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(15, 23, 42, 0.45)',
-        backdropFilter: 'blur(3px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        animation: 'fadeIn 200ms ease',
-      }}
-      onClick={onClose}
+    <PortalModal
+      isOpen={true}
+      onClose={onClose}
+      ariaLabel={`Nutrition details for ${formattedDate}`}
+      zIndex={1250}
+      align="center"
     >
       <div
         style={{
@@ -120,9 +107,6 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
           animation: 'scaleIn 200ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
         onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Nutrition details for ${formattedDate}`}
       >
         {/* Header with Title and Close Button */}
         <div
@@ -390,7 +374,9 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
                 <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 600 }}>Distance</span>
                 <span style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>
-                  {walkingLog.distance_km} km
+                  {useImperial
+                    ? `${Number((walkingLog.distance_km * 0.621371).toFixed(2))} mi`
+                    : `${walkingLog.distance_km} km`}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -439,6 +425,6 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
           </button>
         </div>
       </div>
-    </div>
+    </PortalModal>
   );
 };

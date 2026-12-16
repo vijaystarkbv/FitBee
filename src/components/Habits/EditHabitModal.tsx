@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Habit } from '../../types/database.types';
-import { updateHabit, deleteHabit } from '../../services/habitService';
+import { updateHabit, deleteHabit, formatHourLabel } from '../../services/habitService';
+import { PortalModal } from '../common/PortalModal';
 
 interface EditHabitModalProps {
   isOpen: boolean;
@@ -20,20 +21,39 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
   onHabitDeleted,
 }) => {
   const [name, setName] = useState(habit.name);
-  const initialHours = habit.target_duration_seconds ? Math.floor(habit.target_duration_seconds / 3600) : 1;
-  const initialMinutes = habit.target_duration_seconds ? Math.floor((habit.target_duration_seconds % 3600) / 60) : 0;
+  const initialHours =
+    habit.target_duration_seconds !== null && habit.target_duration_seconds !== undefined
+      ? Math.floor(habit.target_duration_seconds / 3600)
+      : 1;
+  const initialMinutes =
+    habit.target_duration_seconds !== null && habit.target_duration_seconds !== undefined
+      ? Math.floor((habit.target_duration_seconds % 3600) / 60)
+      : 0;
   const [hours, setHours] = useState<number>(initialHours);
   const [minutes, setMinutes] = useState<number>(initialMinutes);
   const [notificationsEnabled, setNotificationsEnabled] = useState<boolean>(habit.notifications_enabled);
+  const [reminderHour, setReminderHour] = useState<string>(
+    habit.reminder_hour !== null && habit.reminder_hour !== undefined ? String(habit.reminder_hour) : ''
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim()) {
+      setErrorMsg('Please enter a habit name');
+      return;
+    }
 
+    if (habit.type === 'DURATION' && hours === 0 && minutes === 0) {
+      setErrorMsg('Please set a daily target duration greater than 0');
+      return;
+    }
+
+    setErrorMsg('');
     setIsSubmitting(true);
     try {
       const updated = await updateHabit(userId, habit.id, {
@@ -41,6 +61,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
         targetHours: habit.type === 'DURATION' ? hours : undefined,
         targetMinutes: habit.type === 'DURATION' ? minutes : undefined,
         notifications_enabled: notificationsEnabled,
+        reminder_hour: notificationsEnabled && reminderHour !== '' ? Number(reminderHour) : null,
       });
 
       if (updated) {
@@ -49,6 +70,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to update habit:', err);
+      setErrorMsg('Failed to update habit. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -68,21 +90,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        animation: 'fadeIn 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
-      onClick={onClose}
-    >
+    <PortalModal isOpen={isOpen} onClose={onClose} ariaLabel="Edit Habit" zIndex={1250} align="center">
       <div
         style={{
           backgroundColor: '#FFFFFF',
@@ -90,6 +98,8 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
           padding: '24px 22px',
           maxWidth: 420,
           width: '100%',
+          maxHeight: '90vh',
+          overflowY: 'auto',
           boxShadow: '0 24px 48px rgba(0, 0, 0, 0.12)',
           border: '1px solid #E8E8E6',
           position: 'relative',
@@ -238,7 +248,42 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                 Disabled
               </button>
             </div>
+
+            {notificationsEnabled && (
+              <div style={{ marginTop: 10 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#4B5563', marginBottom: 4 }}>
+                  Preferred reminder hour (optional)
+                </label>
+                <select
+                  value={reminderHour}
+                  onChange={(e) => setReminderHour(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '9px 12px',
+                    borderRadius: 10,
+                    border: '1px solid #D1D5DB',
+                    backgroundColor: '#FFFFFF',
+                    color: '#1F2937',
+                    fontSize: 13,
+                    fontWeight: 500,
+                  }}
+                >
+                  <option value="">Use default habit schedule</option>
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <option key={h} value={String(h)}>
+                      {formatHourLabel(h)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
+
+          {errorMsg && (
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#DC2626', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 10, padding: '8px 10px' }}>
+              {errorMsg}
+            </div>
+          )}
 
           {/* Delete confirmation or toggle */}
           {showConfirmDelete ? (
@@ -344,6 +389,6 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </PortalModal>
   );
 };

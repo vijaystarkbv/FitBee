@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { getExerciseDetailByName } from '../../../data/exerciseDetailData';
+import { getExerciseVideoUrl } from '../../../data/exerciseVideoRegistry';
+import { supabase } from '../../../services/supabaseClient';
 import { ExerciseVideoPlayer } from './ExerciseVideoPlayer';
 import './exerciseDetail.css';
 
@@ -10,6 +12,36 @@ interface ExerciseDetailViewProps {
 
 export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({ exerciseName, onBack }) => {
   const detail = getExerciseDetailByName(exerciseName);
+  const [dbAnimationUrl, setDbAnimationUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDbAnimationUrl(null);
+    if (getExerciseVideoUrl(detail.name)) {
+      return;
+    }
+
+    supabase
+      .from('master_exercises')
+      .select('animation_url')
+      .eq('exercise_name', detail.name)
+      .order('exercise_code', { ascending: true })
+      .limit(1)
+      .then(
+        ({ data }) => {
+          if (!cancelled && data?.[0]?.animation_url) {
+            setDbAnimationUrl(data[0].animation_url);
+          }
+        },
+        () => {
+          // Fallback silently when offline or unauthenticated
+        }
+      );
+
+    return () => {
+      cancelled = true;
+    };
+  }, [detail.name]);
 
   const renderDifficultyBadge = (difficulty: string) => {
     const diffLower = difficulty.toLowerCase();
@@ -47,7 +79,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({ exercise
       <div className="fitbee-exdetail-container">
         {/* Navigation / Back Button */}
         <div className="fitbee-exdetail-nav">
-          <button className="fitbee-back-btn" onClick={onBack}>
+          <button type="button" className="fitbee-back-btn" onClick={onBack}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
@@ -60,6 +92,7 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({ exercise
           exerciseName={detail.name}
           primaryMuscles={detail.primaryMuscles}
           secondaryMuscles={detail.secondaryMuscles}
+          animationUrl={dbAnimationUrl}
         />
 
         {/* SECTION 2: Exercise Information Cards */}

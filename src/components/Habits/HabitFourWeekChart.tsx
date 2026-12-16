@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useId } from 'react';
 import { Habit } from '../../types/database.types';
 import {
   fetchHabitMonthWeeklyHistory,
@@ -121,10 +121,22 @@ export const HabitFourWeekChart: React.FC<HabitFourWeekChartProps> = ({
  */
 const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) => {
   const [hoveredPoint, setHoveredPoint] = useState<HabitWeekDayPoint | null>(null);
+  const reactId = useId();
 
-  // Determine Y-axis max: default 10h, adjust if any day exceeds 10h
+  // Scale Y-axis dynamically to actual weekly duration so sub-hour habits remain readable
   const maxDayHours = Math.max(0, ...week.days.map((d) => d.hours));
-  const maxAxisHours = maxDayHours > 10 ? Math.ceil(maxDayHours / 2) * 2 : 10;
+  const maxAxisHours =
+    maxDayHours <= 1
+      ? 1
+      : maxDayHours <= 2
+        ? 2
+        : maxDayHours <= 4
+          ? 4
+          : maxDayHours <= 6
+            ? 6
+            : maxDayHours <= 10
+              ? 10
+              : Math.ceil(maxDayHours / 2) * 2;
   const midAxisHours = maxAxisHours / 2;
 
   // SVG dimensions
@@ -170,7 +182,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
     areaD = `${pathD} L ${last.x} ${chartBottom} L ${first.x} ${chartBottom} Z`;
   }
 
-  const gradId = `habit_grad_${week.weekIndex}_${week.startDate}`;
+  const gradId = `habit_grad_${reactId.replace(/:/g, '')}_${week.weekIndex}_${week.startDate}`;
 
   const formattedWeekTotal =
     week.totalHours > 0 || week.totalMinutes > 0

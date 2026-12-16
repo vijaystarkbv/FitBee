@@ -140,7 +140,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
 
       setTemplateId(templateData.id);
       setDays(createdDays);
-      setStep('choose_method');
+      setStep('build');
       await syncTemplateVersionSnapshot(templateData.id);
     } catch (err) {
       console.error('Failed to create template:', err);
@@ -246,19 +246,97 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
     }
   }, [step, templateId]);
 
-  // Remove an individual exercise from a template day
+  // Remove an individual exercise from a template day, re-index sequentially, and sync version snapshot
   const handleRemoveExerciseFromDay = async (exerciseTemplateId: string) => {
     try {
-      await supabase
+      const removedItem = exercises.find((e) => e.id === exerciseTemplateId);
+      const { error } = await supabase
         .from('workout_template_exercises')
         .delete()
         .eq('id', exerciseTemplateId);
+      if (error) throw error;
+
+      if (removedItem?.template_day_id) {
+        const remainingForDay = exercises
+          .filter((e) => e.template_day_id === removedItem.template_day_id && e.id !== exerciseTemplateId)
+          .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
+
+        await Promise.all(
+          remainingForDay.map((item, idx) =>
+            item.order_index === idx
+              ? Promise.resolve()
+              : supabase.from('workout_template_exercises').update({ order_index: idx }).eq('id', item.id)
+          )
+        );
+      }
 
       if (templateId) {
         await loadExercisesForTemplate(templateId);
+        await syncTemplateVersionSnapshot(templateId);
       }
     } catch (err) {
       console.error('Failed to remove exercise from day:', err);
+    }
+  };
+
+  // Update target sets / reps / duration for a scheduled exercise
+  const handleUpdateExerciseTargets = async (
+    exerciseTemplateId: string,
+    updates: { target_sets?: number; target_reps?: number | null; target_time_seconds?: number | null }
+  ) => {
+    setExercises((prev) =>
+      prev.map((item) => (item.id === exerciseTemplateId ? { ...item, ...updates } : item))
+    );
+    try {
+      const { error } = await supabase
+        .from('workout_template_exercises')
+        .update(updates)
+        .eq('id', exerciseTemplateId);
+      if (error) throw error;
+      if (templateId) {
+        await syncTemplateVersionSnapshot(templateId);
+      }
+    } catch (err) {
+      console.error('Failed to update exercise targets:', err);
+    }
+  };
+
+  // Reorder exercises within a template day sequentially (0..n-1)
+  const handleReorderExercise = async (dayId: string, exerciseTemplateId: string, direction: 'up' | 'down') => {
+    const dayEx = exercises
+      .filter((e) => e.template_day_id === dayId)
+      .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
+    const curIdx = dayEx.findIndex((e) => e.id === exerciseTemplateId);
+    if (curIdx === -1) return;
+    const swapIdx = direction === 'up' ? curIdx - 1 : curIdx + 1;
+    if (swapIdx < 0 || swapIdx >= dayEx.length) return;
+
+    const reordered = [...dayEx];
+    const [moved] = reordered.splice(curIdx, 1);
+    reordered.splice(swapIdx, 0, moved);
+
+    const newOrderMap = new Map<string, number>();
+    reordered.forEach((item, idx) => newOrderMap.set(item.id, idx));
+
+    setExercises((prev) =>
+      prev
+        .map((item) =>
+          newOrderMap.has(item.id) ? { ...item, order_index: newOrderMap.get(item.id)! } : item
+        )
+        .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
+    );
+
+    try {
+      await Promise.all(
+        reordered.map((item, idx) =>
+          supabase.from('workout_template_exercises').update({ order_index: idx }).eq('id', item.id)
+        )
+      );
+      if (templateId) {
+        await syncTemplateVersionSnapshot(templateId);
+      }
+    } catch (err) {
+      console.error('Failed to reorder exercise:', err);
     }
   };
 
@@ -285,10 +363,14 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
           .in('id', removedIds);
       }
 
-      // 2. Add newly selected days
+      // 2. Add newly selected days using canonical Mon-Sun order
       if (addedNames.length > 0) {
-        let maxOrder = days.length > 0 ? Math.max(...days.map(d => d.order_index ?? 0)) : 0;
-        const toInsert = addedNames.map((dayName, idx) => ({
+        const monSunOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        let maxOrder = days.length > 0 ? Math.max(...days.map(d => d.order_index ?? 0)) : -1;
+        const sortedAdded = [...addedNames].sort(
+          (a, b) => monSunOrder.indexOf(a) - monSunOrder.indexOf(b)
+        );
+        const toInsert = sortedAdded.map((dayName, idx) => ({
           template_id: templateId,
           day_name: dayName,
           order_index: maxOrder + 1 + idx,
@@ -300,14 +382,26 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
           .insert(toInsert);
       }
 
-      // 3. Reload days and exercises
+      // 3. Reload days and normalize Mon-Sun order_index
       const { data: updatedDays } = await supabase
         .from('workout_template_days')
         .select('*')
-        .eq('template_id', templateId)
-        .order('order_index', { ascending: true });
+        .eq('template_id', templateId);
 
-      const sortedDays = (updatedDays || []).sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0));
+      const monSunOrder = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const sortedDays = (updatedDays || []).sort((a: any, b: any) => {
+        const aIdx = monSunOrder.indexOf((a.day_name || a.name || '').trim());
+        const bIdx = monSunOrder.indexOf((b.day_name || b.name || '').trim());
+        if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+        return (a.order_index ?? 0) - (b.order_index ?? 0);
+      });
+      await Promise.all(
+        sortedDays.map((d: any, idx: number) =>
+          d.order_index === idx
+            ? Promise.resolve()
+            : supabase.from('workout_template_days').update({ order_index: idx }).eq('id', d.id)
+        )
+      );
       setDays(sortedDays);
       setSelectedDays(sortedDays.map((d: any) => d.day_name || d.name || ''));
       await loadExercisesForTemplate(templateId);
@@ -589,86 +683,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
         </div>
       )}
 
-      {step === 'choose_method' && (
-        <div style={{ animation: 'fadeInUp 0.3s ease-out' }}>
-          <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1F2937', margin: '0 0 6px', letterSpacing: '-0.02em' }}>Choose Build Method</h1>
-          <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 28px' }}>How would you like to build this routine?</p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <div
-              onClick={() => setStep('build')}
-              role="button"
-              tabIndex={0}
-              className="exlib-card"
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: 24,
-                padding: '20px 24px',
-                border: '1px solid #E8E8E6',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.04)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 20,
-                cursor: 'pointer',
-                transition: 'all 200ms ease',
-              }}
-            >
-              <div className="exlib-sticker" style={{ backgroundColor: 'rgba(92, 141, 137, 0.12)', color: '#5C8D89' }}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-                </svg>
-              </div>
-
-              <div style={{ flex: 1 }}>
-                <h3 style={{ fontSize: 18, fontWeight: 650, color: '#1F2937', margin: '0 0 4px' }}>Recommended Full Body</h3>
-                <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>Start with a proven full-body routine.</p>
-              </div>
-
-              <div className="exlib-card-chevron">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </div>
-            </div>
-
-            <div
-              onClick={() => setStep('build')}
-              role="button"
-              tabIndex={0}
-              className="exlib-card"
-              style={{
-                backgroundColor: '#FFFFFF',
-                borderRadius: 24,
-                padding: '20px 24px',
-                border: '1px solid #E8E8E6',
-                boxShadow: '0 8px 32px rgba(0, 0, 0, 0.04)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 20,
-                cursor: 'pointer',
-                transition: 'all 200ms ease',
-              }}
-            >
-              <div className="exlib-sticker" style={{ backgroundColor: '#EFF3F2', color: '#466761' }}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </div>
-
-              <div style={{ flex: 1 }}>
-                <h3 style={{ fontSize: 18, fontWeight: 650, color: '#1F2937', margin: '0 0 4px' }}>Create My Own</h3>
-                <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>Build your routine from scratch.</p>
-              </div>
-
-              <div className="exlib-card-chevron">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Placebo choose_method step removed: flow proceeds directly to build */}
 
       {step === 'build' && selectedDayForEdit && (
         <div style={{ animation: 'fadeInUp 0.3s ease-out' }}>
@@ -784,11 +799,19 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       </button>
                     </div>
                   ) : (
-                    currentDayExercises.map((exItem) => {
+                    currentDayExercises
+                      .slice()
+                      .sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0))
+                      .map((exItem, exIdx, sortedArr) => {
                       const ex = exItem.exercise;
                       const exName = ex?.exercise_name || ex?.name || 'Exercise';
                       const pMuscle = ex?.primary_muscles?.[0] || 'General';
                       const equip = ex?.equipment_required || 'Bodyweight';
+                      const isTimer = ex?.tracking_type === 'timer';
+                      const setsCount = exItem.target_sets || 3;
+                      const repsOrSec = isTimer
+                        ? (exItem.target_time_seconds || 60)
+                        : (exItem.target_reps || 10);
 
                       return (
                         <div
@@ -796,57 +819,224 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                           style={{
                             backgroundColor: '#FFFFFF',
                             borderRadius: 20,
-                            padding: '16px 20px',
+                            padding: '16px 18px',
                             border: '1px solid #E8E8E6',
                             boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
+                            flexDirection: 'column',
                             gap: 12,
                           }}
                         >
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <h4 style={{ fontSize: 16, fontWeight: 650, color: '#1F2937', margin: '0 0 6px' }}>
-                              {exName}
-                            </h4>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span style={{ fontSize: 12, fontWeight: 500, color: '#5C8D89', backgroundColor: 'rgba(92, 141, 137, 0.1)', padding: '2px 8px', borderRadius: 8 }}>
-                                {pMuscle}
-                              </span>
-                              <span style={{ fontSize: 12, color: '#6B7280' }}>
-                                {equip}
-                              </span>
-                              <span style={{ fontSize: 12, color: '#D1D5DB' }}>•</span>
-                              <span style={{ fontSize: 12, fontWeight: 500, color: '#4B5563' }}>
-                                {exItem.target_sets || 3} sets × {exItem.target_reps ? `${exItem.target_reps} reps` : `${exItem.target_time_seconds || 60}s`}
-                              </span>
+                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <h4 style={{ fontSize: 16, fontWeight: 650, color: '#1F2937', margin: '0 0 6px' }}>
+                                {exName}
+                              </h4>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: 12, fontWeight: 500, color: '#5C8D89', backgroundColor: 'rgba(92, 141, 137, 0.1)', padding: '2px 8px', borderRadius: 8 }}>
+                                  {pMuscle}
+                                </span>
+                                <span style={{ fontSize: 12, color: '#6B7280' }}>
+                                  {equip}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Reorder & Remove Actions */}
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                              <button
+                                type="button"
+                                disabled={exIdx === 0}
+                                onClick={() => handleReorderExercise(selectedDayForEdit.id, exItem.id, 'up')}
+                                title={`Move ${exName} up`}
+                                aria-label={`Move ${exName} up`}
+                                style={{
+                                  width: 30,
+                                  height: 30,
+                                  borderRadius: 8,
+                                  border: '1px solid #E5E7EB',
+                                  backgroundColor: exIdx === 0 ? '#F9FAFB' : '#FFFFFF',
+                                  color: exIdx === 0 ? '#D1D5DB' : '#4B5563',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: exIdx === 0 ? 'not-allowed' : 'pointer',
+                                  fontSize: 13,
+                                  fontWeight: 700,
+                                }}
+                              >
+                                ↑
+                              </button>
+                              <button
+                                type="button"
+                                disabled={exIdx === sortedArr.length - 1}
+                                onClick={() => handleReorderExercise(selectedDayForEdit.id, exItem.id, 'down')}
+                                title={`Move ${exName} down`}
+                                aria-label={`Move ${exName} down`}
+                                style={{
+                                  width: 30,
+                                  height: 30,
+                                  borderRadius: 8,
+                                  border: '1px solid #E5E7EB',
+                                  backgroundColor: exIdx === sortedArr.length - 1 ? '#F9FAFB' : '#FFFFFF',
+                                  color: exIdx === sortedArr.length - 1 ? '#D1D5DB' : '#4B5563',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: exIdx === sortedArr.length - 1 ? 'not-allowed' : 'pointer',
+                                  fontSize: 13,
+                                  fontWeight: 700,
+                                }}
+                              >
+                                ↓
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveExerciseFromDay(exItem.id)}
+                                title={`Remove ${exName}`}
+                                aria-label={`Remove ${exName}`}
+                                style={{
+                                  width: 34,
+                                  height: 34,
+                                  borderRadius: '50%',
+                                  border: 'none',
+                                  backgroundColor: '#FEF2F2',
+                                  color: '#EF4444',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  cursor: 'pointer',
+                                  marginLeft: 2,
+                                }}
+                              >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="3 6 5 6 21 6" />
+                                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                                </svg>
+                              </button>
                             </div>
                           </div>
 
-                          <button
-                            onClick={() => handleRemoveExerciseFromDay(exItem.id)}
-                            title={`Remove ${exName}`}
-                            aria-label={`Remove ${exName}`}
+                          {/* Target Sets & Reps / Duration Stepper Row */}
+                          <div
                             style={{
-                              width: 36,
-                              height: 36,
-                              borderRadius: '50%',
-                              border: 'none',
-                              backgroundColor: '#FEF2F2',
-                              color: '#EF4444',
                               display: 'flex',
                               alignItems: 'center',
-                              justifyContent: 'center',
-                              cursor: 'pointer',
-                              flexShrink: 0,
-                              transition: 'background-color 150ms ease',
+                              justifyContent: 'space-between',
+                              gap: 10,
+                              paddingTop: 10,
+                              borderTop: '1px solid #F3F4F6',
+                              flexWrap: 'wrap',
                             }}
                           >
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="3 6 5 6 21 6" />
-                              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                            </svg>
-                          </button>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>Sets</span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateExerciseTargets(exItem.id, {
+                                    target_sets: Math.max(1, setsCount - 1),
+                                  })
+                                }
+                                aria-label={`Decrease sets for ${exName}`}
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 8,
+                                  border: '1px solid #E5E7EB',
+                                  backgroundColor: '#FAFAF8',
+                                  color: '#374151',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                -
+                              </button>
+                              <span style={{ minWidth: 20, textAlign: 'center', fontSize: 13.5, fontWeight: 700, color: '#1F2937' }}>
+                                {setsCount}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleUpdateExerciseTargets(exItem.id, {
+                                    target_sets: Math.min(20, setsCount + 1),
+                                  })
+                                }
+                                aria-label={`Increase sets for ${exName}`}
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 8,
+                                  border: '1px solid #E5E7EB',
+                                  backgroundColor: '#FAFAF8',
+                                  color: '#374151',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                +
+                              </button>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                              <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>
+                                {isTimer ? 'Seconds' : 'Reps'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const delta = isTimer ? -5 : -1;
+                                  const minVal = isTimer ? 5 : 1;
+                                  const nextVal = Math.max(minVal, repsOrSec + delta);
+                                  handleUpdateExerciseTargets(
+                                    exItem.id,
+                                    isTimer ? { target_time_seconds: nextVal } : { target_reps: nextVal }
+                                  );
+                                }}
+                                aria-label={`Decrease ${isTimer ? 'seconds' : 'reps'} for ${exName}`}
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 8,
+                                  border: '1px solid #E5E7EB',
+                                  backgroundColor: '#FAFAF8',
+                                  color: '#374151',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                -
+                              </button>
+                              <span style={{ minWidth: 28, textAlign: 'center', fontSize: 13.5, fontWeight: 700, color: '#1F2937' }}>
+                                {isTimer ? `${repsOrSec}s` : repsOrSec}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const delta = isTimer ? 5 : 1;
+                                  const maxVal = isTimer ? 600 : 100;
+                                  const nextVal = Math.min(maxVal, repsOrSec + delta);
+                                  handleUpdateExerciseTargets(
+                                    exItem.id,
+                                    isTimer ? { target_time_seconds: nextVal } : { target_reps: nextVal }
+                                  );
+                                }}
+                                aria-label={`Increase ${isTimer ? 'seconds' : 'reps'} for ${exName}`}
+                                style={{
+                                  width: 28,
+                                  height: 28,
+                                  borderRadius: 8,
+                                  border: '1px solid #E5E7EB',
+                                  backgroundColor: '#FAFAF8',
+                                  color: '#374151',
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       );
                     })
@@ -1003,9 +1193,17 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
             </button>
           </div>
 
-          {/* Individual Day Cards */}
+          {/* Individual Day Cards (Sorted Mon–Sun without mutating state) */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {days.sort((a, b) => a.order_index - b.order_index).map(day => {
+            {[...days]
+              .sort((a, b) => {
+                const order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+                const aIdx = order.indexOf((a.day_name || a.name || '').trim());
+                const bIdx = order.indexOf((b.day_name || b.name || '').trim());
+                if (aIdx !== -1 && bIdx !== -1) return aIdx - bIdx;
+                return (a.order_index ?? 0) - (b.order_index ?? 0);
+              })
+              .map(day => {
               const dayExercises = exercises.filter(e => e.template_day_id === day.id);
               const isAssigned = dayExercises.length > 0;
               
@@ -1068,12 +1266,17 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
           {/* Add/Remove Days Modal */}
           {showDaySelectorModal && (
             <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="day-selector-modal-title"
+              onClick={() => setShowDaySelectorModal(false)}
               style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(0, 0, 0, 0.45)',
-                backdropFilter: 'blur(4px)',
-                zIndex: 1000,
+                backgroundColor: 'rgba(17, 24, 39, 0.45)',
+                backdropFilter: 'blur(5px)',
+                WebkitBackdropFilter: 'blur(5px)',
+                zIndex: 1250,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1081,6 +1284,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
               }}
             >
               <div
+                onClick={(e) => e.stopPropagation()}
                 style={{
                   backgroundColor: '#FFFFFF',
                   borderRadius: 24,
@@ -1092,7 +1296,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                   animation: 'scaleUp 200ms ease-out',
                 }}
               >
-                <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 6px' }}>
+                <h2 id="day-selector-modal-title" style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 6px' }}>
                   Add / Remove Days
                 </h2>
                 <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 24px', lineHeight: 1.4 }}>

@@ -836,7 +836,7 @@ Arms/
 │   │   ├── 🟩 Chair Dip
 │   │   │       # Triceps | 🟢 Beginner
 │   │   │
-│   │   ├── 🟩 Close Grip Push-up
+│   │   ├── 🟩 Close-Grip Push-up
 │   │   │       # Triceps, Chest | 🟡 Intermediate
 │   │   │
 │   │   ├── 🟩 Diamond Push-up
@@ -876,7 +876,7 @@ Arms/
 │   │   ├── 🟨 Single Arm Band Extension
 │   │   │       # Triceps | 🟡 Intermediate
 │   │   │
-│   │   └── 🟨 Band Kickback
+│   │   └── 🟨 Band Kickback (Triceps)
 │   │           # Triceps | 🔴 Advanced
 │   │
 │   └── Gym/
@@ -1511,7 +1511,7 @@ Total repeated entries (extra occurrences beyond the first): 25
 | **Reverse Arm Circles** | **2x** | Warm-up (Shoulders) / Shoulders (Mobility) |
 | **Wall Angels** | **2x** | Warm-up (Shoulders) / Shoulders (Mobility) |
 | **Pike Push-up** | **2x** | Chest (Push-up) / Shoulders (Pike Push-up) |
-| **Close Grip Push-up** | **2x** | Chest (Push-up) / Arms (Triceps) |
+| **Close-Grip Push-up** | **2x** | Chest (Push-up) / Arms (Triceps) |
 | **Diamond Push-up** | **2x** | Chest (Push-up) / Arms (Triceps) |
 | **Bird Dog** | **2x** | Back (Superman) / Core (Stability) |
 | **Reverse Plank** | **2x** | Back (Superman) / Core (Planks) |

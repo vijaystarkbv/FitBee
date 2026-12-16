@@ -5,35 +5,45 @@ interface ExerciseVideoPlayerProps {
   exerciseName: string;
   primaryMuscles?: string[];
   secondaryMuscles?: string[];
+  animationUrl?: string | null;
 }
 
 export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
   exerciseName,
   primaryMuscles = [],
   secondaryMuscles = [],
+  animationUrl = null,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Video State
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(true);
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isMuted, setIsMuted] = useState<boolean>(true);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
   const [showSpeedMenu, setShowSpeedMenu] = useState<boolean>(false);
   const [currentTime, setCurrentTime] = useState<number>(0);
   const [duration, setDuration] = useState<number>(0);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [hasError, setHasError] = useState<boolean>(false);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
 
-  // Load Video URL based on Exercise Name
+  // Load Video URL based on Exercise Name or DB animation_url fallback
   useEffect(() => {
-    const url = getExerciseVideoUrl(exerciseName);
+    const url = getExerciseVideoUrl(exerciseName) || animationUrl || null;
     setVideoUrl(url);
-    setIsLoading(true);
     setHasError(false);
-    setIsPlaying(true);
-  }, [exerciseName]);
+    setCurrentTime(0);
+    setDuration(0);
+    if (url) {
+      setIsLoading(true);
+      setIsPlaying(false);
+    } else {
+      setIsLoading(false);
+      setIsPlaying(false);
+    }
+  }, [exerciseName, animationUrl]);
 
   // Sync Video Speed
   useEffect(() => {
@@ -43,13 +53,15 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
   }, [playbackSpeed]);
 
   const togglePlay = () => {
-    if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-      setIsPlaying(false);
+    const vid = videoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      vid.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     } else {
-      videoRef.current.play();
-      setIsPlaying(true);
+      vid.pause();
+      setIsPlaying(false);
     }
   };
 
@@ -122,6 +134,7 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
           <>
             {/* HTML5 Video Player */}
             <video
+              key={`${videoUrl}:${retryNonce}`}
               ref={videoRef}
               src={videoUrl}
               autoPlay
@@ -129,15 +142,25 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
               muted={isMuted}
               playsInline
               onTimeUpdate={handleTimeUpdate}
+              onPlay={() => setIsPlaying(true)}
+              onPause={() => setIsPlaying(false)}
+              onWaiting={() => setIsLoading(true)}
+              onPlaying={() => {
+                setIsLoading(false);
+                setIsPlaying(true);
+              }}
+              onCanPlay={() => setIsLoading(false)}
               onLoadedMetadata={() => {
                 setIsLoading(false);
                 if (videoRef.current) {
                   setDuration(videoRef.current.duration);
                   videoRef.current.playbackRate = playbackSpeed;
+                  setIsPlaying(!videoRef.current.paused);
                 }
               }}
               onError={() => {
                 setIsLoading(false);
+                setIsPlaying(false);
                 setHasError(true);
               }}
               onClick={togglePlay}
@@ -162,9 +185,11 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
             <div className="fitbee-3d-controls-overlay">
               {/* Pause / Play Button */}
               <button
+                type="button"
                 className="fitbee-ctrl-btn"
                 onClick={togglePlay}
                 title={isPlaying ? 'Pause Video' : 'Play Video'}
+                aria-label={isPlaying ? 'Pause Video' : 'Play Video'}
               >
                 {isPlaying ? (
                   <>
@@ -187,9 +212,11 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
               {/* Speed Selector */}
               <div className="fitbee-speed-wrapper">
                 <button
+                  type="button"
                   className="fitbee-ctrl-btn"
                   onClick={() => setShowSpeedMenu(!showSpeedMenu)}
                   title="Change Speed"
+                  aria-label="Change playback speed"
                 >
                   <span>{playbackSpeed}×</span>
                   <svg className="fitbee-ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -202,6 +229,7 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
                   <div className="fitbee-speed-menu">
                     {[0.5, 0.75, 1.0, 1.5, 2.0].map((speed) => (
                       <button
+                        type="button"
                         key={speed}
                         className={`fitbee-speed-option ${playbackSpeed === speed ? 'active' : ''}`}
                         onClick={() => selectSpeed(speed)}
@@ -215,9 +243,11 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
 
               {/* Mute / Unmute Button */}
               <button
+                type="button"
                 className="fitbee-ctrl-btn"
                 onClick={toggleMute}
                 title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
+                aria-label={isMuted ? 'Unmute Audio' : 'Mute Audio'}
               >
                 {isMuted ? (
                   <svg className="fitbee-ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -235,9 +265,11 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
 
               {/* Fullscreen Button */}
               <button
+                type="button"
                 className="fitbee-ctrl-btn"
                 onClick={toggleFullscreen}
                 title="Toggle Fullscreen"
+                aria-label="Toggle Fullscreen"
               >
                 <svg className="fitbee-ctrl-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
@@ -267,6 +299,7 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
                 step={0.1}
                 value={currentTime}
                 onChange={handleSeek}
+                aria-label="Seek video timeline"
                 style={{
                   flex: 1,
                   accentColor: '#5C8D89',
@@ -279,8 +312,43 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
               </span>
             </div>
           </>
+        ) : hasError ? (
+          /* NETWORK / PLAYBACK ERROR UI WITH RETRY */
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              justifyContent: 'center',
+              height: '100%',
+              color: '#8E8E96',
+              padding: '20px',
+              textAlign: 'center',
+            }}
+          >
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#E06C75" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '12px' }}>
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <h3 style={{ color: '#FFFFFF', fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Unable to Load Video</h3>
+            <p style={{ fontSize: '13px', color: '#A0A0AA', maxWidth: '320px', marginBottom: '16px' }}>
+              The video for <strong style={{ color: '#5C8D89' }}>{exerciseName}</strong> failed to load. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              className="fitbee-ctrl-btn"
+              onClick={() => {
+                setHasError(false);
+                setIsLoading(true);
+                setRetryNonce((n) => n + 1);
+              }}
+            >
+              Retry Video
+            </button>
+          </div>
         ) : (
-          /* FALLBACK UI IF VIDEO NOT YET UPLOADED */
+          /* FALLBACK UI IF VIDEO NOT YET AVAILABLE */
           <div
             style={{
               display: 'flex',
@@ -299,7 +367,7 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
             </svg>
             <h3 style={{ color: '#FFFFFF', fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Video Demonstration Coming Soon</h3>
             <p style={{ fontSize: '13px', color: '#A0A0AA', maxWidth: '320px' }}>
-              High-definition demonstration video for <strong style={{ color: '#5C8D89' }}>{exerciseName}</strong> is currently being formatted.
+              High-definition demonstration video for <strong style={{ color: '#5C8D89' }}>{exerciseName}</strong> will be available soon.
             </p>
           </div>
         )}

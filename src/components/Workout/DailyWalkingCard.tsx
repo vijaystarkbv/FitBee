@@ -24,6 +24,8 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
   const heightCm = profile?.height_cm;
   const gender = profile?.gender;
   const weightKg = profile?.weight_kg;
+  const useImperial = profile?.weight_unit === 'lbs';
+  const KM_TO_MILES = 0.621371;
 
   const [log, setLog] = useState<DailyWalkingLog | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -47,9 +49,17 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
         setInputMode(data.input_mode);
         if (data.input_mode === 'steps') {
           setStepsInput(data.steps > 0 ? String(data.steps) : '');
-          setDistanceInput(data.distance_km > 0 ? String(data.distance_km) : '');
+          setDistanceInput(
+            data.distance_km > 0
+              ? String(useImperial ? Number((data.distance_km * KM_TO_MILES).toFixed(2)) : data.distance_km)
+              : ''
+          );
         } else {
-          setDistanceInput(data.distance_km > 0 ? String(data.distance_km) : '');
+          setDistanceInput(
+            data.distance_km > 0
+              ? String(useImperial ? Number((data.distance_km * KM_TO_MILES).toFixed(2)) : data.distance_km)
+              : ''
+          );
           setStepsInput(data.steps > 0 ? String(data.steps) : '');
         }
       } else {
@@ -62,7 +72,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
     } finally {
       setLoading(false);
     }
-  }, [effectiveUserId, dateStr]);
+  }, [effectiveUserId, dateStr, useImperial]);
 
   useEffect(() => {
     loadDayLog();
@@ -78,23 +88,33 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
   const currentNumericSteps = parseFloat(stepsInput) || 0;
   const currentNumericDistance = parseFloat(distanceInput) || 0;
 
-  const derivedDistance = useMemo(() => {
+  const derivedDistanceKm = useMemo(() => {
     if (inputMode === 'steps') {
       return stepsToDistanceKm(currentNumericSteps, heightCm, gender);
     }
-    return currentNumericDistance;
-  }, [inputMode, currentNumericSteps, currentNumericDistance, heightCm, gender]);
+    if (currentNumericDistance <= 0) return 0;
+    return useImperial
+      ? Number((currentNumericDistance / KM_TO_MILES).toFixed(2))
+      : Number(currentNumericDistance.toFixed(2));
+  }, [inputMode, currentNumericSteps, currentNumericDistance, heightCm, gender, useImperial]);
+
+  const displayDerivedDistance = useMemo(() => {
+    if (useImperial) {
+      return Number((derivedDistanceKm * KM_TO_MILES).toFixed(2));
+    }
+    return derivedDistanceKm;
+  }, [derivedDistanceKm, useImperial]);
 
   const derivedSteps = useMemo(() => {
     if (inputMode === 'distance') {
-      return distanceToSteps(currentNumericDistance, heightCm, gender);
+      return distanceToSteps(derivedDistanceKm, heightCm, gender);
     }
     return Math.round(currentNumericSteps);
-  }, [inputMode, currentNumericSteps, currentNumericDistance, heightCm, gender]);
+  }, [inputMode, currentNumericSteps, derivedDistanceKm, heightCm, gender]);
 
   const estimatedCalories = useMemo(() => {
-    return calculateWalkingCalories(derivedDistance, weightKg);
-  }, [derivedDistance, weightKg]);
+    return calculateWalkingCalories(derivedDistanceKm, weightKg);
+  }, [derivedDistanceKm, weightKg]);
 
   const handleSave = async () => {
     if (!effectiveUserId) {
@@ -117,17 +137,18 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
         return;
       }
       finalSteps = Math.round(currentNumericSteps);
-      finalDistance = derivedDistance;
+      finalDistance = derivedDistanceKm;
     } else {
       if (isNaN(currentNumericDistance) || currentNumericDistance <= 0) {
-        setErrorMessage('Please enter a valid distance in km greater than 0.');
+        setErrorMessage(`Please enter a valid distance in ${useImperial ? 'miles' : 'km'} greater than 0.`);
         return;
       }
-      if (currentNumericDistance > 100) {
-        setErrorMessage('Please enter a realistic walking distance (maximum 100 km).');
+      const maxDist = useImperial ? 62 : 100;
+      if (currentNumericDistance > maxDist) {
+        setErrorMessage(`Please enter a realistic walking distance (maximum ${maxDist} ${useImperial ? 'miles' : 'km'}).`);
         return;
       }
-      finalDistance = Number(currentNumericDistance.toFixed(2));
+      finalDistance = derivedDistanceKm;
       finalSteps = derivedSteps;
     }
 
@@ -189,7 +210,11 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
                 onClick={() => {
                   setInputMode(log.input_mode);
                   setStepsInput(log.steps > 0 ? String(log.steps) : '');
-                  setDistanceInput(log.distance_km > 0 ? String(log.distance_km) : '');
+                  setDistanceInput(
+                    log.distance_km > 0
+                      ? String(useImperial ? Number((log.distance_km * KM_TO_MILES).toFixed(2)) : log.distance_km)
+                      : ''
+                  );
                   setErrorMessage(null);
                   setIsEditing(true);
                 }}
@@ -247,7 +272,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
                 Distance {log.input_mode === 'distance' ? '(Logged)' : '(Estimated)'}
               </div>
               <div style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', marginTop: 2 }}>
-                {log.distance_km} km
+                {useImperial ? `${Number((log.distance_km * KM_TO_MILES).toFixed(2))} mi` : `${log.distance_km} km`}
               </div>
             </div>
 
@@ -343,13 +368,13 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
           ) : (
             <div>
               <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                Distance walked (km)
+                Distance walked ({useImperial ? 'miles' : 'km'})
               </label>
               <input
                 type="number"
                 min="0"
                 step="0.1"
-                placeholder="e.g. 5.6"
+                placeholder={useImperial ? 'e.g. 3.5' : 'e.g. 5.6'}
                 value={distanceInput}
                 onChange={(e) => setDistanceInput(e.target.value)}
                 style={{
@@ -388,7 +413,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
               <span>
                 {inputMode === 'steps' ? (
                   <>
-                    Estimated distance: <strong>~{derivedDistance} km</strong>
+                    Estimated distance: <strong>~{displayDerivedDistance} {useImperial ? 'mi' : 'km'}</strong>
                   </>
                 ) : (
                   <>

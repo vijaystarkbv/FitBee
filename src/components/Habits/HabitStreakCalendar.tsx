@@ -85,7 +85,12 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
     }
   };
 
+  const todayYear = currentDate.getFullYear();
+  const todayMonth = currentDate.getMonth();
+  const isCurrentOrFutureMonth = viewYear > todayYear || (viewYear === todayYear && viewMonth >= todayMonth);
+
   const handleNextMonth = () => {
+    if (isCurrentOrFutureMonth) return;
     let nextY = viewYear;
     let nextM = viewMonth + 1;
     if (nextM > 11) {
@@ -160,8 +165,8 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
             aria-label="Previous month"
             onClick={handlePrevMonth}
             style={{
-              width: 32,
-              height: 32,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
               border: '1px solid #E5E7EB',
               backgroundColor: '#FAFAF8',
@@ -180,17 +185,19 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
             type="button"
             className="fitbee-icon-btn"
             aria-label="Next month"
+            disabled={isCurrentOrFutureMonth}
             onClick={handleNextMonth}
             style={{
-              width: 32,
-              height: 32,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
               border: '1px solid #E5E7EB',
               backgroundColor: '#FAFAF8',
               color: '#4B5563',
               fontSize: 14,
               fontWeight: 700,
-              cursor: 'pointer',
+              cursor: isCurrentOrFutureMonth ? 'default' : 'pointer',
+              opacity: isCurrentOrFutureMonth ? 0.35 : 1,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -259,17 +266,26 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
                 <div
                   key={colIdx}
                   id={`habit-calendar-cell-${dStr}`}
-                  role="button"
+                  role={isFuture ? undefined : 'button'}
+                  tabIndex={isFuture ? undefined : 0}
                   data-date={dStr}
-                  onClick={() => setSelectedDayDetail(dayDetail)}
-                  title={`${dStr}: Click to view session log`}
+                  onClick={() => {
+                    if (!isFuture) setSelectedDayDetail(dayDetail);
+                  }}
+                  onKeyDown={(e) => {
+                    if (!isFuture && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      setSelectedDayDetail(dayDetail);
+                    }
+                  }}
+                  title={isFuture ? `${dStr}: Upcoming` : `${dStr}: Click to view session log`}
                   style={{
                     position: 'relative',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     height: '100%',
-                    cursor: 'pointer',
+                    cursor: isFuture ? 'default' : 'pointer',
                   }}
                 >
                   <div

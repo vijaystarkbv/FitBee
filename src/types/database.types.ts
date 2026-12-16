@@ -33,6 +33,7 @@ export interface Profile {
   onboarding_completed: boolean;
   streak_freeze_count?: number | null;
   frozen_dates?: string[] | null;
+  declined_freeze_dates?: string[] | null;
   streak_milestones_awarded?: number | null;
 }
 
@@ -50,8 +51,18 @@ export interface UserSettings {
   user_id: string;
   theme: ThemePreference;
   notifications_enabled: boolean;
+  habit_notifications_enabled?: boolean;
+  food_notifications_enabled?: boolean;
+  workout_notifications_enabled?: boolean;
+  timezone?: string;
+  habit_reminder_hour?: number | null;
+  food_reminder_hour?: number | null;
+  workout_reminder_hour?: number | null;
+  quiet_hours_start?: number | null;
+  quiet_hours_end?: number | null;
   language: string;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface WeightLog {
@@ -132,7 +143,7 @@ export interface WorkoutTemplateExercise {
   exercise_id: string;
   order_index: number;
   target_sets: number;
-  target_reps: number;
+  target_reps: number | null;
   target_time_seconds: number | null;
   default_weight_kg: number;
   created_at: string;
@@ -149,9 +160,18 @@ export type UserWorkoutExercise = WorkoutTemplateExercise;
 export interface WorkoutLog {
   id: string;
   user_id: string;
-  user_workout_id: string | null;
+  template_id?: string | null;
+  template_day_id?: string | null;
+  user_workout_id?: string | null;
   logged_at: string;
+  start_time?: string | null;
+  end_time?: string | null;
+  status?: 'in_progress' | 'completed' | 'abandoned' | string;
+  duration_seconds?: number | null;
+  template_name?: string | null;
+  day_name?: string | null;
   notes: string | null;
+  updated_at?: string;
   workout_log_sets?: WorkoutLogSet[];
 }
 
@@ -159,10 +179,12 @@ export interface WorkoutLogSet {
   id: string;
   workout_log_id: string;
   exercise_id: string;
+  exercise_name?: string | null;
   set_number: number;
-  reps_completed: number;
+  reps_completed: number | null;
   weight_kg: number;
-  exercise?: Exercise;
+  duration_seconds?: number | null;
+  exercise?: MasterExercise | Exercise;
 }
 
 export interface NutritionLog {
@@ -173,6 +195,8 @@ export interface NutritionLog {
   total_protein: number;
   total_carbs: number;
   total_fat: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface ParsedFoodItem {
@@ -214,6 +238,7 @@ export interface Habit {
   type: HabitType;
   target_duration_seconds: number | null;
   notifications_enabled: boolean;
+  reminder_hour?: number | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;

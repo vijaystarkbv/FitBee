@@ -63,6 +63,11 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (onKeyDown) {
+      onKeyDown(e);
+    }
+    if (e.defaultPrevented) return;
+
     if (e.key === 'Enter') {
       e.preventDefault();
       handleSubmit();
@@ -74,8 +79,6 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       } else {
         if (inputRef.current) inputRef.current.blur();
       }
-    } else if (onKeyDown) {
-      onKeyDown(e);
     }
   };
 

@@ -9,6 +9,8 @@ import {
   WorkoutWeekAnalysis,
   ExercisePerformanceComparison,
 } from '../../services/workoutHistoryService';
+import { getUserTemplateVersions } from '../../services/workoutTemplateVersionService';
+import { supabase } from '../../services/supabaseClient';
 import { WorkoutPerformanceGraph } from './WorkoutPerformanceGraph';
 import { ExerciseDetailBarChart } from './ExerciseDetailBarChart';
 import { useClock } from '../../hooks/useClock';
@@ -47,13 +49,28 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
   // Track expanded category per week card: { [weekIdx]: 'improved' | 'neutral' | 'decreased' | null }
   const [expandedPerWeek, setExpandedPerWeek] = useState<Record<number, 'improved' | 'neutral' | 'decreased' | null>>({});
 
+  const todayKey = formatDateKey(now);
+
+  useEffect(() => {
+    setExpandedPerWeek({});
+  }, [selectedYear, selectedMonth]);
+
   const loadMonthWeeks = useCallback(async () => {
     setLoading(true);
     try {
-      const [plannedSchedule, masterMap] = await Promise.all([
+      const [plannedSchedule, masterMap, templateVersions, tmplRes] = await Promise.all([
         fetchUserPlannedSchedule(profile.id),
         fetchMasterExercisesMap(),
+        getUserTemplateVersions(profile.id),
+        supabase
+          .from('workout_templates')
+          .select('id, workout_template_days(id, day_name, is_enabled, workout_template_exercises(*, master_exercises(*)))')
+          .eq('user_id', profile.id)
+          .is('deleted_at', null)
+          .order('created_at', { ascending: false })
+          .limit(1),
       ]);
+      const fallbackTemplateDays = tmplRes?.data?.[0]?.workout_template_days || [];
 
       // Calculate all weeks touching this month
       const firstOfMonth = new Date(selectedYear, selectedMonth, 1);
@@ -65,6 +82,10 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
       const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
       firstMonday.setDate(firstMonday.getDate() + diffToMonday);
       firstMonday.setHours(0, 0, 0, 0);
+
+      // Include 1 preceding week so Week 0 compares cleanly against the prior week
+      const priorMonday = new Date(firstMonday);
+      priorMonday.setDate(firstMonday.getDate() - 7);
 
       // Generate week intervals
       const weeks: { monday: Date; sunday: Date; days: Date[] }[] = [];
@@ -89,11 +110,21 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
         curMonday = nextM;
       }
 
-      // Fetch logs for the entire spanning range
-      const overallStartStr = formatDateKey(weeks[0].monday);
+      // Fetch logs from prior week through end of final touching week
+      const overallStartStr = formatDateKey(priorMonday);
       const overallEndStr = formatDateKey(weeks[weeks.length - 1].sunday);
 
       const allLogs = await fetchWorkoutLogsForRange(profile.id, overallStartStr, overallEndStr);
+
+      const priorSunday = new Date(firstMonday);
+      priorSunday.setDate(firstMonday.getDate() - 1);
+      const priorStartStr = formatDateKey(priorMonday);
+      const priorEndStr = formatDateKey(priorSunday);
+      const priorWeekLogs = allLogs.filter((l) => {
+        if (!l.start_time) return false;
+        const logDate = formatDateKey(new Date(l.start_time));
+        return logDate >= priorStartStr && logDate <= priorEndStr;
+      });
 
       // Group logs by week
       const weekLogsList: any[][] = weeks.map((w) => {
@@ -106,14 +137,20 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
         });
       });
 
-      // Build sequential comparisons:
-      // Week 0: Baseline only (or against previous month's final week if fetched, but self-contained per prompt)
-      // Week 1: Week 0 is baseline
-      // Week 2: Week 1 is baseline
+      // Build sequential comparisons; attribute boundary weeks only if they have sets inside selectedMonth (or Thu belongs to selectedMonth)
+      const monthPrefix = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}`;
       const analyses: WorkoutWeekAnalysis[] = [];
       for (let i = 0; i < weeks.length; i++) {
         const currentLogs = weekLogsList[i];
-        const prevLogs = i > 0 ? weekLogsList[i - 1] : [];
+        const prevLogs = i > 0 ? weekLogsList[i - 1] : priorWeekLogs;
+        const hasLogInsideSelectedMonth = currentLogs.some((l) => {
+          if (!l.start_time || !l.workout_log_sets?.length) return false;
+          return formatDateKey(new Date(l.start_time)).startsWith(monthPrefix);
+        });
+        const isThursdayInSelectedMonth = weeks[i].days[3].getMonth() === selectedMonth;
+        if (!hasLogInsideSelectedMonth && !isThursdayInSelectedMonth) {
+          continue;
+        }
 
         const analysis = calculateWeeklyWorkoutAnalysis(
           weeks[i].days,
@@ -121,7 +158,10 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
           prevLogs,
           plannedSchedule,
           now,
-          masterMap
+          masterMap,
+          templateVersions,
+          profile.id,
+          fallbackTemplateDays
         );
 
         analyses.push(analysis);
@@ -134,7 +174,7 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [profile.id, selectedYear, selectedMonth]);
+  }, [profile.id, selectedYear, selectedMonth, todayKey]);
 
   useEffect(() => {
     loadMonthWeeks();
@@ -149,7 +189,6 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
 
   return (
     <div
-      className="habits-container-responsive"
       style={{
         maxWidth: 520,
         margin: '0 auto',
@@ -230,20 +269,31 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
           <button
             type="button"
             className="fitbee-icon-btn"
-            onClick={() => setSelectedYear((y) => y + 1)}
+            disabled={selectedYear >= now.getFullYear()}
+            onClick={() => {
+              if (selectedYear >= now.getFullYear()) return;
+              const nextYr = selectedYear + 1;
+              setSelectedYear(nextYr);
+              if (nextYr === now.getFullYear() && selectedMonth > now.getMonth()) {
+                setSelectedMonth(now.getMonth());
+              }
+            }}
             style={{
-              width: 28,
-              height: 28,
+              width: 36,
+              height: 36,
               borderRadius: '50%',
               border: '1px solid #E8E8E6',
               backgroundColor: '#FAFAF8',
-              cursor: 'pointer',
+              color: selectedYear >= now.getFullYear() ? '#9CA3AF' : '#374151',
+              opacity: selectedYear >= now.getFullYear() ? 0.5 : 1,
+              cursor: selectedYear >= now.getFullYear() ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: 13,
               fontWeight: 600,
             }}
+            aria-label="Next year"
           >
             →
           </button>
@@ -254,22 +304,27 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
           {MONTH_NAMES.map((name, idx) => {
             const isSelected = selectedMonth === idx;
             const isCurrentMonth = now.getFullYear() === selectedYear && now.getMonth() === idx;
+            const isFutureMonth =
+              selectedYear > now.getFullYear() ||
+              (selectedYear === now.getFullYear() && idx > now.getMonth());
 
             return (
               <button
                 key={name}
                 type="button"
+                disabled={isFutureMonth}
                 onClick={() => setSelectedMonth(idx)}
                 style={{
                   padding: '8px 4px',
                   borderRadius: 12,
                   border: isSelected ? '1.5px solid #D9773F' : '1px solid transparent',
                   backgroundColor: isSelected ? '#FDF2E9' : isCurrentMonth ? '#F3F4F6' : 'transparent',
-                  color: isSelected ? '#D9773F' : '#374151',
+                  color: isFutureMonth ? '#9CA3AF' : isSelected ? '#D9773F' : '#374151',
+                  opacity: isFutureMonth ? 0.45 : 1,
                   fontFamily: 'inherit',
                   fontSize: 12,
                   fontWeight: isSelected ? 750 : 500,
-                  cursor: 'pointer',
+                  cursor: isFutureMonth ? 'not-allowed' : 'pointer',
                   textAlign: 'center',
                   transition: 'all 150ms ease',
                 }}

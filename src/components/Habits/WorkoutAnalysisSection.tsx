@@ -10,6 +10,8 @@ import {
   WorkoutWeekAnalysis,
   ExercisePerformanceComparison,
 } from '../../services/workoutHistoryService';
+import { getUserTemplateVersions } from '../../services/workoutTemplateVersionService';
+import { supabase } from '../../services/supabaseClient';
 import { WorkoutPerformanceGraph } from './WorkoutPerformanceGraph';
 import { ExerciseDetailBarChart } from './ExerciseDetailBarChart';
 import { useClock } from '../../hooks/useClock';
@@ -41,6 +43,7 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
   prevSunday.setDate(sunday.getDate() - 7);
   const prevMondayStr = formatDateKey(prevMonday);
   const prevSundayStr = formatDateKey(prevSunday);
+  const todayKey = formatDateKey(now);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [analysis, setAnalysis] = useState<WorkoutWeekAnalysis | null>(null);
@@ -51,12 +54,22 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
   const loadWeeklyData = useCallback(async () => {
     setLoading(true);
     try {
-      const [plannedSchedule, currentLogs, prevLogs, masterMap] = await Promise.all([
+      const [plannedSchedule, currentLogs, prevLogs, masterMap, templateVersions, tmplRes] = await Promise.all([
         fetchUserPlannedSchedule(profile.id),
         fetchWorkoutLogsForRange(profile.id, mondayStr, sundayStr),
         fetchWorkoutLogsForRange(profile.id, prevMondayStr, prevSundayStr),
         fetchMasterExercisesMap(),
+        getUserTemplateVersions(profile.id),
+        supabase
+          .from('workout_templates')
+          .select('id, workout_template_days(id, day_name, is_enabled, workout_template_exercises(*, master_exercises(*)))')
+          .eq('user_id', profile.id)
+          .is('deleted_at', null)
+          .order('created_at', { ascending: false })
+          .limit(1),
       ]);
+
+      const fallbackTemplateDays = tmplRes?.data?.[0]?.workout_template_days || [];
 
       const result = calculateWeeklyWorkoutAnalysis(
         days,
@@ -64,7 +77,10 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
         prevLogs,
         plannedSchedule,
         now,
-        masterMap
+        masterMap,
+        templateVersions,
+        profile.id,
+        fallbackTemplateDays
       );
 
       setAnalysis(result);
@@ -73,7 +89,7 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
     } finally {
       setLoading(false);
     }
-  }, [profile.id, mondayStr, sundayStr, prevMondayStr, prevSundayStr]);
+  }, [profile.id, mondayStr, sundayStr, prevMondayStr, prevSundayStr, todayKey]);
 
   useEffect(() => {
     loadWeeklyData();
@@ -164,7 +180,10 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
                   } else if (d.status === 'MISSED') {
                     dotColor = '#FFFFFF';
                     dotBorder = '2px solid #C96A6A'; // Missed planned
-                  } else if (d.isPlanned) {
+                  } else if (d.status === 'PENDING') {
+                    dotColor = '#FEF3C7';
+                    dotBorder = '2px solid #F59E0B'; // Scheduled today
+                  } else if (d.status === 'UPCOMING' || d.isPlanned) {
                     dotColor = '#FFFFFF';
                     dotBorder = '2px solid #D9773F'; // Upcoming planned
                   }

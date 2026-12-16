@@ -16,6 +16,9 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
+  const isCurrentOrFutureMonth =
+    year > currentNow.getFullYear() ||
+    (year === currentNow.getFullYear() && month >= currentNow.getMonth());
 
   const monthName = viewDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
@@ -25,6 +28,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
   };
 
   const handleNextMonth = () => {
+    if (isCurrentOrFutureMonth) return;
     setViewDate((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1));
   };
 
@@ -112,17 +116,19 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
           <button
             type="button"
             onClick={handleNextMonth}
+            disabled={isCurrentOrFutureMonth}
             style={{
-              width: 32,
-              height: 32,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               border: 'none',
               backgroundColor: '#F3F4F6',
-              color: '#374151',
+              color: isCurrentOrFutureMonth ? '#9CA3AF' : '#374151',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: isCurrentOrFutureMonth ? 'not-allowed' : 'pointer',
+              opacity: isCurrentOrFutureMonth ? 0.5 : 1,
               fontSize: 14,
               fontWeight: 600,
             }}

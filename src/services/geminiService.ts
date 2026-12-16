@@ -1,44 +1,88 @@
+import { supabase } from './supabaseClient';
 import type { OnboardingFormState } from '../types/fitness.types';
 import type { GeminiMacroEstimationResponse, GeminiMealParseResponse, GeminiParsedMealItem } from '../types/gemini.types';
 import { formatStatementsForPrompt, PREDEFINED_STATEMENTS } from './nutritionStatementLibrary';
 
-// Helper to strip markdown code blocks if returned by Gemini
+// Helper to strip markdown code blocks / surrounding prose if returned by Gemini
 function cleanJsonResponseText(text: string): string {
   if (!text) return '';
-  return text
-    .replace(/^```json/gi, '')
-    .replace(/^```/g, '')
-    .replace(/```$/g, '')
-    .trim();
+  let cleaned = text.trim();
+  cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  if (!cleaned.startsWith('{') && !cleaned.startsWith('[')) {
+    const objStart = cleaned.indexOf('{');
+    const objEnd = cleaned.lastIndexOf('}');
+    if (objStart !== -1 && objEnd > objStart) {
+      cleaned = cleaned.slice(objStart, objEnd + 1);
+    }
+  }
+  return cleaned;
+}
+
+function parseNumericField(val: unknown): number {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  if (typeof val === 'string') {
+    const num = parseFloat(val.replace(/[^\d.-]/g, ''));
+    return Number.isFinite(num) ? num : 0;
+  }
+  return 0;
+}
+
+export function getMinCalorieFloor(gender?: string | null): number {
+  const g = (gender || 'other').toLowerCase();
+  if (g === 'female') return 1200;
+  if (g === 'male') return 1500;
+  return 1350;
 }
 
 /**
  * Executes a Gemini model call via the server-side /api/gemini endpoint
- * The Gemini API key is maintained securely on the server and never exposed to the client.
+ * Includes Supabase user JWT + timeout + HTTP status preservation.
  */
 async function generateContent(prompt: string): Promise<string> {
-  const response = await fetch('/api/gemini', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      prompt,
-      responseMimeType: 'application/json',
-    }),
-  });
-
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData?.error || `Gemini API request failed with status ${response.status}`);
+  const { data: { session } } = await supabase.auth.getSession();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (session?.access_token) {
+    headers['Authorization'] = `Bearer ${session.access_token}`;
   }
 
-  const data = await response.json();
-  if (!data?.text) {
-    throw new Error('Gemini API returned an empty response.');
-  }
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch('/api/gemini', {
+      method: 'POST',
+      headers,
+      signal: controller.signal,
+      body: JSON.stringify({
+        prompt,
+        responseMimeType: 'application/json',
+      }),
+    });
 
-  return data.text;
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const err: any = new Error(errorData?.error || `Gemini API request failed with status ${response.status}`);
+      err.status = response.status;
+      throw err;
+    }
+
+    const data = await response.json();
+    if (!data?.text) {
+      throw new Error('Gemini API returned an empty response.');
+    }
+
+    return data.text;
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      const timeoutErr: any = new Error('AI request timed out. Please try again or enter items manually.');
+      timeoutErr.status = 504;
+      throw timeoutErr;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 /**
@@ -147,7 +191,7 @@ export function calculateDeterministicTargets(data: DeterministicTargetsInput): 
   }
 
   // Calorie floor safeguards
-  const minCalorieFloor = gender === 'female' ? 1200 : gender === 'male' ? 1500 : 1350;
+  const minCalorieFloor = getMinCalorieFloor(gender);
   targetCalories = Math.max(targetCalories, minCalorieFloor);
 
   // 4. Goal-Aware Protein Target
@@ -325,7 +369,7 @@ Do not include any other text. Return only the JSON object.
     const cleanedText = cleanJsonResponseText(rawText);
     const parsed = JSON.parse(cleanedText);
 
-    // Validate parsed numbers against basic safety thresholds
+    // Validate parsed numbers against safety thresholds & goal/TDEE invariants
     const cal = Number(parsed.calories);
     const pro = Number(parsed.protein);
     const car = Number(parsed.carbs);
@@ -336,16 +380,33 @@ Do not include any other text. Return only the JSON object.
       return calculateDeterministicTargets(onboardingData);
     }
 
+    const det = calculateDeterministicTargets(onboardingData);
+    const validated = validateAndEnforceRecommendationInvariants({
+      profile: {
+        sex: onboardingData.gender,
+        gender: onboardingData.gender,
+        age: onboardingData.age || 25,
+        height: onboardingData.height_cm || 170,
+        current_weight: onboardingData.weight_kg || 70,
+        target_weight: onboardingData.target_weight_kg || onboardingData.weight_kg,
+        goal: onboardingData.goal,
+        activity_level: onboardingData.activity_level || 'moderate',
+      },
+      tdee: det.tdee || 2000,
+      recommended_calories: cal,
+      recommended_protein_g: pro,
+      recommended_carbs_g: car,
+      recommended_fat_g: fat,
+      statement_ids: ['calories_on_track'],
+    });
+
     return {
-      calories: Math.round(cal / 10) * 10,
-      protein: Math.round(pro),
-      carbs: Math.round(car),
-      fat: Math.round(fat),
-      recommended_template_name:
-        parsed.recommended_template_name ||
-        ((onboardingData.training_location === 'home' || onboardingData.training_location === 'both')
-          ? (onboardingData.has_dumbbells ? 'Home Dumbbell Split' : 'Home Bodyweight Basics')
-          : 'Gym Foundation'),
+      calories: validated.recommended_calories,
+      protein: validated.recommended_protein_g,
+      carbs: validated.recommended_carbs_g,
+      fat: validated.recommended_fat_g,
+      tdee: det.tdee,
+      recommended_template_name: det.recommended_template_name,
     };
   } catch (error: any) {
     console.error('Gemini Target Estimation Error:', error);
@@ -400,14 +461,24 @@ Output JSON schema strictly matching:
       throw new Error('Gemini API did not return a valid list of food items.');
     }
 
-    const foods: GeminiParsedMealItem[] = rawFoods.map((f: any) => ({
-      name: String(f.name || f.food || f.item || 'Food Item'),
-      quantity: String(f.quantity || f.portion || f.amount || '1 serving'),
-      calories: Math.round(Number(f.calories ?? f.cal ?? 0) || 0),
-      protein: Math.round(Number(f.protein ?? f.protein_g ?? f.proteins ?? 0) || 0),
-      carbs: Math.round(Number(f.carbs ?? f.carbs_g ?? f.carbohydrates ?? 0) || 0),
-      fat: Math.round(Number(f.fat ?? f.fat_g ?? f.fats ?? 0) || 0),
-    }));
+    const foods: GeminiParsedMealItem[] = rawFoods.map((f: any) => {
+      const protein = Math.max(0, Math.round(parseNumericField(f.protein ?? f.protein_g ?? f.proteins ?? 0)));
+      const carbs = Math.max(0, Math.round(parseNumericField(f.carbs ?? f.carbs_g ?? f.carbohydrates ?? 0)));
+      const fat = Math.max(0, Math.round(parseNumericField(f.fat ?? f.fat_g ?? f.fats ?? 0)));
+      let calories = Math.max(0, Math.round(parseNumericField(f.calories ?? f.cal ?? 0)));
+      const macroCalories = protein * 4 + carbs * 4 + fat * 9;
+      if (calories === 0 && macroCalories > 0) {
+        calories = macroCalories;
+      }
+      return {
+        name: String(f.name || f.food || f.item || 'Food Item'),
+        quantity: String(f.quantity || f.portion || f.amount || '1 serving'),
+        calories,
+        protein,
+        carbs,
+        fat,
+      };
+    });
 
     const totals = {
       calories: foods.reduce((sum, item) => sum + item.calories, 0),
@@ -544,7 +615,7 @@ export function validateAndEnforceRecommendationInvariants(params: {
 
   const direction = resolveGoalDirection(profile.goal);
   const userSex = (profile.sex || profile.gender || 'other').toLowerCase();
-  const minFloor = userSex === 'female' ? 1200 : 1500;
+  const minFloor = getMinCalorieFloor(userSex);
   const currentWeight = Math.max(30, Number(profile.current_weight) || 70);
 
   // ── 1. Invariant: Goal Direction vs Calories & TDEE ──
@@ -704,35 +775,38 @@ export function fallbackLongitudinalRecommendation(
     const prev = recent_updates[recent_updates.length - 2] || latest;
     const delta = latest.weight - (prev.weight || latest.weight);
 
+    const baseCal = active_target.calories > 0 ? active_target.calories : baseline.calories;
+    const minFloor = getMinCalorieFloor(userSex);
     if (goal === 'lose_fat' || goal === 'lose_weight') {
       if (delta > 0.2) {
         statement_ids.push('progress_opposite_goal', 'calories_decrease', 'protein_appropriate');
-        recommended_calories = Math.max(baseline.calories - 100, userSex === 'female' ? 1200 : 1500);
+        recommended_calories = Math.max(baseCal - 100, minFloor);
       } else if (delta >= -0.1) {
         statement_ids.push('progress_slower', 'calories_decrease', 'protein_appropriate');
-        recommended_calories = Math.max(baseline.calories - 100, userSex === 'female' ? 1200 : 1500);
+        recommended_calories = Math.max(baseCal - 100, minFloor);
       } else if (delta < -1.2) {
         statement_ids.push('progress_faster', 'calories_increase', 'fat_loss_sustainable');
-        recommended_calories = Math.min(baseline.calories + 100, Math.round(baselineTdee * 0.95));
+        recommended_calories = Math.min(baseCal + 100, Math.round(baselineTdee * 0.95));
       } else {
         statement_ids.push('high_adherence_on_track', 'progress_on_track', 'calories_on_track');
-        recommended_calories = active_target.calories;
+        recommended_calories = baseCal;
       }
     } else if (goal === 'gain_muscle' || goal === 'gain_weight') {
       if (delta < -0.2) {
         statement_ids.push('progress_opposite_goal', 'calories_increase', 'protein_appropriate');
-        recommended_calories = baseline.calories + 150;
+        recommended_calories = baseCal + 150;
       } else if (delta <= 0.05) {
         statement_ids.push('progress_plateau', 'calories_increase', 'protein_appropriate');
-        recommended_calories = baseline.calories + 100;
+        recommended_calories = baseCal + 100;
       } else if (delta > 0.8) {
         statement_ids.push('progress_faster', 'calories_slight_trim', 'muscle_gain_sustainable');
-        recommended_calories = Math.max(baseline.calories - 100, Math.round(baselineTdee * 1.03));
+        recommended_calories = Math.max(baseCal - 100, Math.round(baselineTdee * 1.03));
       } else {
         statement_ids.push('high_adherence_on_track', 'progress_on_track', 'calories_on_track');
-        recommended_calories = active_target.calories;
+        recommended_calories = baseCal;
       }
     } else {
+      recommended_calories = baseCal;
       if (Math.abs(delta) < 0.5) {
         statement_ids.push('stable_trend', 'calories_maintain_tdee', 'protein_appropriate');
       } else {
@@ -914,11 +988,6 @@ ${statementsList}
     let finalStatementIds = [...validIds];
 
     if (isAllInsufficientOrLow) {
-      finalCalories = active_target.calories;
-      finalProtein = active_target.protein_g;
-      finalCarbs = active_target.carbs_g;
-      finalFat = active_target.fat_g;
-
       const hasInsufficientStatement = finalStatementIds.some((id) =>
         ['insufficient_adherence', 'insufficient_logging_data', 'keep_target_collect_data'].includes(id)
       );
@@ -929,6 +998,13 @@ ${statementsList}
           'keep_target_collect_data',
         ];
       }
+      return {
+        recommended_calories: active_target.calories,
+        recommended_protein_g: active_target.protein_g,
+        recommended_carbs_g: active_target.carbs_g,
+        recommended_fat_g: active_target.fat_g,
+        statement_ids: finalStatementIds.slice(0, 3),
+      };
     }
 
     // Baseline calculation to obtain authoritative TDEE

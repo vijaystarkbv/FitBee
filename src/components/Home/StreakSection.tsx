@@ -22,14 +22,17 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
   const todayKey = formatDateKey(now);
   const [summary, setSummary] = useState<StreakSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [showCalendar, setShowCalendar] = useState<boolean>(false);
 
   const fetchStreak = useCallback(async () => {
     try {
+      setLoadError(null);
       const data = await getStreakSummary(profile);
       setSummary(data);
     } catch (err) {
       console.error('Failed to calculate streak data:', err);
+      setLoadError('Could not load streak summary right now.');
     } finally {
       setLoading(false);
     }
@@ -44,16 +47,21 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
 
     window.addEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleStreakSync);
     window.addEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleStreakSync);
+    window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleStreakSync);
 
     return () => {
       window.removeEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleStreakSync);
       window.removeEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleStreakSync);
+      window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleStreakSync);
     };
   }, [fetchStreak]);
 
   const handleUseFreeze = async () => {
     if (!summary?.missedDayEligibleForFreeze) return;
-    await consumeStreakFreeze(profile, summary.missedDayEligibleForFreeze);
+    await consumeStreakFreeze(profile, summary.missedDayEligibleForFreeze, {
+      freezeCount: summary.freezeCount,
+      milestonesEarned: Math.floor(Math.max(summary.currentStreak, summary.longestStreak) / 25),
+    });
     await fetchStreak();
   };
 
@@ -63,11 +71,40 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
     await fetchStreak();
   };
 
-  if (loading || !summary) {
+  if (loading) {
     return (
       <div className="hd-streak-section">
         <div className="hd-card" style={{ padding: 24, textAlign: 'center', color: '#9CA3AF' }}>
           Loading streak progress...
+        </div>
+      </div>
+    );
+  }
+
+  if (!summary) {
+    return (
+      <div className="hd-streak-section">
+        <div className="hd-card" style={{ padding: 24, textAlign: 'center', color: '#B91C1C' }}>
+          <p style={{ margin: '0 0 10px', fontSize: 13 }}>{loadError || 'Could not load streak progress.'}</p>
+          <button
+            type="button"
+            onClick={() => {
+              setLoading(true);
+              void fetchStreak();
+            }}
+            style={{
+              padding: '6px 14px',
+              borderRadius: 8,
+              border: '1px solid #FCA5A5',
+              background: '#FEF2F2',
+              color: '#991B1B',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Retry
+          </button>
         </div>
       </div>
     );
@@ -143,8 +180,8 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
           type="button"
           onClick={() => setShowCalendar((prev) => !prev)}
           style={{
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             borderRadius: 14,
             backgroundColor: showCalendar ? '#5C8D89' : '#F3F4F6',
             color: showCalendar ? '#FFFFFF' : '#4B5563',
@@ -158,7 +195,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
           }}
           aria-label="Toggle streak calendar history"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
             <line x1="16" y1="2" x2="16" y2="6" />
             <line x1="8" y1="2" x2="8" y2="6" />

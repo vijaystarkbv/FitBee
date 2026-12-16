@@ -1,15 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 
 interface ProgressRingProps {
   current: number;
   goal: number;
   label: string;
   unit: string;
-  /** Override the ring color; defaults to var(--hd-ring-progress) */
   color?: string;
-  /** Size of the SVG container; defaults to 100 */
   size?: number;
-  /** Delay before the entrance animation starts (ms) */
   animationDelay?: number;
 }
 
@@ -22,8 +19,9 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   size = 100,
   animationDelay = 0,
 }) => {
-  const [animatedCurrent, setAnimatedCurrent] = useState(0);
+  const [animatedCurrent, setAnimatedCurrent] = useState(current);
   const [mounted, setMounted] = useState(false);
+  const prevValueRef = useRef(current);
 
   const strokeWidth = 7;
   const radius = (size - strokeWidth) / 2;
@@ -35,7 +33,6 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   const overflowPercent = hasOverflow ? Math.min((animatedCurrent - goal) / goal, 1) : 0;
   const overflowOffset = circumference - overflowPercent * circumference;
 
-  // Count-up animation
   useEffect(() => {
     const timer = setTimeout(() => {
       setMounted(true);
@@ -47,27 +44,42 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   useEffect(() => {
     if (!mounted) return;
 
-    // Animate the number counting up
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const startValue = prevValueRef.current;
     const targetValue = current;
-    const duration = 1000; // 1s
-    const steps = 40;
+
+    if (prefersReducedMotion || targetValue === startValue || targetValue === 0) {
+      setAnimatedCurrent(targetValue);
+      prevValueRef.current = targetValue;
+      return;
+    }
+
+    const duration = 600;
+    const steps = 24;
     const stepDuration = duration / steps;
     let step = 0;
 
     const interval = setInterval(() => {
       step++;
       const progress = step / steps;
-      // Ease-out quad
       const eased = 1 - (1 - progress) * (1 - progress);
-      setAnimatedCurrent(Math.round(targetValue * eased));
+      const next = Math.round(startValue + (targetValue - startValue) * eased);
+      setAnimatedCurrent(next);
 
       if (step >= steps) {
         clearInterval(interval);
         setAnimatedCurrent(targetValue);
+        prevValueRef.current = targetValue;
       }
     }, stepDuration);
 
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      prevValueRef.current = targetValue;
+    };
   }, [mounted, current]);
 
   const cx = size / 2;
@@ -76,13 +88,8 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   return (
     <div className="hd-ring-item">
       <div className="hd-ring-svg-container" style={{ width: size, height: size }}>
-        <svg className="hd-ring-svg" viewBox={`0 0 ${size} ${size}`}>
-          <circle
-            className="hd-ring-track"
-            cx={cx}
-            cy={cy}
-            r={radius}
-          />
+        <svg className="hd-ring-svg" viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+          <circle className="hd-ring-track" cx={cx} cy={cy} r={radius} />
           <circle
             className="hd-ring-progress"
             cx={cx}

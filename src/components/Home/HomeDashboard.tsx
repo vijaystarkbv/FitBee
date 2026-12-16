@@ -14,6 +14,7 @@ interface HomeDashboardProps {
   todayNutrition: NutritionLog | null;
   onResumeOnboarding?: () => void;
   onNavigateSettings: () => void;
+  onNavigateWalking?: () => void;
 }
 
 function getGreeting(d: Date): string {
@@ -28,6 +29,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   todayNutrition,
   onResumeOnboarding,
   onNavigateSettings,
+  onNavigateWalking,
 }) => {
   const { now } = useClock();
   const dateStr = useMemo(() => formatDateKey(now), [now]);
@@ -98,8 +100,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
           <span className="hd-logo-text">FitBee</span>
         </div>
-        <button className="hd-topbar-avatar" onClick={onNavigateSettings}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <button
+          type="button"
+          className="hd-topbar-avatar"
+          onClick={onNavigateSettings}
+          aria-label="Open Profile and Nutrition Targets"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
           </svg>
@@ -182,7 +189,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                   </span>
                 </div>
                 <p style={{ margin: '4px 0 0', fontSize: 12, color: '#4B5563', lineHeight: 1.4 }}>
-                  It's been 2 weeks since your last weight check-in. Update your weight in Profile to recalibrate your nutrition targets and ensure recommendations stay aligned.
+                  It's been {daysSinceWeightUpdate} days since your last weight check-in. Update your weight in Profile to recalibrate your nutrition targets and ensure recommendations stay aligned.
                 </p>
               </div>
             </div>
@@ -190,13 +197,15 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
           <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
             <button
+              type="button"
               onClick={onNavigateSettings}
               style={{
-                padding: '8px 14px',
-                borderRadius: 8,
+                minHeight: 44,
+                padding: '10px 16px',
+                borderRadius: 10,
                 background: '#5C8D89',
                 color: '#FFFFFF',
-                fontSize: 12,
+                fontSize: 13,
                 fontWeight: 650,
                 border: 'none',
                 cursor: 'pointer',
@@ -206,7 +215,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               }}
             >
               Update Weight in Profile
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M5 12h14M12 5l7 7-7 7" />
               </svg>
             </button>
@@ -252,20 +261,34 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             />
           </div>
 
-          {/* ── Net Adjusted Calories Section ── */}
-          <div
+          {/* ── Net Adjusted Calories Section (Shortcut to Daily Walking) ── */}
+          <button
+            type="button"
+            onClick={onNavigateWalking}
+            disabled={!onNavigateWalking}
             style={{
               marginTop: 20,
-              paddingTop: 16,
+              padding: '14px 4px 2px',
+              width: '100%',
+              background: 'transparent',
+              border: 'none',
               borderTop: '1px solid #E8E8E6',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
+              cursor: onNavigateWalking ? 'pointer' : 'default',
+              textAlign: 'left',
+              fontFamily: 'inherit',
             }}
           >
             <div>
-              <div style={{ fontSize: 13, fontWeight: 650, color: '#1F2937' }}>
+              <div style={{ fontSize: 13, fontWeight: 650, color: '#1F2937', display: 'flex', alignItems: 'center', gap: 6 }}>
                 Net adjusted calories
+                {onNavigateWalking && (
+                  <span style={{ fontSize: 11, fontWeight: 600, color: '#5C8D89' }}>
+                    {walkingCalories > 0 ? 'Edit walking →' : '+ Log walking →'}
+                  </span>
+                )}
               </div>
               <div style={{ fontSize: 11, color: '#6B7280', marginTop: 2 }}>
                 {walkingCalories > 0 ? (
@@ -290,7 +313,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
                 </div>
               )}
             </div>
-          </div>
+          </button>
         </div>
       </div>
 

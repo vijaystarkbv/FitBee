@@ -33,10 +33,6 @@ Keywords
 - neck flexion
 - flexion
 - flexions
-- chest
-- pecs
-- pectorals
-- pec major
 
 Intent Keywords
 - text neck
@@ -92,11 +88,6 @@ Intent Keywords
 - fix posture
 - upper back pain
 - computer posture
-- big arms
-- arm pump
-- arm day
-- bicep peak
-- tricep horseshoe
 
 ---
 
@@ -1314,6 +1305,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -9898,14 +10524,14 @@ Intent Keywords
 
 ---
 
-## Close Grip Push-up
+## Close-Grip Push-up
 
 Display Name
-- Close Grip Push-up
+- Close-Grip Push-up
 
 Aliases
-- Close Grip Push-up
 - Close-Grip Push-up
+- Close Grip Push-up
 - Narrow Push-up
 - Narrow Grip Push-up
 - Tricep Push-up
@@ -11357,12 +11983,13 @@ Intent Keywords
 
 ---
 
-## Band Kickback
+## Band Kickback (Triceps)
 
 Display Name
-- Band Kickback
+- Band Kickback (Triceps)
 
 Aliases
+- Band Kickback (Triceps)
 - Band Kickback
 - Resistance Band Kickback
 - Band Tricep Kickback
@@ -11371,6 +11998,7 @@ Aliases
 
 Common Misspellings
 - band kickback typo
+- band tricep kickbak
 
 Keywords
 - triceps
@@ -11383,10 +12011,6 @@ Keywords
 - band kickback
 - bands
 - elastic band
-- lats
-- latissimus dorsi
-- upper back
-- back
 - tricep
 - arms
 
@@ -11394,13 +12018,9 @@ Intent Keywords
 - big arms
 - arm pump
 - arm day
-- bicep peak
 - tricep horseshoe
-- v taper
-- wide back
-- back gainz
-- pull strength
-- lat width
+- tricep tone
+- arm definition
 
 ---
 
@@ -14365,6 +14985,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Box Squat
 
 Display Name
@@ -14410,6 +15665,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -14459,6 +16349,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Static Split Squat
 
 Display Name
@@ -14505,6 +17030,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -14556,6 +17716,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -14900,6 +18695,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Romanian Deadlift
 
 Display Name
@@ -14951,6 +19381,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Band Squat
 
 Display Name
@@ -14994,6 +20059,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -15082,6 +20782,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -15268,6 +21603,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -15317,6 +22287,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Sumo Squat
 
 Display Name
@@ -15355,6 +22960,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -15403,6 +23643,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -15454,6 +24329,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -15504,6 +25014,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -15815,6 +25960,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -15879,6 +26659,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -16112,11 +27527,11 @@ Keywords
 - hips
 
 Intent Keywords
-- big arms
-- arm pump
-- arm day
-- bicep peak
-- tricep horseshoe
+- leg day
+- glute growth
+- lower body strength
+- booty workout
+- hip strength
 
 ---
 
@@ -16201,6 +27616,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Barbell Back Squat
 
 Display Name
@@ -16254,6 +28304,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Front Squat
 
 Display Name
@@ -16297,6 +28982,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Hack Squat
 
 Display Name
@@ -16333,6 +29653,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -16383,6 +30338,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Barbell Romanian Deadlift
 
 Display Name
@@ -16428,6 +31018,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -16645,6 +31870,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -16697,6 +32557,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -16751,6 +33246,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -16800,6 +33930,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -17032,6 +34797,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Single Leg Romanian Deadlift
 
 Display Name
@@ -17079,6 +35479,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -17247,6 +36282,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -17303,6 +36973,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 - v taper
 - wide back
 - back gainz
@@ -17414,6 +37719,641 @@ Intent Keywords
 
 ---
 
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
+
+---
+
 ## Deficit Deadlift
 
 Display Name
@@ -17457,6 +38397,641 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 
 ---
 
@@ -17504,4 +39079,639 @@ Intent Keywords
 - glute growth
 - lower body strength
 - posterior chain power
+
+---
+
+## Jumping Jacks
+
+Display Name
+- Jumping Jacks
+
+Aliases
+- Jumping Jacks
+- Star Jumps
+- Side-Straddle Hop
+
+Common Misspellings
+- jumping jak
+- jumpin jacks
+- jumpingjacks
+
+Keywords
+- full body
+- full body warm-up
+- cardio
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- get heart rate up
+- fat loss
+- morning activation
+
+---
+
+## High Knees
+
+Display Name
+- High Knees
+
+Aliases
+- High Knees
+- High Knee Run
+- Running in Place
+- Knee Drives
+
+Common Misspellings
+- hi knees
+- high nees
+- high knee
+
+Keywords
+- legs
+- cardio
+- hip flexors
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- cardio warmup
+- agility
+- fat loss
+- lower body activation
+
+---
+
+## Butt Kicks
+
+Display Name
+- Butt Kicks
+
+Aliases
+- Butt Kicks
+- Heel Kicks
+- Heel-to-Glute Jog
+
+Common Misspellings
+- but kicks
+- butt kiks
+- butt kick
+
+Keywords
+- hamstrings
+- cardio
+- legs
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- warm up
+- hamstring activation
+- cardio warmup
+- dynamic warmup
+
+---
+
+## March in Place
+
+Display Name
+- March in Place
+
+Aliases
+- March in Place
+- Marching in Place
+- Standing March
+- High March
+
+Common Misspellings
+- march inplace
+- marching in plase
+
+Keywords
+- full body
+- cardio
+- low impact
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- low impact warmup
+- beginner cardio
+- knee friendly warmup
+- active recovery
+
+---
+
+## Arm Swings
+
+Display Name
+- Arm Swings
+
+Aliases
+- Arm Swings
+- Dynamic Arm Swings
+- Chest Openers
+- Huggers
+
+Common Misspellings
+- arm swing
+- arms swing
+
+Keywords
+- shoulders
+- chest
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- shoulder warmup
+- upper body warmup
+- loosen tight shoulders
+- dynamic mobility
+
+---
+
+## Leg Swings
+
+Display Name
+- Leg Swings
+
+Aliases
+- Leg Swings
+- Front-to-Back Leg Swings
+- Lateral Leg Swings
+- Pendulum Leg Swings
+
+Common Misspellings
+- leg swing
+- legs swing
+
+Keywords
+- hips
+- hamstrings
+- hip flexors
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- hip opener
+- leg day warmup
+- dynamic hip mobility
+- lower body warmup
+
+---
+
+## Inchworm Walkout
+
+Display Name
+- Inchworm Walkout
+
+Aliases
+- Inchworm Walkout
+- Inchworm
+- Inchworms
+- Walkout to Plank
+
+Common Misspellings
+- inch worm walkout
+- inchwarm
+
+Keywords
+- full body
+- core
+- hamstrings
+- shoulders
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body warmup
+- hamstring mobility
+- core activation
+- dynamic stretch
+
+---
+
+## World's Greatest Stretch Flow
+
+Display Name
+- World's Greatest Stretch Flow
+
+Aliases
+- World's Greatest Stretch Flow
+- Worlds Greatest Stretch Flow
+- Dynamic World's Greatest Stretch
+- WGS Flow
+
+Common Misspellings
+- worlds greatest strech flow
+- world greatest stretch flow
+
+Keywords
+- full body
+- hip flexors
+- thoracic spine
+- mobility
+- warm up
+- warmup
+- bodyweight
+- home
+- stretches - warm-up
+
+Intent Keywords
+- full body mobility
+- pre-workout flow
+- hip and back opener
+- dynamic stretch
+
+---
+
+## Machine Chest Press
+
+Display Name
+- Machine Chest Press
+
+Aliases
+- Machine Chest Press
+- Seated Chest Press Machine
+- Chest Press Machine
+
+Common Misspellings
+- machin chest press
+- machine chest pres
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- chest press machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest gainz
+- beginner chest press
+- safe chest pressing
+
+---
+
+## Smith Machine Bench Press
+
+Display Name
+- Smith Machine Bench Press
+
+Aliases
+- Smith Machine Bench Press
+- Smith Bench Press
+- Smith Flat Bench Press
+
+Common Misspellings
+- smith machin bench press
+- smith benchpress
+
+Keywords
+- chest
+- pecs
+- pectorals
+- triceps
+- smith machine
+- gym
+- compound
+- strength
+
+Intent Keywords
+- big chest
+- chest hypertrophy
+- guided bench press
+- push strength
+
+---
+
+## High Row
+
+Display Name
+- High Row
+
+Aliases
+- High Row
+- Band High Row
+- Resistance Band High Row
+
+Common Misspellings
+- hi row
+- high rows
+
+Keywords
+- upper back
+- rear shoulders
+- rear delts
+- traps
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- posture correction
+- upper back thickness
+- rear delt strength
+- wide back
+
+---
+
+## Low Row
+
+Display Name
+- Low Row
+
+Aliases
+- Low Row
+- Band Low Row
+- Resistance Band Low Row
+- Seated Band Row
+
+Common Misspellings
+- lo row
+- low rows
+
+Keywords
+- mid back
+- lats
+- latissimus dorsi
+- resistance band
+- band
+- home equipment
+- back
+
+Intent Keywords
+- wide back
+- mid back thickness
+- pull strength
+- back gainz
+
+---
+
+## Bent-over Dumbbell Row
+
+Display Name
+- Bent-over Dumbbell Row
+
+Aliases
+- Bent-over Dumbbell Row
+- Bent Over Dumbbell Row
+- Two-Arm Dumbbell Row
+- DB Bent Over Row
+
+Common Misspellings
+- bent over dumbell row
+- bentover dumbbell row
+
+Keywords
+- lats
+- latissimus dorsi
+- mid back
+- adjustable dumbbells
+- dumbbell
+- dumbbells
+- home equipment
+- back
+
+Intent Keywords
+- back thickness
+- lats growth
+- pull strength
+- v taper
+
+---
+
+## T-Bar Row
+
+Display Name
+- T-Bar Row
+
+Aliases
+- T-Bar Row
+- T Bar Row
+- Chest Supported T-Bar Row
+- Landmine T-Bar Row
+
+Common Misspellings
+- tbar row
+- tee bar row
+
+Keywords
+- mid back
+- lats
+- upper back
+- t-bar row machine
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- dense back
+- mid back thickness
+- heavy pulling
+- back gainz
+
+---
+
+## Barbell Bent-over Row
+
+Display Name
+- Barbell Bent-over Row
+
+Aliases
+- Barbell Bent-over Row
+- Barbell Bent Over Row
+- Bent-over Barbell Row
+- BB Row
+
+Common Misspellings
+- barbell bentover row
+- barbel row
+
+Keywords
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- thick back
+- v taper
+- pull strength
+- upper body power
+
+---
+
+## Pendlay Row
+
+Display Name
+- Pendlay Row
+
+Aliases
+- Pendlay Row
+- Explosive Barbell Row
+- Dead-Stop Barbell Row
+
+Common Misspellings
+- pendley row
+- pendly row
+
+Keywords
+- upper back
+- lats
+- mid back
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- explosive pull power
+- upper back strength
+- dead stop row
+- thick back
+
+---
+
+## Rack Pull
+
+Display Name
+- Rack Pull
+
+Aliases
+- Rack Pull
+- Rack Deadlift
+- Partial Deadlift
+
+Common Misspellings
+- rack pul
+- rac pull
+
+Keywords
+- entire posterior chain
+- traps
+- upper back
+- lower back
+- barbell & power rack
+- barbell
+- power rack
+- gym
+- strength
+- back
+
+Intent Keywords
+- lockout strength
+- upper back overload
+- heavy pulling
+- thick traps
+
+---
+
+## Deadlift
+
+Display Name
+- Deadlift
+
+Aliases
+- Deadlift
+- Conventional Deadlift
+- Barbell Deadlift
+- DL
+
+Common Misspellings
+- dedlift
+- dead lift
+- deadlft
+
+Keywords
+- full back
+- glutes
+- hamstrings
+- posterior chain
+- barbell
+- bb
+- gym
+- compound
+- strength
+- back
+
+Intent Keywords
+- total body strength
+- posterior chain power
+- heavy pulling
+- big three lift
+
+---
+
+## Meadows Row
+
+Display Name
+- Meadows Row
+
+Aliases
+- Meadows Row
+- Single Arm Landmine Row
+- Landmine Meadows Row
+
+Common Misspellings
+- meadow row
+- medows row
+
+Keywords
+- lats
+- upper back
+- rear shoulders
+- landmine attachment & barbell
+- landmine
+- barbell
+- gym
+- strength
+- back
+
+Intent Keywords
+- unilateral lat growth
+- v taper
+- wide lats
+- back asymmetry fix
+
 

@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
 import { Habit, HabitType, HabitSession, HabitLog, ActiveHabitSession } from '../types/database.types';
 import { formatDateKey } from './streakService';
+import { clock } from './clock';
 
 const LOCAL_STORAGE_PREFIX = 'FITBEE_HABIT_STORE_';
 
@@ -78,6 +79,12 @@ export function formatTimeAmPm(isoString: string): string {
   }
 }
 
+export function formatHourLabel(hour: number): string {
+  const period = hour >= 12 ? 'PM' : 'AM';
+  const h12 = hour % 12 === 0 ? 12 : hour % 12;
+  return `${h12}:00 ${period}`;
+}
+
 // ─────────────────────────────────────────────────────────────
 // Habit CRUD
 // ─────────────────────────────────────────────────────────────
@@ -113,6 +120,7 @@ export async function createHabit(
     targetHours?: number;
     targetMinutes?: number;
     notifications_enabled?: boolean;
+    reminder_hour?: number | null;
   }
 ): Promise<Habit> {
   const targetSeconds =
@@ -120,16 +128,21 @@ export async function createHabit(
       ? Math.max(0, Number(data.targetHours || 0) * 3600 + Number(data.targetMinutes || 0) * 60)
       : null;
 
+  const nowIso = clock.now().toISOString();
+  const notificationsEnabled = Boolean(data.notifications_enabled);
+  const reminderHour = notificationsEnabled ? (data.reminder_hour ?? null) : null;
+
   const newHabit: Habit = {
-    id: typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `habit_${Date.now()}`,
+    id: generateUUID(),
     user_id: userId,
     name: data.name.trim(),
     type: data.type,
     target_duration_seconds: targetSeconds,
-    notifications_enabled: Boolean(data.notifications_enabled),
+    notifications_enabled: notificationsEnabled,
+    reminder_hour: reminderHour,
     is_active: true,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    created_at: nowIso,
+    updated_at: nowIso,
   };
 
   // Persist locally
@@ -148,6 +161,7 @@ export async function createHabit(
         type: newHabit.type,
         target_duration_seconds: newHabit.target_duration_seconds,
         notifications_enabled: newHabit.notifications_enabled,
+        reminder_hour: newHabit.reminder_hour,
         is_active: newHabit.is_active,
         created_at: newHabit.created_at,
         updated_at: newHabit.updated_at,
@@ -156,6 +170,12 @@ export async function createHabit(
       .single();
 
     if (!error && dbData) {
+      const latestLocal = getLocalStore(userId);
+      const localIdx = latestLocal.habits.findIndex((h) => h.id === newHabit.id);
+      if (localIdx !== -1) {
+        latestLocal.habits[localIdx] = dbData;
+        saveLocalStore(userId, latestLocal);
+      }
       return dbData;
     }
   } catch (err) {
@@ -173,23 +193,40 @@ export async function updateHabit(
     targetHours?: number;
     targetMinutes?: number;
     notifications_enabled?: boolean;
+    reminder_hour?: number | null;
   }
 ): Promise<Habit | null> {
   const local = getLocalStore(userId);
   const idx = local.habits.findIndex((h) => h.id === habitId);
   if (idx === -1) return null;
 
-  const targetSeconds =
-    data.targetHours !== undefined || data.targetMinutes !== undefined
-      ? Math.max(0, Number(data.targetHours || 0) * 3600 + Number(data.targetMinutes || 0) * 60)
-      : local.habits[idx].target_duration_seconds;
+  const existingHabit = local.habits[idx];
+  const targetUpdated =
+    existingHabit.type === 'DURATION' &&
+    (data.targetHours !== undefined || data.targetMinutes !== undefined);
 
+  const targetSeconds =
+    targetUpdated
+      ? Math.max(0, Number(data.targetHours || 0) * 3600 + Number(data.targetMinutes || 0) * 60)
+      : existingHabit.target_duration_seconds;
+
+  const notificationsEnabled =
+    data.notifications_enabled !== undefined ? data.notifications_enabled : existingHabit.notifications_enabled;
+
+  const nextReminderHour = !notificationsEnabled
+    ? null
+    : data.reminder_hour !== undefined
+      ? data.reminder_hour
+      : (existingHabit.reminder_hour ?? null);
+
+  const nowIso = clock.now().toISOString();
   const updated: Habit = {
-    ...local.habits[idx],
+    ...existingHabit,
     ...(data.name !== undefined && { name: data.name.trim() }),
-    ...(targetSeconds !== undefined && { target_duration_seconds: targetSeconds }),
-    ...(data.notifications_enabled !== undefined && { notifications_enabled: data.notifications_enabled }),
-    updated_at: new Date().toISOString(),
+    target_duration_seconds: targetSeconds,
+    notifications_enabled: notificationsEnabled,
+    reminder_hour: nextReminderHour,
+    updated_at: nowIso,
   };
 
   local.habits[idx] = updated;
@@ -202,18 +239,110 @@ export async function updateHabit(
         name: updated.name,
         target_duration_seconds: updated.target_duration_seconds,
         notifications_enabled: updated.notifications_enabled,
+        reminder_hour: updated.reminder_hour,
         updated_at: updated.updated_at,
       })
-      .eq('id', habitId);
+      .eq('id', habitId)
+      .eq('user_id', userId);
   } catch (err) {
     console.warn('Could not update habit in Supabase, using local:', err);
+  }
+
+  // Recompute today's habit_logs completion when a timed habit's target changes
+  if (targetUpdated) {
+    const todayStr = formatDateKey(clock.now());
+    let actualSecondsToday = 0;
+    let existingLog: HabitLog | null = null;
+
+    try {
+      const [sessRes, logRes] = await Promise.all([
+        supabase
+          .from('habit_sessions')
+          .select('duration_seconds')
+          .eq('user_id', userId)
+          .eq('habit_id', habitId)
+          .eq('date', todayStr),
+        supabase
+          .from('habit_logs')
+          .select('*')
+          .eq('user_id', userId)
+          .eq('habit_id', habitId)
+          .eq('date', todayStr)
+          .maybeSingle(),
+      ]);
+
+      if (!sessRes.error && sessRes.data) {
+        actualSecondsToday = sessRes.data.reduce((sum, s) => sum + (s.duration_seconds || 0), 0);
+      } else {
+        actualSecondsToday = local.sessions
+          .filter((s) => s.habit_id === habitId && s.date === todayStr)
+          .reduce((sum, s) => sum + (s.duration_seconds || 0), 0);
+      }
+
+      if (!logRes.error && logRes.data) {
+        existingLog = logRes.data;
+      } else {
+        existingLog = local.logs.find((l) => l.habit_id === habitId && l.date === todayStr) || null;
+      }
+    } catch (_) {
+      actualSecondsToday = local.sessions
+        .filter((s) => s.habit_id === habitId && s.date === todayStr)
+        .reduce((sum, s) => sum + (s.duration_seconds || 0), 0);
+      existingLog = local.logs.find((l) => l.habit_id === habitId && l.date === todayStr) || null;
+    }
+
+    if (existingLog || actualSecondsToday > 0) {
+      const nextIsCompleted =
+        targetSeconds !== null && targetSeconds > 0 && actualSecondsToday >= targetSeconds;
+      const logId = existingLog?.id || generateUUID();
+      const updatedLog: HabitLog = {
+        id: logId,
+        user_id: userId,
+        habit_id: habitId,
+        date: todayStr,
+        is_completed: nextIsCompleted,
+        target_duration_seconds: targetSeconds,
+        actual_duration_seconds: actualSecondsToday,
+        completed_at: nextIsCompleted ? (existingLog?.completed_at || nowIso) : null,
+        created_at: existingLog?.created_at || nowIso,
+        updated_at: nowIso,
+      };
+
+      const freshLocal = getLocalStore(userId);
+      const localLogIdx = freshLocal.logs.findIndex((l) => l.habit_id === habitId && l.date === todayStr);
+      if (localLogIdx !== -1) {
+        freshLocal.logs[localLogIdx] = updatedLog;
+      } else {
+        freshLocal.logs.push(updatedLog);
+      }
+      saveLocalStore(userId, freshLocal);
+
+      try {
+        await supabase.from('habit_logs').upsert(
+          {
+            id: updatedLog.id,
+            user_id: userId,
+            habit_id: habitId,
+            date: todayStr,
+            is_completed: updatedLog.is_completed,
+            target_duration_seconds: updatedLog.target_duration_seconds,
+            actual_duration_seconds: updatedLog.actual_duration_seconds,
+            completed_at: updatedLog.completed_at,
+            updated_at: updatedLog.updated_at,
+          },
+          { onConflict: 'habit_id,date' }
+        );
+      } catch (err) {
+        console.warn('Could not sync updated habit_logs completion:', err);
+      }
+    }
   }
 
   return updated;
 }
 
 export async function deleteHabit(userId: string, habitId: string): Promise<void> {
-  // Soft delete to preserve historical sessions & streak integrity
+  // Soft delete to preserve historical sessions & streak integrity, and clear active timer
   const local = getLocalStore(userId);
   const idx = local.habits.findIndex((h) => h.id === habitId);
   if (idx !== -1) {
@@ -222,9 +351,20 @@ export async function deleteHabit(userId: string, habitId: string): Promise<void
   }
 
   try {
-    await supabase.from('habits').update({ is_active: false, updated_at: new Date().toISOString() }).eq('id', habitId);
+    await Promise.all([
+      supabase
+        .from('habits')
+        .update({ is_active: false, updated_at: clock.now().toISOString() })
+        .eq('id', habitId)
+        .eq('user_id', userId),
+      supabase
+        .from('active_habit_sessions')
+        .delete()
+        .eq('user_id', userId)
+        .eq('habit_id', habitId),
+    ]);
   } catch (err) {
-    console.warn('Could not deactivate habit in Supabase:', err);
+    console.warn('Could not deactivate habit / clear active timer in Supabase:', err);
   }
 }
 
@@ -294,17 +434,18 @@ export async function toggleChecklistHabit(
   const habit = local.habits.find((h) => h.id === habitId);
   const targetSnapshot = habit ? habit.target_duration_seconds : null;
 
+  const nowIso = clock.now().toISOString();
   const updatedLog: HabitLog = {
-    id: existingIdx !== -1 ? local.logs[existingIdx].id : (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `log_${Date.now()}`),
+    id: existingIdx !== -1 ? local.logs[existingIdx].id : generateUUID(),
     user_id: userId,
     habit_id: habitId,
     date: dateStr,
     is_completed: isCompleted,
     target_duration_seconds: targetSnapshot,
     actual_duration_seconds: 0,
-    completed_at: isCompleted ? new Date().toISOString() : null,
-    created_at: existingIdx !== -1 ? local.logs[existingIdx].created_at : new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    completed_at: isCompleted ? nowIso : null,
+    created_at: existingIdx !== -1 ? local.logs[existingIdx].created_at : nowIso,
+    updated_at: nowIso,
   };
 
   if (existingIdx !== -1) {
@@ -336,8 +477,6 @@ export async function toggleChecklistHabit(
   return updatedLog;
 }
 
-const PENDING_SESSIONS_PREFIX = 'fitbee_pending_habit_sessions_';
-
 export function generateUUID(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     try {
@@ -350,193 +489,6 @@ export function generateUUID(): string {
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
-}
-
-export interface PendingHabitSessionItem {
-  session: HabitSession;
-  log: HabitLog;
-}
-
-export function getPendingHabitSessions(userId: string): PendingHabitSessionItem[] {
-  if (typeof window === 'undefined' || !userId) return [];
-  try {
-    const raw = localStorage.getItem(`${PENDING_SESSIONS_PREFIX}${userId}`);
-    return raw ? JSON.parse(raw) : [];
-  } catch (_) {
-    return [];
-  }
-}
-
-export function stashPendingHabitSession(userId: string, session: HabitSession, log: HabitLog): void {
-  if (typeof window === 'undefined' || !userId) return;
-  try {
-    const pending = getPendingHabitSessions(userId);
-    if (!pending.some((p) => p.session.id === session.id)) {
-      pending.push({ session, log });
-      localStorage.setItem(`${PENDING_SESSIONS_PREFIX}${userId}`, JSON.stringify(pending));
-    }
-  } catch (_) {}
-}
-
-export function removePendingHabitSession(userId: string, sessionId: string): void {
-  if (typeof window === 'undefined' || !userId) return;
-  try {
-    const pending = getPendingHabitSessions(userId).filter((p) => p.session.id !== sessionId);
-    localStorage.setItem(`${PENDING_SESSIONS_PREFIX}${userId}`, JSON.stringify(pending));
-  } catch (_) {}
-}
-
-export async function flushPendingHabitSessions(userId: string): Promise<void> {
-  if (typeof window === 'undefined' || !userId) return;
-  const pending = getPendingHabitSessions(userId);
-  if (pending.length === 0) return;
-
-  for (const item of pending) {
-    try {
-      const [sessRes, logRes] = await Promise.all([
-        supabase.from('habit_sessions').upsert({
-          id: item.session.id,
-          user_id: item.session.user_id,
-          habit_id: item.session.habit_id,
-          date: item.session.date,
-          session_index: item.session.session_index,
-          started_at: item.session.started_at,
-          ended_at: item.session.ended_at,
-          duration_seconds: item.session.duration_seconds,
-          created_at: item.session.created_at,
-        }),
-        supabase.from('habit_logs').upsert(
-          {
-            id: item.log.id,
-            user_id: item.log.user_id,
-            habit_id: item.log.habit_id,
-            date: item.log.date,
-            is_completed: item.log.is_completed,
-            target_duration_seconds: item.log.target_duration_seconds,
-            actual_duration_seconds: item.log.actual_duration_seconds,
-            completed_at: item.log.completed_at,
-            updated_at: item.log.updated_at,
-          },
-          { onConflict: 'habit_id,date' }
-        ),
-      ]);
-
-      if (!sessRes.error && !logRes.error) {
-        removePendingHabitSession(userId, item.session.id);
-      }
-    } catch (e) {
-      console.warn('Flush attempt failed for session:', item.session.id, e);
-    }
-  }
-}
-
-export async function recordHabitSession(
-  userId: string,
-  habitId: string,
-  dateStr: string,
-  startedAt: string,
-  endedAt: string,
-  durationSeconds: number,
-  habitTargetSeconds: number | null
-): Promise<{ session: HabitSession; log: HabitLog }> {
-  const local = getLocalStore(userId);
-
-  // Existing sessions for this habit and date
-  const existingSessions = local.sessions.filter((s) => s.habit_id === habitId && s.date === dateStr);
-  const sessionIndex = existingSessions.length + 1;
-
-  const newSession: HabitSession = {
-    id: generateUUID(),
-    user_id: userId,
-    habit_id: habitId,
-    date: dateStr,
-    session_index: sessionIndex,
-    started_at: startedAt,
-    ended_at: endedAt,
-    duration_seconds: durationSeconds,
-    created_at: new Date().toISOString(),
-  };
-
-  local.sessions.push(newSession);
-
-  // Calculate cumulative actual duration for this habit today (all sessions)
-  const totalDurationToday =
-    existingSessions.reduce((acc, s) => acc + s.duration_seconds, 0) + durationSeconds;
-
-  // Strict binary completion: actual >= target
-  const isCompleted = habitTargetSeconds !== null && habitTargetSeconds > 0 && totalDurationToday >= habitTargetSeconds;
-
-  const existingLogIdx = local.logs.findIndex((l) => l.habit_id === habitId && l.date === dateStr);
-  const updatedLog: HabitLog = {
-    id: existingLogIdx !== -1 ? local.logs[existingLogIdx].id : generateUUID(),
-    user_id: userId,
-    habit_id: habitId,
-    date: dateStr,
-    is_completed: isCompleted,
-    target_duration_seconds: habitTargetSeconds,
-    actual_duration_seconds: totalDurationToday,
-    completed_at: isCompleted ? new Date().toISOString() : null,
-    created_at: existingLogIdx !== -1 ? local.logs[existingLogIdx].created_at : new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  };
-
-  if (existingLogIdx !== -1) {
-    local.logs[existingLogIdx] = updatedLog;
-  } else {
-    local.logs.push(updatedLog);
-  }
-
-  saveLocalStore(userId, local);
-
-  // Stash in durable pending queue before remote write
-  stashPendingHabitSession(userId, newSession, updatedLog);
-
-  try {
-    const [sessRes, logRes] = await Promise.all([
-      supabase.from('habit_sessions').insert({
-        id: newSession.id,
-        user_id: userId,
-        habit_id: habitId,
-        date: dateStr,
-        session_index: sessionIndex,
-        started_at: startedAt,
-        ended_at: endedAt,
-        duration_seconds: durationSeconds,
-        created_at: newSession.created_at,
-      }),
-      supabase.from('habit_logs').upsert(
-        {
-          id: updatedLog.id,
-          user_id: userId,
-          habit_id: habitId,
-          date: dateStr,
-          is_completed: isCompleted,
-          target_duration_seconds: habitTargetSeconds,
-          actual_duration_seconds: totalDurationToday,
-          completed_at: updatedLog.completed_at,
-          updated_at: updatedLog.updated_at,
-        },
-        { onConflict: 'habit_id,date' }
-      ),
-    ]);
-
-    if (sessRes.error) {
-      console.error('Supabase habit_sessions insert error:', sessRes.error);
-      throw sessRes.error;
-    }
-    if (logRes.error) {
-      console.error('Supabase habit_logs upsert error:', logRes.error);
-      throw logRes.error;
-    }
-
-    // Remote persistence confirmed -> remove from pending stash
-    removePendingHabitSession(userId, newSession.id);
-  } catch (err) {
-    console.warn('Could not record habit session to Supabase, kept in durable pending stash:', err);
-    // Do not swallow if caller wants to know, but session remains safely stored locally
-  }
-
-  return { session: newSession, log: updatedLog };
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -588,7 +540,7 @@ export async function startHabitSession(
   dateStr: string,
   startedAtIso?: string
 ): Promise<ActiveHabitSession> {
-  const nowIso = startedAtIso || new Date().toISOString();
+  const nowIso = startedAtIso || clock.now().toISOString();
   const sessionRow = {
     user_id: userId,
     habit_id: habitId,
@@ -624,16 +576,18 @@ export async function pauseHabitSession(
     .eq('habit_id', habitId)
     .maybeSingle();
 
-  if (fetchErr || !current) return null;
+  if (fetchErr) throw fetchErr;
+  if (!current) return null;
   if (current.status === 'PAUSED') return current as ActiveHabitSession;
 
   let delta = 0;
+  const now = clock.now();
   if (current.last_resumed_at) {
     const lastResumedMs = new Date(current.last_resumed_at).getTime();
-    delta = Math.max(0, Math.floor((Date.now() - lastResumedMs) / 1000));
+    delta = Math.max(0, Math.floor((now.getTime() - lastResumedMs) / 1000));
   }
   const newAccumulated = (current.accumulated_seconds || 0) + delta;
-  const nowIso = new Date().toISOString();
+  const nowIso = now.toISOString();
 
   const { data, error } = await supabase
     .from('active_habit_sessions')
@@ -658,7 +612,7 @@ export async function resumeHabitSession(
   userId: string,
   habitId: string
 ): Promise<ActiveHabitSession | null> {
-  const nowIso = new Date().toISOString();
+  const nowIso = clock.now().toISOString();
   const { data, error } = await supabase
     .from('active_habit_sessions')
     .update({
@@ -684,7 +638,7 @@ export async function stopHabitSession(
   endedAtIso?: string,
   activeSessionId?: string
 ): Promise<{ session: HabitSession | null; log: HabitLog | null }> {
-  const endedIso = endedAtIso || new Date().toISOString();
+  const endedIso = endedAtIso || clock.now().toISOString();
 
   // 1. Call atomic server function stop_active_habit_session with active session id for idempotency
   const { data, error } = await supabase.rpc('stop_active_habit_session', {
@@ -733,6 +687,82 @@ export async function stopHabitSession(
 // Streak Calculation (Per Habit, Binary, Strict Target)
 // ─────────────────────────────────────────────────────────────
 
+function parseDateStrToEpochDay(dateStr: string): number | null {
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  const [y, m, d] = parts;
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+/**
+ * Computes current and best consecutive completion streaks from a habit's logs.
+ */
+export function computeHabitStreakFromLogs(
+  allLogs: HabitLog[],
+  currentDate: Date
+): { currentStreak: number; bestStreak: number } {
+  const completionMap = new Map<string, boolean>();
+  allLogs.forEach((l) => {
+    completionMap.set(l.date, Boolean(l.is_completed));
+  });
+
+  const todayStr = formatDateKey(currentDate);
+  const todayCompleted = Boolean(completionMap.get(todayStr));
+
+  // Determine current streak without discarding bestStreak when currentStreak === 0
+  let currentStreak = 0;
+  const checkDate = new Date(currentDate);
+
+  if (todayCompleted) {
+    currentStreak = 1;
+    checkDate.setDate(checkDate.getDate() - 1);
+  } else {
+    checkDate.setDate(checkDate.getDate() - 1);
+    if (!completionMap.get(formatDateKey(checkDate))) {
+      currentStreak = 0;
+    }
+  }
+
+  if (todayCompleted || completionMap.get(formatDateKey(checkDate))) {
+    while (true) {
+      const dStr = formatDateKey(checkDate);
+      if (completionMap.get(dStr)) {
+        currentStreak++;
+        checkDate.setDate(checkDate.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+  }
+
+  // Calculate best streak historically using DST-safe UTC epoch days
+  let bestStreak = currentStreak;
+  const sortedDates = Array.from(completionMap.keys()).sort();
+  let tempStreak = 0;
+  let prevEpochDay: number | null = null;
+
+  for (const dStr of sortedDates) {
+    const isComp = completionMap.get(dStr);
+    const epochDay = parseDateStrToEpochDay(dStr);
+    if (epochDay === null) continue;
+
+    if (isComp) {
+      if (prevEpochDay !== null && epochDay - prevEpochDay === 1) {
+        tempStreak++;
+      } else {
+        tempStreak = 1;
+      }
+      prevEpochDay = epochDay;
+      if (tempStreak > bestStreak) bestStreak = tempStreak;
+    } else {
+      tempStreak = 0;
+      prevEpochDay = null;
+    }
+  }
+
+  return { currentStreak, bestStreak };
+}
+
 export async function calculateHabitStreak(
   habit: Habit,
   userId: string,
@@ -757,71 +787,52 @@ export async function calculateHabitStreak(
     allLogs = local.logs.filter((l) => l.habit_id === habit.id);
   }
 
-  const completionMap = new Map<string, boolean>();
-  allLogs.forEach((l) => {
-    completionMap.set(l.date, l.is_completed);
+  return computeHabitStreakFromLogs(allLogs, currentDate);
+}
+
+/**
+ * Fetches logs once for all supplied habits and computes current & best streaks in memory.
+ */
+export async function calculateAllHabitStreaks(
+  habits: Habit[],
+  userId: string,
+  currentDate: Date
+): Promise<Record<string, { currentStreak: number; bestStreak: number }>> {
+  const result: Record<string, { currentStreak: number; bestStreak: number }> = {};
+  if (habits.length === 0) return result;
+
+  const habitIds = habits.map((h) => h.id);
+  const local = getLocalStore(userId);
+  let allLogs: HabitLog[] = [];
+
+  try {
+    const { data, error } = await supabase
+      .from('habit_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .in('habit_id', habitIds);
+
+    if (!error && data) {
+      allLogs = data;
+    } else {
+      allLogs = local.logs.filter((l) => habitIds.includes(l.habit_id));
+    }
+  } catch (_) {
+    allLogs = local.logs.filter((l) => habitIds.includes(l.habit_id));
+  }
+
+  const logsByHabit = new Map<string, HabitLog[]>();
+  allLogs.forEach((log) => {
+    const list = logsByHabit.get(log.habit_id) || [];
+    list.push(log);
+    logsByHabit.set(log.habit_id, list);
   });
 
-  const todayStr = formatDateKey(currentDate);
-  const todayCompleted = Boolean(completionMap.get(todayStr));
+  habits.forEach((h) => {
+    result[h.id] = computeHabitStreakFromLogs(logsByHabit.get(h.id) || [], currentDate);
+  });
 
-  // Determine starting point for current streak check
-  let currentStreak = 0;
-  let checkDate = new Date(currentDate);
-
-  if (todayCompleted) {
-    currentStreak = 1;
-    // Step back to yesterday
-    checkDate.setDate(checkDate.getDate() - 1);
-  } else {
-    // Today is not completed yet, check if yesterday was completed to keep streak alive
-    checkDate.setDate(checkDate.getDate() - 1);
-    const yesterdayStr = formatDateKey(checkDate);
-    if (!completionMap.get(yesterdayStr)) {
-      return { currentStreak: 0, bestStreak: 0 };
-    }
-  }
-
-  // Walk backwards day by day as long as completed
-  while (true) {
-    const dStr = formatDateKey(checkDate);
-    if (completionMap.get(dStr)) {
-      currentStreak++;
-      checkDate.setDate(checkDate.getDate() - 1);
-    } else {
-      break;
-    }
-  }
-
-  // Calculate best streak historically
-  let bestStreak = currentStreak;
-  const sortedDates = Array.from(completionMap.keys()).sort();
-  let tempStreak = 0;
-  let prevDate: Date | null = null;
-
-  for (const dStr of sortedDates) {
-    const isComp = completionMap.get(dStr);
-    const d = new Date(dStr);
-    if (isComp) {
-      if (prevDate) {
-        const diffDays = Math.round((d.getTime() - prevDate.getTime()) / (1000 * 3600 * 24));
-        if (diffDays === 1) {
-          tempStreak++;
-        } else {
-          tempStreak = 1;
-        }
-      } else {
-        tempStreak = 1;
-      }
-      prevDate = d;
-      if (tempStreak > bestStreak) bestStreak = tempStreak;
-    } else {
-      tempStreak = 0;
-      prevDate = null;
-    }
-  }
-
-  return { currentStreak, bestStreak };
+  return result;
 }
 
 // ─────────────────────────────────────────────────────────────

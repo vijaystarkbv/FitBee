@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { MealInput } from './MealInput';
 import { MealReviewCard, EditableMacros } from './MealReviewCard';
 import { MealHistoryList } from './MealHistoryList';
+import { getRecentMealEntries } from '../../services/nutritionService';
 import { Profile, NutritionLog, MealEntry, ParsedFoodItem } from '../../types/database.types';
 import './nutrition.css';
 
@@ -15,6 +16,49 @@ interface MealLogPageProps {
     totals: EditableMacros
   ) => Promise<MealEntry>;
   onBackToHome: () => void;
+  onNavigateWalking?: () => void;
+}
+
+function syncFoodBreakdownToTotals(
+  foods: ParsedFoodItem[],
+  initialTotals: EditableMacros,
+  adjusted: EditableMacros
+): ParsedFoodItem[] {
+  if (!foods || foods.length === 0) {
+    return [
+      {
+        name: 'Custom Meal',
+        quantity: '1 serving',
+        calories: adjusted.calories,
+        protein: adjusted.protein,
+        carbs: adjusted.carbs,
+        fat: adjusted.fat,
+      },
+    ];
+  }
+
+  if (foods.length === 1) {
+    return [
+      {
+        ...foods[0],
+        calories: adjusted.calories,
+        protein: adjusted.protein,
+        carbs: adjusted.carbs,
+        fat: adjusted.fat,
+      },
+    ];
+  }
+
+  const scaleField = (val: number, origTotal: number, newTotal: number) =>
+    origTotal > 0 ? Math.max(0, Math.round((val / origTotal) * newTotal)) : 0;
+
+  return foods.map((item) => ({
+    ...item,
+    calories: scaleField(item.calories, initialTotals.calories, adjusted.calories),
+    protein: scaleField(item.protein, initialTotals.protein, adjusted.protein),
+    carbs: scaleField(item.carbs, initialTotals.carbs, adjusted.carbs),
+    fat: scaleField(item.fat, initialTotals.fat, adjusted.fat),
+  }));
 }
 
 export const MealLogPage: React.FC<MealLogPageProps> = ({
@@ -23,6 +67,7 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
   todayMeals,
   onSaveMeal,
   onBackToHome,
+  onNavigateWalking,
 }) => {
   const [parsedMealState, setParsedMealState] = useState<{
     rawText: string;
@@ -30,18 +75,58 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
     initialTotals: EditableMacros;
   } | null>(null);
 
+  const [recentMeals, setRecentMeals] = useState<MealEntry[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Called when user parses text or edits food items in MealInput
+  const loadRecent = useCallback(async () => {
+    if (!profile.id) return;
+    const recent = await getRecentMealEntries(profile.id, 6);
+    setRecentMeals(recent);
+  }, [profile.id]);
+
+  useEffect(() => {
+    loadRecent();
+  }, [loadRecent]);
+
+  // Called when user parses text, enters manually, or taps Quick Re-Log
   const handleMealParsed = (
     rawText: string,
     foods: ParsedFoodItem[],
     totals: EditableMacros
   ) => {
     setParsedMealState({ rawText, foods, initialTotals: totals });
-    setIsSaved(false); // Reset saved state for new/updated parsing
+    setIsSaved(false);
+    setSaveError(null);
+  };
+
+  const handleQuickRelog = (meal: MealEntry) => {
+    const foods: ParsedFoodItem[] =
+      Array.isArray(meal.parsed_breakdown) && meal.parsed_breakdown.length > 0
+        ? meal.parsed_breakdown
+        : [
+            {
+              name: meal.raw_text || 'Saved Meal',
+              quantity: '1 serving',
+              calories: Number(meal.calories) || 0,
+              protein: Number(meal.protein) || 0,
+              carbs: Number(meal.carbs) || 0,
+              fat: Number(meal.fat) || 0,
+            },
+          ];
+
+    handleMealParsed(meal.raw_text || 'Quick Re-Log Meal', foods, {
+      calories: Number(meal.calories) || 0,
+      protein: Number(meal.protein) || 0,
+      carbs: Number(meal.carbs) || 0,
+      fat: Number(meal.fat) || 0,
+    });
+  };
+
+  const handleDiscardMeal = () => {
+    setParsedMealState(null);
+    setIsSaved(false);
     setSaveError(null);
   };
 
@@ -52,12 +137,18 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
     setIsSaving(true);
     setSaveError(null);
     try {
+      const syncedFoods = syncFoodBreakdownToTotals(
+        parsedMealState.foods,
+        parsedMealState.initialTotals,
+        adjustedMacros
+      );
       await onSaveMeal(
         parsedMealState.rawText,
-        parsedMealState.foods,
+        syncedFoods,
         adjustedMacros
       );
       setIsSaved(true);
+      loadRecent();
     } catch (err: any) {
       console.error('Error saving meal:', err);
       setSaveError(err?.message || 'Failed to save meal. Please check connection and try again.');
@@ -70,22 +161,43 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
     <div className="nut-container">
       {/* ── Header ── */}
       <div className="nut-header">
-        <button className="nut-back-btn" onClick={onBackToHome}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-          Back
-        </button>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+          <button type="button" className="nut-back-btn" style={{ marginBottom: 0 }} onClick={onBackToHome}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            Back
+          </button>
+
+          {onNavigateWalking && (
+            <button
+              type="button"
+              onClick={onNavigateWalking}
+              style={{
+                backgroundColor: '#E6F4F1',
+                color: '#4A7A76',
+                border: '1px solid rgba(92, 141, 137, 0.25)',
+                borderRadius: 999,
+                padding: '6px 12px',
+                fontSize: 12,
+                fontWeight: 650,
+                cursor: 'pointer',
+              }}
+            >
+              Daily Walking Burn →
+            </button>
+          )}
+        </div>
         <h1 className="nut-title">Log Your Meal</h1>
         <p className="nut-subtitle">
-          Describe your meal naturally and review the estimated nutrition before saving.
+          Describe your meal, enter macros manually, or quickly re-log a recent meal.
         </p>
       </div>
 
       {/* ── Daily Summary Card ── */}
       <div className="nut-card" style={{ marginBottom: 24 }}>
         <h3 className="nut-card-title">Today's Nutrition Summary</h3>
-        <p className="nut-card-subtitle">Live daily progress</p>
+        <p className="nut-card-subtitle">Live daily intake progress</p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, textAlign: 'center' }}>
           <div>
@@ -123,11 +235,51 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
         </div>
       </div>
 
-      {/* ── Meal Input Card (Reuses existing MealInput & Gemini integration) ── */}
+      {/* ── Quick Re-Log Recent Meals ── */}
+      {recentMeals.length > 0 && (
+        <div className="nut-card" style={{ marginBottom: 20, padding: '16px 20px' }}>
+          <h3 className="nut-card-title" style={{ marginBottom: 4 }}>Quick Re-Log</h3>
+          <p className="nut-card-subtitle" style={{ marginBottom: 12 }}>
+            Tap a recent meal to pre-fill and review
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {recentMeals.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => handleQuickRelog(m)}
+                style={{
+                  backgroundColor: '#FAFAF8',
+                  border: '1px solid #E5E7EB',
+                  borderRadius: 12,
+                  padding: '7px 11px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  color: '#1F2937',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  maxWidth: '100%',
+                }}
+              >
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: 180 }}>
+                  {m.raw_text}
+                </span>
+                <span style={{ color: '#5C8D89', fontWeight: 700, flexShrink: 0 }}>
+                  {m.calories} kcal
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── Meal Input Card ── */}
       <div className="nut-card" style={{ marginBottom: 24 }}>
         <h3 className="nut-card-title">+ Log Meal</h3>
         <p className="nut-card-subtitle">
-          Enter what you ate in natural language
+          Choose AI natural language or direct manual macros
         </p>
         <MealInput
           onMealParsed={handleMealParsed}
@@ -161,11 +313,13 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
         </div>
       )}
 
-      {/* ── Editable Nutrition Review Card (Appears after Gemini returns) ── */}
+      {/* ── Editable Nutrition Review Card ── */}
       {parsedMealState && (
         <MealReviewCard
+          mealTitle={parsedMealState.rawText}
           initialMacros={parsedMealState.initialTotals}
           onSave={handleSaveMealClick}
+          onDiscard={handleDiscardMeal}
           isSaving={isSaving}
           isSaved={isSaved}
         />

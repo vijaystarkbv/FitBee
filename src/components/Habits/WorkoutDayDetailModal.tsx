@@ -1,5 +1,6 @@
 import React from 'react';
 import { WorkoutDayStatus } from '../../services/workoutHistoryService';
+import { PortalModal } from '../common/PortalModal';
 
 interface WorkoutDayDetailModalProps {
   isOpen: boolean;
@@ -37,6 +38,8 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
   const isExtra = status === 'EXTRA';
   const isCompleted = status === 'COMPLETED';
   const isMissed = status === 'MISSED';
+  const isPending = status === 'PENDING';
+  const isUpcoming = status === 'UPCOMING';
   const isRest = status === 'REST';
 
   // Extract exercises from log sets
@@ -80,6 +83,10 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         return { label: 'Completed Workout', color: '#2D6A4F', bg: '#EAF5EE', border: '#B7E4C7' };
       case 'EXTRA':
         return { label: 'Extra Workout', color: '#2A5A9E', bg: '#EBF2FC', border: '#BFDBFE' };
+      case 'PENDING':
+        return { label: 'Pending Today', color: '#92400E', bg: '#FEF3C7', border: '#FDE68A' };
+      case 'UPCOMING':
+        return { label: 'Upcoming Scheduled', color: '#0369A1', bg: '#F0F9FF', border: '#BAE6FD' };
       case 'MISSED':
         return { label: 'Missed Workout', color: '#A83232', bg: '#FDEBEB', border: '#FECACA' };
       case 'NONE':
@@ -102,20 +109,12 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
       : 'Rest Day');
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.45)',
-        backdropFilter: 'blur(4px)',
-        zIndex: 1000,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-        animation: 'fadeIn 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
-      onClick={onClose}
+    <PortalModal
+      isOpen={isOpen}
+      onClose={onClose}
+      labelledBy="workout-day-modal-title"
+      zIndex={1250}
+      align="center"
     >
       <div
         style={{
@@ -138,7 +137,7 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
             <span style={{ fontSize: 13, fontWeight: 600, color: '#6B7280' }}>
               {formattedDate}
             </span>
-            <h2 style={{ fontSize: 20, fontWeight: 750, color: '#1F2937', margin: '2px 0 0' }}>
+            <h2 id="workout-day-modal-title" style={{ fontSize: 20, fontWeight: 750, color: '#1F2937', margin: '2px 0 0' }}>
               {workoutTitle}
             </h2>
           </div>
@@ -261,7 +260,7 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                                   lineHeight: 1.3,
                                 }}
                               >
-                                {s.weight ? `${s.weight} kg × ` : ''}{s.reps ?? '-'}
+                                {s.weight && s.weight > 0 ? `${s.weight} kg × ${s.reps ?? '-'}` : `BW × ${s.reps ?? '-'}`}
                               </span>
                             ))}
                           </>
@@ -295,6 +294,44 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {isPending && (
+          <div
+            style={{
+              backgroundColor: '#FEF3C7',
+              borderRadius: 16,
+              padding: '20px 16px',
+              textAlign: 'center',
+              border: '1px solid #FDE68A',
+            }}
+          >
+            <p style={{ fontSize: 14, fontWeight: 600, color: '#92400E', margin: 0 }}>
+              Workout scheduled for today.
+            </p>
+            <p style={{ fontSize: 12, color: '#78350F', margin: '4px 0 0' }}>
+              Head to the Workout tab and log your sets before the day ends!
+            </p>
+          </div>
+        )}
+
+        {isUpcoming && (
+          <div
+            style={{
+              backgroundColor: '#F0F9FF',
+              borderRadius: 16,
+              padding: '20px 16px',
+              textAlign: 'center',
+              border: '1px solid #BAE6FD',
+            }}
+          >
+            <p style={{ fontSize: 14, fontWeight: 600, color: '#0369A1', margin: 0 }}>
+              Upcoming planned workout.
+            </p>
+            <p style={{ fontSize: 12, color: '#0C4A6E', margin: '4px 0 0' }}>
+              Scheduled on your routine for this day.
+            </p>
           </div>
         )}
 
@@ -377,6 +414,6 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
           Done
         </button>
       </div>
-    </div>
+    </PortalModal>
   );
 };

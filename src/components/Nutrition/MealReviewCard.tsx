@@ -9,32 +9,54 @@ export interface EditableMacros {
 }
 
 interface MealReviewCardProps {
+  mealTitle?: string;
   initialMacros: EditableMacros;
   onSave: (adjustedMacros: EditableMacros) => Promise<void>;
+  onDiscard?: () => void;
   isSaving: boolean;
   isSaved: boolean;
 }
 
 export const MealReviewCard: React.FC<MealReviewCardProps> = ({
+  mealTitle,
   initialMacros,
   onSave,
+  onDiscard,
   isSaving,
   isSaved,
 }) => {
   const [macros, setMacros] = useState<EditableMacros>(initialMacros);
+  const [autoSyncCalories, setAutoSyncCalories] = useState<boolean>(true);
 
-  // Sync state if initialMacros change (e.g., brand new Gemini analysis)
+  // Sync state if initialMacros change (e.g., brand new Gemini analysis / quick re-log)
   useEffect(() => {
     setMacros(initialMacros);
+    setAutoSyncCalories(true);
   }, [initialMacros]);
 
-  const updateMacro = (key: keyof EditableMacros, delta: number) => {
-    if (isSaved) return; // Read-only once saved
+  const computeCalories = (p: number, c: number, f: number) => Math.max(0, Math.round(p * 4 + c * 4 + f * 9));
+
+  const updateMacroValue = (key: keyof EditableMacros, nextVal: number) => {
+    if (isSaved) return;
+    const cleanVal = Math.max(0, Math.round(isNaN(nextVal) ? 0 : nextVal));
+    if (key === 'calories') {
+      setAutoSyncCalories(false);
+      setMacros((prev) => ({ ...prev, calories: cleanVal }));
+      return;
+    }
+
     setMacros((prev) => {
-      const currentVal = prev[key];
-      const newVal = Math.max(0, currentVal + delta);
-      return { ...prev, [key]: newVal };
+      const next = { ...prev, [key]: cleanVal };
+      if (autoSyncCalories) {
+        next.calories = computeCalories(next.protein, next.carbs, next.fat);
+      }
+      return next;
     });
+  };
+
+  const adjustMacro = (key: keyof EditableMacros, delta: number) => {
+    if (isSaved) return;
+    updateMacroValue(key, macros[key] + delta);
   };
 
   const handleSaveClick = () => {
@@ -42,12 +64,49 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
     onSave(macros);
   };
 
+  const numInputStyle: React.CSSProperties = {
+    width: 64,
+    textAlign: 'center',
+    border: '1px solid #E5E7EB',
+    borderRadius: 8,
+    padding: '4px 6px',
+    fontSize: 15,
+    fontWeight: 700,
+    color: '#1F2937',
+    backgroundColor: isSaved ? '#F3F4F6' : '#FFFFFF',
+    fontFamily: 'inherit',
+  };
+
   return (
     <div className="nut-card nut-animate-entrance">
-      <h3 className="nut-card-title">Nutrition Review</h3>
-      <p className="nut-card-subtitle">
-        Review & fine-tune the estimated nutrition values before saving.
-      </p>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+        <div>
+          <h3 className="nut-card-title">Nutrition Review</h3>
+          <p className="nut-card-subtitle" style={{ marginBottom: 14 }}>
+            {mealTitle ? `"${mealTitle}" — ` : ''}Edit values or adjust macros before saving.
+          </p>
+        </div>
+        {onDiscard && !isSaved && (
+          <button
+            type="button"
+            onClick={onDiscard}
+            disabled={isSaving}
+            style={{
+              background: 'none',
+              border: '1px solid #E5E7EB',
+              borderRadius: 10,
+              padding: '5px 10px',
+              fontSize: 12,
+              fontWeight: 600,
+              color: '#6B7280',
+              cursor: isSaving ? 'not-allowed' : 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            Discard
+          </button>
+        )}
+      </div>
 
       {/* ── Nutrient Rows ── */}
       <div className="nut-review-grid">
@@ -61,17 +120,25 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('calories', -10)}
+              onClick={() => adjustMacro('calories', -10)}
               disabled={isSaved || macros.calories <= 0}
               aria-label="Decrease Calories"
             >
               -
             </button>
-            <span className="nut-stepper-value">{macros.calories}</span>
+            <input
+              type="number"
+              min="0"
+              aria-label="Calories kcal"
+              value={macros.calories}
+              disabled={isSaved}
+              onChange={(e) => updateMacroValue('calories', parseFloat(e.target.value))}
+              style={numInputStyle}
+            />
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('calories', 10)}
+              onClick={() => adjustMacro('calories', 10)}
               disabled={isSaved}
               aria-label="Increase Calories"
             >
@@ -90,17 +157,25 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('protein', -1)}
+              onClick={() => adjustMacro('protein', -1)}
               disabled={isSaved || macros.protein <= 0}
               aria-label="Decrease Protein"
             >
               -
             </button>
-            <span className="nut-stepper-value">{macros.protein}g</span>
+            <input
+              type="number"
+              min="0"
+              aria-label="Protein grams"
+              value={macros.protein}
+              disabled={isSaved}
+              onChange={(e) => updateMacroValue('protein', parseFloat(e.target.value))}
+              style={numInputStyle}
+            />
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('protein', 1)}
+              onClick={() => adjustMacro('protein', 1)}
               disabled={isSaved}
               aria-label="Increase Protein"
             >
@@ -119,17 +194,25 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('carbs', -1)}
+              onClick={() => adjustMacro('carbs', -1)}
               disabled={isSaved || macros.carbs <= 0}
               aria-label="Decrease Carbs"
             >
               -
             </button>
-            <span className="nut-stepper-value">{macros.carbs}g</span>
+            <input
+              type="number"
+              min="0"
+              aria-label="Carbohydrates grams"
+              value={macros.carbs}
+              disabled={isSaved}
+              onChange={(e) => updateMacroValue('carbs', parseFloat(e.target.value))}
+              style={numInputStyle}
+            />
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('carbs', 1)}
+              onClick={() => adjustMacro('carbs', 1)}
               disabled={isSaved}
               aria-label="Increase Carbs"
             >
@@ -148,17 +231,25 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('fat', -1)}
+              onClick={() => adjustMacro('fat', -1)}
               disabled={isSaved || macros.fat <= 0}
               aria-label="Decrease Fat"
             >
               -
             </button>
-            <span className="nut-stepper-value">{macros.fat}g</span>
+            <input
+              type="number"
+              min="0"
+              aria-label="Fat grams"
+              value={macros.fat}
+              disabled={isSaved}
+              onChange={(e) => updateMacroValue('fat', parseFloat(e.target.value))}
+              style={numInputStyle}
+            />
             <button
               type="button"
               className="nut-stepper-btn"
-              onClick={() => updateMacro('fat', 1)}
+              onClick={() => adjustMacro('fat', 1)}
               disabled={isSaved}
               aria-label="Increase Fat"
             >
@@ -168,21 +259,70 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
         </div>
       </div>
 
-      {/* ── Save Button ── */}
-      <button
-        type="button"
-        className={`nut-save-btn${isSaved ? ' saved' : ''}`}
-        onClick={handleSaveClick}
-        disabled={isSaved || isSaving}
-      >
-        {isSaved ? (
-          <span className="nut-save-check">Saved ✓</span>
-        ) : isSaving ? (
-          'Saving Meal...'
-        ) : (
-          'Save Meal'
+      {/* Auto-sync Calories Toggle */}
+      {!isSaved && (
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '12px 0 16px' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: '#6B7280', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={autoSyncCalories}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setAutoSyncCalories(checked);
+                if (checked) {
+                  setMacros((prev) => ({
+                    ...prev,
+                    calories: computeCalories(prev.protein, prev.carbs, prev.fat),
+                  }));
+                }
+              }}
+            />
+            <span>Auto-sync calories (4P + 4C + 9F)</span>
+          </label>
+          <span style={{ fontSize: 11.5, color: '#9CA3AF', fontWeight: 500 }}>
+            Macro sum: {computeCalories(macros.protein, macros.carbs, macros.fat)} kcal
+          </span>
+        </div>
+      )}
+
+      {/* ── Save & Discard Buttons ── */}
+      <div style={{ display: 'flex', gap: 10 }}>
+        {onDiscard && !isSaved && (
+          <button
+            type="button"
+            onClick={onDiscard}
+            disabled={isSaving}
+            style={{
+              flex: 1,
+              height: 48,
+              borderRadius: 14,
+              border: '1.5px solid #E5E7EB',
+              backgroundColor: '#FFFFFF',
+              color: '#4B5563',
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: isSaving ? 'not-allowed' : 'pointer',
+            }}
+          >
+            Discard
+          </button>
         )}
-      </button>
+        <button
+          type="button"
+          className={`nut-save-btn${isSaved ? ' saved' : ''}`}
+          onClick={handleSaveClick}
+          disabled={isSaved || isSaving}
+          style={{ flex: 2, marginTop: 0 }}
+        >
+          {isSaved ? (
+            <span className="nut-save-check">Saved ✓</span>
+          ) : isSaving ? (
+            'Saving Meal...'
+          ) : (
+            'Save Meal'
+          )}
+        </button>
+      </div>
     </div>
   );
 };

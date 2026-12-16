@@ -32,6 +32,27 @@ import {
 export const EVALUATION_SLOTS = ['08:00', '12:00', '15:00', '19:00', '22:00'] as const;
 export type EvaluationSlot = (typeof EVALUATION_SLOTS)[number];
 
+export const DEFAULT_NOTIFICATION_SLOTS: Record<number, EvaluationSlot> = {
+  8: '08:00',
+  12: '12:00',
+  15: '15:00',
+  19: '19:00',
+  22: '22:00',
+};
+
+export function isHourInQuietHours(
+  hour: number,
+  quietStart?: number | null,
+  quietEnd?: number | null
+): boolean {
+  if (typeof quietStart !== 'number' || typeof quietEnd !== 'number') return false;
+  if (quietStart === quietEnd) return false;
+  if (quietStart < quietEnd) {
+    return hour >= quietStart && hour < quietEnd;
+  }
+  return hour >= quietStart || hour < quietEnd;
+}
+
 export interface UserNotificationSettings {
   user_id: string;
   notifications_enabled: boolean;
@@ -39,6 +60,11 @@ export interface UserNotificationSettings {
   food_notifications_enabled: boolean;
   workout_notifications_enabled: boolean;
   timezone: string;
+  habit_reminder_hour?: number | null;
+  food_reminder_hour?: number | null;
+  workout_reminder_hour?: number | null;
+  quiet_hours_start?: number | null;
+  quiet_hours_end?: number | null;
 }
 
 export interface UserLocalTimeInfo {
@@ -102,7 +128,7 @@ export function getUserLocalTimeInfo(timezone: string = 'UTC', baseDate: Date = 
     day: '2-digit',
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hourCycle: 'h23',
     weekday: 'long',
   });
 
@@ -115,7 +141,7 @@ export function getUserLocalTimeInfo(timezone: string = 'UTC', baseDate: Date = 
   const year = partMap.year;
   const month = partMap.month;
   const day = partMap.day;
-  const hour = parseInt(partMap.hour || '0', 10);
+  const hour = parseInt(partMap.hour || '0', 10) % 24;
   const minute = parseInt(partMap.minute || '0', 10);
   const weekdayName = partMap.weekday || 'Monday';
 
@@ -189,19 +215,25 @@ export function getLocalDayBoundaries(localDate: string, timezone: string = 'UTC
       hour: 'numeric',
       minute: 'numeric',
       second: 'numeric',
-      hour12: false,
+      hourCycle: 'h23',
     }).formatToParts(refUtc);
 
+    let tzYear = y;
+    let tzMonth = m;
+    let tzDay = d;
     let tzHour = 12;
     let tzMinute = 0;
-    let tzDay = d;
+    let tzSecond = 0;
     for (const p of parts) {
-      if (p.type === 'hour') tzHour = parseInt(p.value, 10);
-      if (p.type === 'minute') tzMinute = parseInt(p.value, 10);
+      if (p.type === 'year') tzYear = parseInt(p.value, 10);
+      if (p.type === 'month') tzMonth = parseInt(p.value, 10);
       if (p.type === 'day') tzDay = parseInt(p.value, 10);
+      if (p.type === 'hour') tzHour = parseInt(p.value, 10) % 24;
+      if (p.type === 'minute') tzMinute = parseInt(p.value, 10);
+      if (p.type === 'second') tzSecond = parseInt(p.value, 10);
     }
-    const diffMinutes = (tzHour - 12) * 60 + tzMinute + (tzDay - d) * 24 * 60;
-    const offsetMs = diffMinutes * 60000;
+    const tzWallUtcMs = Date.UTC(tzYear, tzMonth - 1, tzDay, tzHour, tzMinute, tzSecond);
+    const offsetMs = tzWallUtcMs - refUtc.getTime();
 
     const startUtc = new Date(Date.UTC(y, m - 1, d, 0, 0, 0, 0) - offsetMs);
     const endUtc = new Date(Date.UTC(y, m - 1, d, 23, 59, 59, 999) - offsetMs);
@@ -234,7 +266,12 @@ export async function calculateRawDailyState(
 
   // 0. Attempt atomic, RLS-unblocked RPC check (authoritative server-side evaluation)
   try {
-    const weekday = _weekdayName || new Date(localDate + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long' });
+    const weekday =
+      _weekdayName ||
+      new Date(localDate + 'T12:00:00Z').toLocaleDateString('en-US', {
+        weekday: 'long',
+        timeZone: 'UTC',
+      });
     const { data: rawRpc, error: rpcErr } = await db.rpc('get_user_notification_raw_state', {
       p_user_id: userId,
       p_local_date: localDate,
@@ -265,11 +302,10 @@ export async function calculateRawDailyState(
   try {
     const { data: habits } = await db
       .from('habits')
-      .select('id, is_active, notifications_enabled')
+      .select('id, is_active, notifications_enabled, reminder_hour')
       .eq('user_id', userId)
       .eq('is_active', true);
 
-    // Only habits where notifications_enabled is explicitly true trigger reminders
     const notifHabits = (habits || []).filter((h: any) => Boolean(h.notifications_enabled));
     totalHabits = notifHabits.length;
 
@@ -317,20 +353,6 @@ export async function calculateRawDailyState(
       isLoggedToday = currentCalories > 0 || (Number(nutLog.total_protein) || 0) > 0;
 
       if (profile) {
-        // Fetch walking burn for net calorie evaluation
-        let walkingBurn = 0;
-        try {
-          const { data: walkLog } = await db
-            .from('daily_walking_logs')
-            .select('calories_burned')
-            .eq('user_id', userId)
-            .eq('date', localDate)
-            .maybeSingle();
-          walkingBurn = Number(walkLog?.calories_burned) || 0;
-        } catch (_) {
-          walkingBurn = 0;
-        }
-
         const targets = getUserNutritionTargets(profile, localDate);
         const scoreResult = calculateNutritionTargetsScore(
           {
@@ -339,12 +361,10 @@ export async function calculateRawDailyState(
             carbs: Number(nutLog.total_carbs) || 0,
             fat: Number(nutLog.total_fat) || 0,
           },
-          targets,
-          walkingBurn
+          targets
         );
 
         isTargetsMet = scoreResult.isCompleted;
-        // If targets are met or nutrition score is complete, requirement is satisfied
         if (isTargetsMet) {
           foodPending = false;
         }
@@ -459,9 +479,13 @@ export async function evaluateNotificationDecision(
     food_notifications_enabled: settingsRow ? Boolean(settingsRow.food_notifications_enabled) : true,
     workout_notifications_enabled: settingsRow ? Boolean(settingsRow.workout_notifications_enabled) : true,
     timezone: settingsRow?.timezone || 'UTC',
+    habit_reminder_hour: settingsRow?.habit_reminder_hour ?? null,
+    food_reminder_hour: settingsRow?.food_reminder_hour ?? null,
+    workout_reminder_hour: settingsRow?.workout_reminder_hour ?? null,
+    quiet_hours_start: settingsRow?.quiet_hours_start ?? null,
+    quiet_hours_end: settingsRow?.quiet_hours_end ?? null,
   };
 
-  // If master notifications or all 3 categories are OFF: STOP
   if (
     !settings.notifications_enabled ||
     (!settings.habit_notifications_enabled &&
@@ -484,7 +508,23 @@ export async function evaluateNotificationDecision(
   // 2. Resolve local timezone & candidate slot
   const timeInfo = getUserLocalTimeInfo(settings.timezone);
   const slot = slotOverride || timeInfo.currentSlot || '08:00';
-  const intensity = getIntensityForSlot(slot, timeInfo.hour);
+  const slotHour = parseInt(String(slot).split(':')[0] || '', 10);
+  const evalHour = Number.isFinite(slotHour) ? slotHour : timeInfo.hour;
+  const intensity = getIntensityForSlot(slot, evalHour);
+
+  if (!slotOverride && isHourInQuietHours(evalHour, settings.quiet_hours_start, settings.quiet_hours_end)) {
+    return {
+      shouldSend: false,
+      userId,
+      localDate: timeInfo.localDate,
+      slot,
+      state: 'NONE',
+      intensity,
+      deepLinkUrl: '/?tab=home',
+      reason: 'User is currently in configured quiet hours.',
+      pendingCategories: [],
+    };
+  }
 
   // 3. Fetch profile if not provided
   let profile = profileOverride;
@@ -496,10 +536,33 @@ export async function evaluateNotificationDecision(
   // 4. Calculate raw daily state from database
   const rawState = await calculateRawDailyState(userId, timeInfo.localDate, timeInfo.weekdayName, profile, settings.timezone, db);
 
-  // 5. Apply user preferences
-  const habitActive = rawState.habitPending && settings.habit_notifications_enabled;
-  const foodActive = rawState.foodPending && settings.food_notifications_enabled;
-  const workoutActive = rawState.workoutPending && settings.workout_notifications_enabled;
+  // 5. Apply user preferences + per-category / per-habit preferred hour filter
+  const isDefaultSlot = Boolean(DEFAULT_NOTIFICATION_SLOTS[evalHour]);
+  let habitDueThisHour =
+    settings.habit_reminder_hour == null ? isDefaultSlot : settings.habit_reminder_hour === evalHour;
+
+  if (!habitDueThisHour && settings.habit_notifications_enabled) {
+    const { data: customHabitHours } = await db
+      .from('habits')
+      .select('id')
+      .eq('user_id', userId)
+      .eq('is_active', true)
+      .eq('notifications_enabled', true)
+      .eq('reminder_hour', evalHour)
+      .limit(1);
+    if (customHabitHours && customHabitHours.length > 0) {
+      habitDueThisHour = true;
+    }
+  }
+
+  const foodDueThisHour =
+    settings.food_reminder_hour == null ? isDefaultSlot : settings.food_reminder_hour === evalHour;
+  const workoutDueThisHour =
+    settings.workout_reminder_hour == null ? isDefaultSlot : settings.workout_reminder_hour === evalHour;
+
+  const habitActive = rawState.habitPending && settings.habit_notifications_enabled && (Boolean(slotOverride) ? (habitDueThisHour || !isDefaultSlot ? habitDueThisHour : true) : habitDueThisHour);
+  const foodActive = rawState.foodPending && settings.food_notifications_enabled && (Boolean(slotOverride) ? (foodDueThisHour || !isDefaultSlot ? foodDueThisHour : true) : foodDueThisHour);
+  const workoutActive = rawState.workoutPending && settings.workout_notifications_enabled && (Boolean(slotOverride) ? (workoutDueThisHour || !isDefaultSlot ? workoutDueThisHour : true) : workoutDueThisHour);
 
   const pendingCategories: ('HABIT' | 'FOOD' | 'WORKOUT')[] = [];
   if (habitActive) pendingCategories.push('HABIT');
@@ -567,8 +630,22 @@ export async function evaluateNotificationDecision(
     };
   }
 
-  // 9. Select non-repeating message for state and intensity
-  const message = selectNotificationMessage(state, intensity, recentMessageIds);
+  // 9. Check real streak days & select non-repeating message
+  let activeStreakDays = 0;
+  try {
+    const { data: recentActive } = await db
+      .from('habit_logs')
+      .select('date')
+      .eq('user_id', userId)
+      .eq('is_completed', true)
+      .gte('date', timeInfo.localDate)
+      .limit(1);
+    if (recentActive && recentActive.length > 0) {
+      activeStreakDays = 1;
+    }
+  } catch (_) {}
+
+  const message = selectNotificationMessage(state, intensity, recentMessageIds, activeStreakDays);
   const deepLinkUrl = getDeepLinkForState(state);
 
   return {

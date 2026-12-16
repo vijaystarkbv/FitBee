@@ -1,7 +1,8 @@
 import React from 'react';
-import { NutritionLog } from '../../types/database.types';
+import { NutritionLog, Profile } from '../../types/database.types';
 import {
   UserNutritionTargets,
+  getUserNutritionTargets,
   classifyNutritionDayStatus,
   formatDateKey,
 } from '../../services/nutritionHistoryService';
@@ -10,8 +11,10 @@ interface NutritionCalendarProps {
   viewDate: Date;
   onPrevMonth: () => void;
   onNextMonth: () => void;
+  isNextMonthDisabled?: boolean;
   nutritionMap: Record<string, NutritionLog>;
   targets: UserNutritionTargets;
+  profile?: Profile;
   todayDateStr: string;
   onSelectDate: (date: Date, log: NutritionLog | null) => void;
 }
@@ -23,8 +26,10 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
   viewDate,
   onPrevMonth,
   onNextMonth,
+  isNextMonthDisabled = false,
   nutritionMap,
   targets,
+  profile,
   todayDateStr,
   onSelectDate,
 }) => {
@@ -94,8 +99,8 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
             type="button"
             onClick={onPrevMonth}
             style={{
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               border: '1px solid #E8E8E6',
               backgroundColor: '#FAFAF8',
@@ -115,17 +120,19 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
           <button
             type="button"
             onClick={onNextMonth}
+            disabled={isNextMonthDisabled}
             style={{
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               borderRadius: '50%',
               border: '1px solid #E8E8E6',
               backgroundColor: '#FAFAF8',
-              color: '#374151',
+              color: isNextMonthDisabled ? '#9CA3AF' : '#374151',
+              opacity: isNextMonthDisabled ? 0.5 : 1,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              cursor: 'pointer',
+              cursor: isNextMonthDisabled ? 'not-allowed' : 'pointer',
               fontSize: 15,
               fontWeight: 600,
               transition: 'all 180ms ease',
@@ -184,7 +191,8 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
             const isToday = dateStr === todayDateStr;
             const dayNum = cellDate.getDate();
             const log = nutritionMap[dateStr] || null;
-            const statusDetails = classifyNutritionDayStatus(log, targets);
+            const dayTargets = profile ? getUserNutritionTargets(profile, dateStr) : targets;
+            const statusDetails = classifyNutritionDayStatus(log, dayTargets);
             const status = statusDetails.status;
 
             const fullDateLabel = cellDate.toLocaleDateString('en-US', {

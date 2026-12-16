@@ -28,8 +28,8 @@ export const MeasurementsScreen: React.FC<MeasurementsScreenProps> = ({
   onBack,
 }) => {
   const ftIn = cmToFtIn(heightCm);
-  const [ft, setFt] = useState(ftIn.ft || 5);
-  const [inches, setInches] = useState(ftIn.in || 8);
+  const [ft, setFt] = useState(ftIn.ft ?? 5);
+  const [inches, setInches] = useState(ftIn.in ?? 8);
 
   /* ── Height items ── */
   const cmItems = useMemo(

@@ -21,12 +21,15 @@ import { getStatementsFromIds } from '../../services/nutritionStatementLibrary';
 import { calculateWeeklyAdherenceSummaries } from '../../services/nutritionHistoryService';
 import { getTodayDateString } from '../../utils/formatters';
 
+import { PortalModal } from '../common/PortalModal';
+
 interface ProfileSettingsProps {
   profile: Profile;
   userEmail: string;
   onProfileUpdated: () => void;
   onSignOut?: () => void;
   onBack?: () => void;
+  backLabel?: string;
 }
 
 export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
@@ -35,6 +38,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   onProfileUpdated,
   onSignOut,
   onBack,
+  backLabel = 'Back to Settings',
 }) => {
   // ── Form State ──
   const [displayName, setDisplayName] = useState<string>(profile.display_name || '');
@@ -107,6 +111,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   }, [isWeightHistoryModalOpen, loadAllHistoryUpdates]);
 
   // Sync state if profile prop changes & enforce goal invariants
+  const [isSavingTarget, setIsSavingTarget] = useState(false);
+
   useEffect(() => {
     setDisplayName(profile.display_name || '');
     setSex((profile.gender || 'male').toLowerCase());
@@ -151,11 +157,12 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     setEditCarbs(resolvedTargets.carbs);
     setEditFat(resolvedTargets.fat);
 
-    // If targets were repaired to resolve a contradiction, persist repair to DB
+    // If targets were repaired to resolve a contradiction, persist repair to DB once
     if (invariantCheck.wasRepaired && profile.id) {
+      let cancelled = false;
       (async () => {
         try {
-          await supabase
+          const { error: repairErr } = await supabase
             .from('profiles')
             .update({
               target_calories: resolvedTargets.calories,
@@ -165,13 +172,34 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               updated_at: clock.now().toISOString(),
             })
             .eq('id', profile.id);
-          await createTargetVersion(profile.id, resolvedTargets, 'system_invariant_repair');
+          if (!repairErr && !cancelled) {
+            await createTargetVersion(profile.id, resolvedTargets, 'system_invariant_repair');
+            onProfileUpdated?.();
+          }
         } catch (err: any) {
           console.warn('Failed to persist invariant repair:', err);
         }
       })();
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [profile]);
+    return undefined;
+  }, [
+    profile.id,
+    profile.display_name,
+    profile.gender,
+    profile.age,
+    profile.height_cm,
+    profile.weight_kg,
+    profile.target_weight_kg,
+    profile.goal,
+    profile.activity_level,
+    profile.target_calories,
+    profile.target_protein,
+    profile.target_carbs,
+    profile.target_fat,
+  ]);
 
   // ── Live Previews for Active Target Card ──
   const activeTargetPreview = useMemo(() => {
@@ -293,7 +321,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
       };
 
       // If fitness goal or activity level changed, recalculate targets to align with goal!
-      if (isGoalChanged || isActivityChanged) {
+      const didRecalculateBaseline = isGoalChanged || isActivityChanged;
+      if (didRecalculateBaseline) {
         const newBaseline = calculateDeterministicTargets({
           gender: sex as any,
           age: cleanAge,
@@ -339,6 +368,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         const currentActiveProt = profileUpdates.target_protein || activeProtein;
         const currentActiveCarb = profileUpdates.target_carbs || activeCarbs;
         const currentActiveFat = profileUpdates.target_fat || activeFat;
+        const currentTargetSource = didRecalculateBaseline
+          ? 'system_recalculation'
+          : (recentUpdates[0]?.target_source_at_time || 'onboarding');
 
         // Record progress update event
         const progressUpdate = await recordProgressUpdate({
@@ -349,11 +381,13 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           target_protein_at_time: currentActiveProt,
           target_carbs_at_time: currentActiveCarb,
           target_fat_at_time: currentActiveFat,
-          target_source_at_time: 'user_override',
+          target_source_at_time: currentTargetSource,
         });
 
         setLatestProgressId(progressUpdate.id);
-        await loadUpdates();
+        const latestUpdates = await getRecentProgressUpdates(profile.id, 6);
+        const priorUpdates = latestUpdates.filter((u) => u.id !== progressUpdate.id);
+        setRecentUpdates(latestUpdates);
         await loadAllHistoryUpdates();
 
         // Determine evaluation period: from earliest recent update (or 14 days ago) up to today
@@ -362,8 +396,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           : getTodayDateString();
 
         let startPeriodStr = '';
-        if (recentUpdates && recentUpdates.length > 0) {
-          const sorted = [...recentUpdates].sort(
+        if (priorUpdates.length > 0) {
+          const sorted = [...priorUpdates].sort(
             (a, b) =>
               new Date(a.recorded_at || a.date || '').getTime() -
               new Date(b.recorded_at || b.date || '').getTime()
@@ -412,10 +446,15 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             protein_g: currentActiveProt,
             carbs_g: currentActiveCarb,
             fat_g: currentActiveFat,
-            source: 'gemini_recommendation',
+            source:
+              currentTargetSource === 'gemini_recommendation'
+                ? 'gemini_recommendation'
+                : currentTargetSource === 'user_override'
+                  ? 'user_override'
+                  : 'onboarding',
           },
           recent_updates: [
-            ...recentUpdates.map((u) => ({
+            ...priorUpdates.map((u) => ({
               date: u.recorded_at ? u.recorded_at.split('T')[0] : (u.date || getTodayDateString()),
               weight: Number(u.weight_kg ?? u.weight ?? 70),
               previous_weight: u.previous_weight_kg ?? u.previous_weight ?? undefined,
@@ -423,7 +462,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               target_protein_at_time: Number(u.active_target_protein ?? u.target_protein_at_time ?? 120),
               target_carbs_at_time: Number(u.active_target_carbs ?? u.target_carbs_at_time ?? 250),
               target_fat_at_time: Number(u.active_target_fat ?? u.target_fat_at_time ?? 55),
-              target_source_at_time: u.target_source_at_time || 'gemini_recommendation',
+              target_source_at_time: u.target_source_at_time || 'onboarding',
               user_action: u.user_action,
             })),
             {
@@ -472,7 +511,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
   // ── 2. Accept Recommendation ──
   const handleAcceptRecommendation = async () => {
-    if (!pendingRecommendation || !profile.id) return;
+    if (!pendingRecommendation || !profile.id || isSavingTarget) return;
+    setIsSavingTarget(true);
 
     try {
       const newTargets = {
@@ -497,7 +537,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
       // Record action on progress update
       if (latestProgressId) {
-        await updateProgressAction(latestProgressId, 'accepted_recommendation');
+        await updateProgressAction(profile.id, latestProgressId, 'accepted');
       }
 
       setPendingRecommendation(null);
@@ -509,19 +549,30 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     } catch (err: any) {
       console.error('Accept recommendation error:', err);
       setFeedback({ type: 'error', message: err.message || 'Failed to apply recommendation.' });
+    } finally {
+      setIsSavingTarget(false);
     }
   };
 
   // ── 3. Keep Current Targets ──
   const handleKeepCurrent = async () => {
-    if (latestProgressId) {
-      await updateProgressAction(latestProgressId, 'kept_previous');
+    if (isSavingTarget) return;
+    setIsSavingTarget(true);
+    try {
+      if (latestProgressId && profile.id) {
+        await updateProgressAction(profile.id, latestProgressId, 'rejected');
+      }
+      setPendingRecommendation(null);
+      setFeedback({
+        type: 'success',
+        message: 'Kept your current nutrition targets.',
+      });
+    } catch (err: any) {
+      console.error('Keep current targets error:', err);
+      setFeedback({ type: 'error', message: err.message || 'Failed to save target choice.' });
+    } finally {
+      setIsSavingTarget(false);
     }
-    setPendingRecommendation(null);
-    setFeedback({
-      type: 'success',
-      message: 'Kept your current nutrition targets.',
-    });
   };
 
   // ── 4. Customize from Recommendation ──
@@ -537,7 +588,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
   // ── 5. Save Custom Manual Target ──
   const handleSaveCustomTarget = async () => {
-    if (!profile.id) return;
+    if (!profile.id || isSavingTarget) return;
+    setIsSavingTarget(true);
 
     try {
       const prevCal = profile.target_calories || 2000;
@@ -576,7 +628,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
       setActiveFat(customTargets.fat);
 
       if (latestProgressId) {
-        await updateProgressAction(latestProgressId, 'customized');
+        await updateProgressAction(profile.id, latestProgressId, 'manual_override', customTargets);
       }
 
       setIsEditingTargets(false);
@@ -589,6 +641,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     } catch (err: any) {
       console.error('Save custom target error:', err);
       setFeedback({ type: 'error', message: err.message || 'Failed to save targets.' });
+    } finally {
+      setIsSavingTarget(false);
     }
   };
 
@@ -718,7 +772,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 19l-7-7 7-7" />
           </svg>
-          Back to Settings
+          {backLabel}
         </button>
       )}
 
@@ -1070,6 +1124,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               <button
                 type="button"
                 onClick={handleSaveCustomTarget}
+                disabled={isSavingTarget}
                 style={{
                   flex: 1,
                   padding: '8px 12px',
@@ -1079,10 +1134,11 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   fontSize: 12,
                   fontWeight: 600,
                   border: 'none',
-                  cursor: 'pointer',
+                  cursor: isSavingTarget ? 'not-allowed' : 'pointer',
+                  opacity: isSavingTarget ? 0.65 : 1,
                 }}
               >
-                Save As Active Target
+                {isSavingTarget ? 'Saving...' : 'Save As Active Target'}
               </button>
               <button
                 type="button"
@@ -1206,6 +1262,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               type="button"
               id="fitbee-accept-rec-btn"
               onClick={handleAcceptRecommendation}
+              disabled={isSavingTarget}
               style={{
                 flex: 1,
                 padding: '9px 12px',
@@ -1215,14 +1272,16 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 fontSize: 12,
                 fontWeight: 600,
                 border: 'none',
-                cursor: 'pointer',
+                cursor: isSavingTarget ? 'not-allowed' : 'pointer',
+                opacity: isSavingTarget ? 0.65 : 1,
               }}
             >
-              Use Recommendation
+              {isSavingTarget ? 'Saving...' : 'Use Recommendation'}
             </button>
             <button
               type="button"
               onClick={handleCustomizeFromRecommendation}
+              disabled={isSavingTarget}
               style={{
                 padding: '9px 10px',
                 borderRadius: 8,
@@ -1231,7 +1290,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 fontSize: 12,
                 fontWeight: 600,
                 border: 'none',
-                cursor: 'pointer',
+                cursor: isSavingTarget ? 'not-allowed' : 'pointer',
+                opacity: isSavingTarget ? 0.65 : 1,
               }}
             >
               Customize
@@ -1239,6 +1299,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             <button
               type="button"
               onClick={handleKeepCurrent}
+              disabled={isSavingTarget}
               style={{
                 padding: '9px 10px',
                 borderRadius: 8,
@@ -1247,7 +1308,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 fontSize: 12,
                 fontWeight: 600,
                 border: 'none',
-                cursor: 'pointer',
+                cursor: isSavingTarget ? 'not-allowed' : 'pointer',
+                opacity: isSavingTarget ? 0.65 : 1,
               }}
             >
               Keep Current
@@ -1350,6 +1412,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             </label>
             <input
               type="number"
+              step="0.1"
               value={heightCm}
               min={100}
               max={250}
@@ -1437,7 +1500,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               }}
             >
               <option value="lose_fat">Lose Fat & Lean Down</option>
+              <option value="lose_weight">Lose Weight</option>
               <option value="gain_muscle">Build Muscle (Hypertrophy)</option>
+              <option value="gain_weight">Gain Weight</option>
               <option value="maintain_weight">Maintain Weight</option>
               <option value="improve_fitness">Improve Fitness & Energy</option>
             </select>
@@ -1462,10 +1527,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 boxSizing: 'border-box',
               }}
             >
-              <option value="sedentary">Sedentary (Desk work, little exercise)</option>
-              <option value="light">Lightly Active (1–3 training days / week)</option>
-              <option value="moderate">Moderately Active (3–5 training days / week)</option>
-              <option value="active">Very Active (6–7 intense training days / week)</option>
+              <option value="sedentary">Sedentary (Little/no exercise)</option>
+              <option value="light">Lightly Active (1–3 days / week)</option>
+              <option value="moderate">Moderately Active (3–5 days / week)</option>
+              <option value="active">Very Active (6–7 days / week)</option>
             </select>
           </div>
         </div>
@@ -1532,7 +1597,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 <path d="M3 3v18h18" />
                 <path d="m19 9-5 5-4-4-3 3" />
               </svg>
-              View Weight Check-History
+              View Weight History
             </button>
           </div>
 
@@ -1561,9 +1626,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   }}
                 >
                   <div>
-                    <span style={{ fontWeight: 600, color: '#1F2937' }}>{u.date}</span>
+                    <span style={{ fontWeight: 600, color: '#1F2937' }}>{(u.recorded_at ? u.recorded_at.split('T')[0] : u.date) || 'Check-in'}</span>
                     <span style={{ color: '#6B7280', marginLeft: 8 }}>
-                      Target: {u.target_calories_at_time} kcal
+                      Target: {u.active_target_calories ?? u.target_calories_at_time ?? 2000} kcal
                     </span>
                   </div>
 
@@ -1590,24 +1655,12 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
       {/* ── 5. WEIGHT CHECK-IN HISTORY MODAL ── */}
       {isWeightHistoryModalOpen && (
-        <div
-          id="fitbee-weight-history-modal-backdrop"
-          onClick={() => setIsWeightHistoryModalOpen(false)}
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(31, 41, 55, 0.45)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999,
-            padding: 16,
-            animation: 'fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
+        <PortalModal
+          isOpen={isWeightHistoryModalOpen}
+          onClose={() => setIsWeightHistoryModalOpen(false)}
+          ariaLabel="Weight History"
+          zIndex={1250}
+          align="center"
         >
           <div
             id="fitbee-weight-history-modal"
@@ -1814,6 +1867,13 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                       {/* Single Point / Multiple Points */}
                       {graphData.coords.map((c, i) => {
                         const isSelected = selectedPointIndex === i;
+                        const totalPts = graphData.coords.length;
+                        const labelStep = Math.max(1, Math.ceil(totalPts / 5));
+                        const showXAxisLabel =
+                          totalPts <= 6 ||
+                          i === 0 ||
+                          i === totalPts - 1 ||
+                          (i % labelStep === 0 && totalPts - 1 - i >= Math.ceil(labelStep / 2));
                         return (
                           <g
                             key={i}
@@ -1844,16 +1904,18 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                             />
 
                             {/* X-axis Date Labels */}
-                            <text
-                              x={c.x}
-                              y="193"
-                              textAnchor="middle"
-                              fill="#6B7280"
-                              fontSize="9.5"
-                              fontWeight={isSelected ? '700' : '500'}
-                            >
-                              {c.date.slice(5)}
-                            </text>
+                            {showXAxisLabel && (
+                              <text
+                                x={c.x}
+                                y="193"
+                                textAnchor="middle"
+                                fill="#6B7280"
+                                fontSize="9.5"
+                                fontWeight={isSelected ? '700' : '500'}
+                              >
+                                {c.date.slice(5)}
+                              </text>
+                            )}
 
                             {/* Tooltip / Value on Point */}
                             {(isSelected || graphData.coords.length === 1) && (
@@ -1990,7 +2052,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               Done
             </button>
           </div>
-        </div>
+        </PortalModal>
       )}
 
       {/* ── Sign Out ── */}

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '../../services/supabaseClient';
 import './auth.css';
 
@@ -6,7 +6,7 @@ interface LoginFormProps {
   onSuccess: () => void;
 }
 
-type AuthView = 'login' | 'signup';
+type AuthView = 'login' | 'signup' | 'forgot';
 type ButtonState = 'idle' | 'loading' | 'success';
 
 /* ── Inline SVG Icons ── */
@@ -73,11 +73,25 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [buttonState, setButtonState] = useState<ButtonState>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
   const [emailError, setEmailError] = useState<string | null>(null);
-  const [snackbar, setSnackbar] = useState<{ visible: boolean; fadeOut: boolean }>({ visible: false, fadeOut: false });
+  const [snackbar, setSnackbar] = useState<{ visible: boolean; fadeOut: boolean; text: string }>({
+    visible: false,
+    fadeOut: false,
+    text: 'Sign up complete',
+  });
   const btnRef = useRef<HTMLButtonElement>(null);
+  const timersRef = useRef<number[]>([]);
 
   const isLogin = view === 'login';
+  const isSignup = view === 'signup';
+  const isForgot = view === 'forgot';
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+    };
+  }, []);
 
   /* ── Validation ── */
   const validateEmail = useCallback((value: string) => {
@@ -107,18 +121,21 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
   }, []);
 
   /* ── Show snackbar ── */
-  const showSnackbar = useCallback(() => {
-    setSnackbar({ visible: true, fadeOut: false });
-    setTimeout(() => {
-      setSnackbar({ visible: true, fadeOut: true });
-      setTimeout(() => setSnackbar({ visible: false, fadeOut: false }), 300);
-    }, 2500);
+  const showSnackbar = useCallback((text: string) => {
+    setSnackbar({ visible: true, fadeOut: false, text });
+    const t1 = window.setTimeout(() => {
+      setSnackbar({ visible: true, fadeOut: true, text });
+      const t2 = window.setTimeout(() => setSnackbar({ visible: false, fadeOut: false, text }), 300);
+      timersRef.current.push(t2);
+    }, 3000);
+    timersRef.current.push(t1);
   }, []);
 
   /* ── Submit ── */
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
+    setInfoMessage(null);
     setEmailError(null);
 
     if (!isValidEmail(email)) {
@@ -129,23 +146,36 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
     setButtonState('loading');
 
     try {
+      if (isForgot) {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin,
+        });
+        if (error) throw error;
+        setButtonState('idle');
+        setInfoMessage('Password reset email sent! Check your inbox for the reset link.');
+        return;
+      }
+
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        setButtonState('success');
+        const t = window.setTimeout(() => onSuccess(), 600);
+        timersRef.current.push(t);
       } else {
-        const { error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({ email, password });
         if (error) throw error;
+        if (!data.session) {
+          setButtonState('idle');
+          setInfoMessage('Check your email to confirm your account before signing in.');
+          showSnackbar('Confirmation email sent');
+          return;
+        }
+        setButtonState('success');
+        showSnackbar('Sign up complete');
+        const t = window.setTimeout(() => onSuccess(), 1000);
+        timersRef.current.push(t);
       }
-
-      setButtonState('success');
-
-      if (!isLogin) {
-        showSnackbar();
-      }
-
-      setTimeout(() => {
-        onSuccess();
-      }, isLogin ? 800 : 1200);
     } catch (err: any) {
       setButtonState('idle');
       const msg = err.message || 'Authentication failed. Please try again.';
@@ -174,9 +204,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
   };
 
   /* ── Switch view ── */
-  const switchView = () => {
-    setView(isLogin ? 'signup' : 'login');
+  const switchView = (next?: AuthView) => {
+    setView(next || (isLogin ? 'signup' : 'login'));
     setErrorMessage(null);
+    setInfoMessage(null);
     setEmailError(null);
     setButtonState('idle');
   };
@@ -192,7 +223,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
             <span className="auth-loading-dot" />
           </span>
           <span className="auth-loading-text">
-            {isLogin ? 'Signing in…' : 'Creating account…'}
+            {isForgot ? 'Sending reset link…' : isLogin ? 'Signing in…' : 'Creating account…'}
           </span>
         </>
       );
@@ -204,6 +235,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
         </span>
       );
     }
+    if (isForgot) return 'Send Reset Link';
     return isLogin ? 'Sign In' : 'Create Account';
   };
 
@@ -213,7 +245,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
       {snackbar.visible && (
         <div className={`auth-snackbar${snackbar.fadeOut ? ' fade-out' : ''}`}>
           <CheckIcon />
-          Sign up complete
+          {snackbar.text}
         </div>
       )}
 
@@ -224,10 +256,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
             <PaintbrushIcon />
           </div>
           <h1 className="auth-title">
-            {isLogin ? 'Welcome back' : 'Create your account'}
+            {isForgot ? 'Reset password' : isLogin ? 'Welcome back' : 'Create your account'}
           </h1>
           <p className="auth-subtitle">
-            {isLogin
+            {isForgot
+              ? 'Enter your email and we will send a reset link'
+              : isLogin
               ? 'Sign in to your FitBee account'
               : 'Start your fitness journey with FitBee'}
           </p>
@@ -235,9 +269,23 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
 
         {/* Form */}
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          {/* Global error */}
           {errorMessage && (
             <div className="auth-error-banner">{errorMessage}</div>
+          )}
+          {infoMessage && (
+            <div
+              style={{
+                padding: '10px 14px',
+                borderRadius: 10,
+                backgroundColor: '#ECFDF5',
+                border: '1px solid #A7F3D0',
+                color: '#065F46',
+                fontSize: 13,
+                fontWeight: 500,
+              }}
+            >
+              {infoMessage}
+            </div>
           )}
 
           {/* Email */}
@@ -268,40 +316,54 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
           </div>
 
           {/* Password */}
-          <div className="auth-input-group">
-            <label className="auth-input-label" htmlFor="auth-password">
-              Password
-            </label>
-            <div className="auth-password-wrapper">
-              <input
-                id="auth-password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete={isLogin ? 'current-password' : 'new-password'}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="auth-input"
-                style={{ paddingRight: 48 }}
-              />
-              <button
-                type="button"
-                className="auth-password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOffIcon /> : <EyeIcon />}
-              </button>
+          {!isForgot && (
+            <div className="auth-input-group">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <label className="auth-input-label" htmlFor="auth-password">
+                  Password
+                </label>
+                {isLogin && (
+                  <button
+                    type="button"
+                    className="auth-footer-link"
+                    style={{ fontSize: 12 }}
+                    onClick={() => switchView('forgot')}
+                  >
+                    Forgot password?
+                  </button>
+                )}
+              </div>
+              <div className="auth-password-wrapper">
+                <input
+                  id="auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="auth-input"
+                  style={{ paddingRight: 48 }}
+                />
+                <button
+                  type="button"
+                  className="auth-password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOffIcon /> : <EyeIcon />}
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Primary Button */}
           <button
             ref={btnRef}
             type="submit"
             className="auth-btn-primary"
-            disabled={buttonState !== 'idle' || !email || !password}
+            disabled={buttonState !== 'idle' || !email || (!isForgot && !password)}
             onClick={(e) => {
               if (buttonState === 'idle') createRipple(e);
             }}
@@ -309,30 +371,42 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
             {renderButtonContent()}
           </button>
 
-          {/* Divider */}
-          <div className="auth-divider">
-            <span>or</span>
-          </div>
+          {!isForgot && (
+            <>
+              {/* Divider */}
+              <div className="auth-divider">
+                <span>or</span>
+              </div>
 
-          {/* Google Button */}
-          <button
-            type="button"
-            className="auth-btn-google"
-            onClick={handleGoogleAuth}
-            disabled={buttonState !== 'idle'}
-          >
-            <GoogleIcon />
-            {isLogin ? 'Continue with Google' : 'Sign up with Google'}
-          </button>
+              {/* Google Button */}
+              <button
+                type="button"
+                className="auth-btn-google"
+                onClick={handleGoogleAuth}
+                disabled={buttonState !== 'idle'}
+              >
+                <GoogleIcon />
+                {isLogin ? 'Continue with Google' : 'Sign up with Google'}
+              </button>
+            </>
+          )}
         </form>
 
         {/* Footer */}
         <div className="auth-footer">
           <p className="auth-footer-text">
-            {isLogin ? "Don't have an account? " : 'Already have an account? '}
-            <button type="button" className="auth-footer-link" onClick={switchView}>
-              {isLogin ? 'Create one' : 'Sign in'}
-            </button>
+            {isForgot ? (
+              <button type="button" className="auth-footer-link" onClick={() => switchView('login')}>
+                Back to Sign in
+              </button>
+            ) : (
+              <>
+                {isLogin ? "Don't have an account? " : 'Already have an account? '}
+                <button type="button" className="auth-footer-link" onClick={() => switchView(isSignup ? 'login' : 'signup')}>
+                  {isLogin ? 'Create one' : 'Sign in'}
+                </button>
+              </>
+            )}
           </p>
         </div>
       </div>

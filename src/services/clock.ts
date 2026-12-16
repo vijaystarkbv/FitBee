@@ -13,10 +13,7 @@
  */
 
 const STORAGE_KEY = 'FITBEE_DEV_SIMULATED_TIME';
-const isDev = Boolean(
-  (typeof import.meta !== 'undefined' && import.meta.env?.DEV) ||
-  (typeof process !== 'undefined' && process.env?.NODE_ENV !== 'production')
-);
+const isDev = Boolean(typeof import.meta !== 'undefined' && import.meta.env?.DEV);
 
 export function calcLocalDateKey(d: Date): string {
   const year = d.getFullYear();
@@ -163,11 +160,10 @@ class ClockService {
   }
 
   /**
-   * Returns current user local calendar date key (YYYY-MM-DD)
+   * Returns current user local calendar date key (YYYY-MM-DD) purely without side effects.
    */
   getTodayDateKey(): string {
-    this.checkDateRollover();
-    return this.currentDateKey;
+    return calcLocalDateKey(this.now());
   }
 
   /**

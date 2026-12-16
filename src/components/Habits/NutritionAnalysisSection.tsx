@@ -36,8 +36,8 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
   const { now } = useClock();
   const todayDateStr = formatDateKey(now);
 
-  // Strict target resolution respecting onboarding completion
-  const targets: UserNutritionTargets = getUserNutritionTargets(profile);
+  // Date-versioned targets for today
+  const targets: UserNutritionTargets = getUserNutritionTargets(profile, todayDateStr);
 
   // Calculate Monday to Sunday week range around current clock
   const { monday, sunday, days } = getWeekBoundaries(now);
@@ -46,28 +46,32 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
 
   const [weeklyLogsMap, setWeeklyLogsMap] = useState<Record<string, NutritionLog>>({});
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const loadWeeklyData = useCallback(async () => {
     setLoading(true);
+    setLoadError(null);
     try {
-      const logs = await fetchNutritionLogsRange(profile.id, mondayStr, sundayStr);
+      const logs = await fetchNutritionLogsRange(profile.id, mondayStr, sundayStr, true);
       setWeeklyLogsMap(logs);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to load weekly nutrition logs:', err);
+      setLoadError(err?.message || 'Unable to load nutrition logs.');
     } finally {
       setLoading(false);
     }
-  }, [profile.id, mondayStr, sundayStr]);
+  }, [profile.id, mondayStr, sundayStr, todayDateStr]);
 
   useEffect(() => {
     loadWeeklyData();
   }, [loadWeeklyData]);
 
-  // Build Day summaries
+  // Build Day summaries with per-day versioned targets
   const daySummaries: DayMacroSummary[] = days.map((d) => {
     const dateStr = formatDateKey(d);
     const log = weeklyLogsMap[dateStr] || null;
-    const statusDetails = classifyNutritionDayStatus(log, targets);
+    const dayTargets = getUserNutritionTargets(profile, dateStr);
+    const statusDetails = classifyNutritionDayStatus(log, dayTargets);
     const dayOfWeek = d.getDay();
 
     return {
@@ -135,6 +139,26 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
           {loading ? (
             <div style={{ padding: '36px 0', textAlign: 'center', color: '#6B7280', fontSize: 14 }}>
               Loading weekly nutrition analysis...
+            </div>
+          ) : loadError ? (
+            <div style={{ padding: '24px 16px', textAlign: 'center', color: '#991B1B', fontSize: 13 }}>
+              <p style={{ margin: '0 0 10px' }}>{loadError}</p>
+              <button
+                type="button"
+                onClick={loadWeeklyData}
+                style={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #FCA5A5',
+                  color: '#991B1B',
+                  borderRadius: 8,
+                  padding: '6px 12px',
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Retry
+              </button>
             </div>
           ) : (
             <div>

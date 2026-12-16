@@ -3,20 +3,33 @@
  *
  * Manages:
  * - Service worker registration (/sw.js)
- * - PushManager subscription lifecycle
- * - Syncing subscriptions with Supabase push_subscriptions table
- * - Fetching and updating user_settings notification category preferences
+ * - Dynamic VAPID public key fetching from Worker
+ * - PushManager subscription lifecycle with user ownership checks
+ * - Syncing subscriptions & timezone with Supabase
  */
 
 import { supabase } from './supabaseClient';
 import { UserNotificationSettings } from './notificationEngine';
 
-export const VAPID_PUBLIC_KEY =
-  'BHT2BsY6ChvtsuFkXLxRIlQFacUv7643c583OUdZRAUBFwfOTXCxggu9txysmILuYNkWr4Z4wIG4mUpmLs-YvLY';
+let cachedVapidPublicKey: string | null = null;
 
-/**
- * Converts a base64url string to a Uint8Array for PushManager subscription.
- */
+export async function getVapidPublicKey(): Promise<string | null> {
+  if (cachedVapidPublicKey) return cachedVapidPublicKey;
+  try {
+    const res = await fetch('/api/notifications/vapid-public-key');
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.publicKey) {
+        cachedVapidPublicKey = String(data.publicKey).trim();
+        return cachedVapidPublicKey;
+      }
+    }
+  } catch (err) {
+    console.warn('Could not fetch VAPID public key from local API:', err);
+  }
+  return null;
+}
+
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -28,9 +41,6 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
-/**
- * Checks if Push notifications and Service Workers are supported by the browser.
- */
 export function isPushNotificationSupported(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -40,9 +50,6 @@ export function isPushNotificationSupported(): boolean {
   );
 }
 
-/**
- * Gets the current browser notification permission.
- */
 export function getNotificationPermissionState(): NotificationPermission {
   if (typeof window === 'undefined' || !('Notification' in window)) {
     return 'default';
@@ -50,24 +57,28 @@ export function getNotificationPermissionState(): NotificationPermission {
   return Notification.permission;
 }
 
-/**
- * Fetches the user's notification preferences from Supabase user_settings.
- * If no row exists, creates a default row with the user's local timezone.
- */
+function getBrowserTimezone(): string {
+  return (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
+}
+
 export async function getUserNotificationPreferences(userId: string): Promise<UserNotificationSettings> {
+  const detectedTz = getBrowserTimezone();
+
   if (!userId) {
     return {
       user_id: '',
-      notifications_enabled: true,
+      notifications_enabled: false,
       habit_notifications_enabled: true,
       food_notifications_enabled: true,
       workout_notifications_enabled: true,
-      timezone: 'UTC',
+      timezone: detectedTz,
+      habit_reminder_hour: null,
+      food_reminder_hour: null,
+      workout_reminder_hour: null,
+      quiet_hours_start: null,
+      quiet_hours_end: null,
     };
   }
-
-  const detectedTz =
-    (typeof Intl !== 'undefined' && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC';
 
   try {
     const { data, error } = await supabase
@@ -77,20 +88,33 @@ export async function getUserNotificationPreferences(userId: string): Promise<Us
       .maybeSingle();
 
     if (!error && data) {
+      // Auto-sync browser timezone if user traveled or row still defaults to UTC
+      if (detectedTz && detectedTz !== 'UTC' && data.timezone !== detectedTz) {
+        supabase
+          .from('user_settings')
+          .update({ timezone: detectedTz, updated_at: new Date().toISOString() })
+          .eq('user_id', userId)
+          .then();
+      }
+
       return {
         user_id: userId,
-        notifications_enabled: data.notifications_enabled !== false,
+        notifications_enabled: Boolean(data.notifications_enabled),
         habit_notifications_enabled: data.habit_notifications_enabled !== false,
         food_notifications_enabled: data.food_notifications_enabled !== false,
         workout_notifications_enabled: data.workout_notifications_enabled !== false,
-        timezone: data.timezone || detectedTz,
+        timezone: detectedTz || data.timezone || 'UTC',
+        habit_reminder_hour: data.habit_reminder_hour ?? null,
+        food_reminder_hour: data.food_reminder_hour ?? null,
+        workout_reminder_hour: data.workout_reminder_hour ?? null,
+        quiet_hours_start: data.quiet_hours_start ?? null,
+        quiet_hours_end: data.quiet_hours_end ?? null,
       };
     }
 
-    // Insert default settings row if missing
     const defaultSettings = {
       user_id: userId,
-      theme: 'dark',
+      theme: 'light',
       notifications_enabled: true,
       habit_notifications_enabled: true,
       food_notifications_enabled: true,
@@ -107,11 +131,16 @@ export async function getUserNotificationPreferences(userId: string): Promise<Us
     if (created) {
       return {
         user_id: userId,
-        notifications_enabled: created.notifications_enabled,
-        habit_notifications_enabled: created.habit_notifications_enabled,
-        food_notifications_enabled: created.food_notifications_enabled,
-        workout_notifications_enabled: created.workout_notifications_enabled,
+        notifications_enabled: Boolean(created.notifications_enabled),
+        habit_notifications_enabled: created.habit_notifications_enabled !== false,
+        food_notifications_enabled: created.food_notifications_enabled !== false,
+        workout_notifications_enabled: created.workout_notifications_enabled !== false,
         timezone: created.timezone || detectedTz,
+        habit_reminder_hour: created.habit_reminder_hour ?? null,
+        food_reminder_hour: created.food_reminder_hour ?? null,
+        workout_reminder_hour: created.workout_reminder_hour ?? null,
+        quiet_hours_start: created.quiet_hours_start ?? null,
+        quiet_hours_end: created.quiet_hours_end ?? null,
       };
     }
   } catch (err) {
@@ -120,17 +149,19 @@ export async function getUserNotificationPreferences(userId: string): Promise<Us
 
   return {
     user_id: userId,
-    notifications_enabled: true,
+    notifications_enabled: false,
     habit_notifications_enabled: true,
     food_notifications_enabled: true,
     workout_notifications_enabled: true,
     timezone: detectedTz,
+    habit_reminder_hour: null,
+    food_reminder_hour: null,
+    workout_reminder_hour: null,
+    quiet_hours_start: null,
+    quiet_hours_end: null,
   };
 }
 
-/**
- * Updates notification preferences in Supabase.
- */
 export async function updateUserNotificationPreferences(
   userId: string,
   updates: Partial<UserNotificationSettings>
@@ -148,6 +179,11 @@ export async function updateUserNotificationPreferences(
     if (updates.food_notifications_enabled !== undefined) payload.food_notifications_enabled = updates.food_notifications_enabled;
     if (updates.workout_notifications_enabled !== undefined) payload.workout_notifications_enabled = updates.workout_notifications_enabled;
     if (updates.timezone !== undefined) payload.timezone = updates.timezone;
+    if (updates.habit_reminder_hour !== undefined) payload.habit_reminder_hour = updates.habit_reminder_hour;
+    if (updates.food_reminder_hour !== undefined) payload.food_reminder_hour = updates.food_reminder_hour;
+    if (updates.workout_reminder_hour !== undefined) payload.workout_reminder_hour = updates.workout_reminder_hour;
+    if (updates.quiet_hours_start !== undefined) payload.quiet_hours_start = updates.quiet_hours_start;
+    if (updates.quiet_hours_end !== undefined) payload.quiet_hours_end = updates.quiet_hours_end;
 
     const { error } = await supabase
       .from('user_settings')
@@ -166,15 +202,26 @@ export async function updateUserNotificationPreferences(
 }
 
 /**
- * Checks whether the current browser device has an active PushManager subscription.
+ * Checks whether the current browser device has an active PushManager subscription
+ * owned by the specified userId (preventing cross-account push hijacking).
  */
-export async function isCurrentDeviceRegistered(): Promise<boolean> {
+export async function isCurrentDeviceRegistered(userId?: string): Promise<boolean> {
   if (!isPushNotificationSupported()) return false;
   try {
     const registration = await navigator.serviceWorker.getRegistration();
     if (!registration) return false;
     const subscription = await registration.pushManager.getSubscription();
-    return subscription !== null;
+    if (!subscription) return false;
+    if (!userId) return true;
+
+    const { data, error } = await supabase
+      .from('push_subscriptions')
+      .select('id, is_active')
+      .eq('user_id', userId)
+      .eq('endpoint', subscription.endpoint)
+      .maybeSingle();
+
+    return !error && Boolean(data?.is_active);
   } catch (err) {
     console.warn('Error checking device push registration:', err);
     return false;
@@ -182,8 +229,8 @@ export async function isCurrentDeviceRegistered(): Promise<boolean> {
 }
 
 /**
- * Registers the Service Worker (/sw.js) and requests PushManager subscription.
- * Saves subscription to Supabase push_subscriptions table.
+ * Registers the Service Worker (/sw.js), subscribes with server VAPID public key,
+ * and ensures user_settings.timezone + notifications_enabled are synced.
  */
 export async function registerPushSubscription(userId: string): Promise<boolean> {
   if (!isPushNotificationSupported() || !userId) {
@@ -191,21 +238,35 @@ export async function registerPushSubscription(userId: string): Promise<boolean>
   }
 
   try {
-    // 1. Request notification permission
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') {
       return false;
     }
 
-    // 2. Register Service Worker
-    const registration = await navigator.serviceWorker.register('/sw.js', {
-      scope: '/',
-    });
+    const vapidPublicKey = await getVapidPublicKey();
+    if (!vapidPublicKey) {
+      console.error('Push subscription unavailable: server VAPID public key missing.');
+      return false;
+    }
+
+    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
     await navigator.serviceWorker.ready;
 
-    // 3. Subscribe via PushManager with VAPID applicationServerKey
-    const convertedKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
+    const convertedKey = urlBase64ToUint8Array(vapidPublicKey);
     let subscription = await registration.pushManager.getSubscription();
+
+    // If existing subscription belongs to a rotated VAPID key, unsubscribe and re-subscribe cleanly
+    if (subscription?.options?.applicationServerKey) {
+      const existingKey = new Uint8Array(subscription.options.applicationServerKey);
+      const keysMatch =
+        existingKey.length === convertedKey.length &&
+        existingKey.every((b, idx) => b === convertedKey[idx]);
+      if (!keysMatch) {
+        await subscription.unsubscribe().catch(() => {});
+        subscription = null;
+      }
+    }
+
     if (!subscription) {
       subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
@@ -213,7 +274,6 @@ export async function registerPushSubscription(userId: string): Promise<boolean>
       });
     }
 
-    // 4. Extract subscription keys
     const subJson = subscription.toJSON();
     const endpoint = subscription.endpoint;
     const p256dh = subJson.keys?.p256dh;
@@ -224,7 +284,6 @@ export async function registerPushSubscription(userId: string): Promise<boolean>
       return false;
     }
 
-    // Determine device type
     const ua = navigator.userAgent;
     let deviceType = 'desktop';
     if (/tablet|ipad|playbook|silk/i.test(ua)) {
@@ -233,7 +292,6 @@ export async function registerPushSubscription(userId: string): Promise<boolean>
       deviceType = 'mobile';
     }
 
-    // 5. Upsert subscription to Supabase
     const { error } = await supabase
       .from('push_subscriptions')
       .upsert(
@@ -256,7 +314,12 @@ export async function registerPushSubscription(userId: string): Promise<boolean>
       return false;
     }
 
-    // Cache local device state
+    // Ensure user_settings exists with current browser timezone & notifications enabled
+    await updateUserNotificationPreferences(userId, {
+      notifications_enabled: true,
+      timezone: getBrowserTimezone(),
+    });
+
     try {
       localStorage.setItem('fitbee_push_endpoint_' + userId, endpoint);
       localStorage.removeItem('fitbee_push_unregistered_' + userId);
@@ -269,17 +332,11 @@ export async function registerPushSubscription(userId: string): Promise<boolean>
   }
 }
 
-/**
- * Unsubscribes from push notifications on the current browser client and updates Supabase.
- * Operation is idempotent and specifically targets this device's endpoint.
- */
 export async function unsubscribePush(userId: string): Promise<boolean> {
   if (!isPushNotificationSupported() || !userId) return false;
 
   try {
     let endpoint: string | null = null;
-
-    // Check active service worker subscription
     const registration = await navigator.serviceWorker.getRegistration();
     if (registration) {
       const subscription = await registration.pushManager.getSubscription();
@@ -293,22 +350,20 @@ export async function unsubscribePush(userId: string): Promise<boolean> {
       }
     }
 
-    // Fallback to locally cached endpoint if subscription object was already detached
     if (!endpoint) {
       try {
         endpoint = localStorage.getItem('fitbee_push_endpoint_' + userId);
       } catch {}
     }
 
-    // Mark inactive in Supabase for this specific device
     if (endpoint) {
       await supabase
         .from('push_subscriptions')
         .update({ is_active: false, updated_at: new Date().toISOString() })
-        .eq('endpoint', endpoint);
+        .eq('endpoint', endpoint)
+        .eq('user_id', userId);
     }
 
-    // Store unregister flag so auto-register doesn't immediately re-enable without user action
     try {
       localStorage.removeItem('fitbee_push_endpoint_' + userId);
       localStorage.setItem('fitbee_push_unregistered_' + userId, 'true');

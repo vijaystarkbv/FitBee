@@ -3,7 +3,7 @@
  * Handles background push notifications, system action clicks, and deep linking.
  */
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting();
 });
 
@@ -24,17 +24,20 @@ self.addEventListener('push', (event) => {
     };
   }
 
+  const nestedData = payload && typeof payload.data === 'object' && payload.data !== null ? payload.data : {};
   const title = payload.title || 'FitBee';
   const options = {
     body: payload.body || '',
-    icon: payload.icon || '/favicon.svg',
-    badge: payload.badge || '/favicon.svg',
+    icon: payload.icon || '/icons/icon-192.png',
+    badge: payload.badge || '/icons/badge-72.png',
     tag: payload.tag || 'fitbee-reminder',
     renotify: true,
     data: {
-      url: payload.url || '/',
-      state: payload.state || 'GENERAL',
-      messageId: payload.messageId,
+      url: nestedData.url || payload.url || '/',
+      state: nestedData.state || payload.state || 'GENERAL',
+      intensity: nestedData.intensity || payload.intensity,
+      slot: nestedData.slot || payload.slot,
+      messageId: nestedData.messageId || payload.messageId,
       timestamp: Date.now(),
     },
     actions: payload.actions || [
@@ -57,7 +60,6 @@ self.addEventListener('notificationclick', (event) => {
     self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
       .then((clientList) => {
-        // If an open client is found, focus it and navigate
         for (const client of clientList) {
           if ('focus' in client) {
             client.focus();
@@ -70,7 +72,6 @@ self.addEventListener('notificationclick', (event) => {
             return;
           }
         }
-        // If no client is open, open a new window with the deep link target
         if (self.clients.openWindow) {
           return self.clients.openWindow(targetPath);
         }
