@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import ReactDOM from 'react-dom';
 import { PortalModal } from '../../common/PortalModal';
 import { supabase } from '../../../services/supabaseClient';
 import { MainCategory, WarmUpSubcategory } from '../../../utils/exerciseLibraryParser';
@@ -463,31 +464,37 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
         />
       )}
 
-      {/* Sticky Bottom Selection Bar (Selection Mode Only) */}
-      {mode === 'select' && selectedExercises.length > 0 && screen !== 'exercise_detail' && !showReviewSlide && (
-        <div className="fitbee-bottom-selection-bar">
-          <div className="fitbee-selection-bar-info">
-            <div className="fitbee-selection-bar-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
+      {/* Sticky Bottom Selection Bar (Selection Mode Only — portaled above BottomNav) */}
+      {mode === 'select' &&
+        selectedExercises.length > 0 &&
+        screen !== 'exercise_detail' &&
+        !showReviewSlide &&
+        typeof document !== 'undefined' &&
+        ReactDOM.createPortal(
+          <div className="fitbee-bottom-selection-bar">
+            <div className="fitbee-selection-bar-info">
+              <div className="fitbee-selection-bar-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <span>
+                {maxSelection
+                  ? `${selectedExercises.length} / ${maxSelection} Exercises Selected`
+                  : `${selectedExercises.length} ${selectedExercises.length === 1 ? 'Exercise Selected' : 'Exercises Selected'}`}
+              </span>
             </div>
-            <span>
-              {maxSelection
-                ? `${selectedExercises.length} / ${maxSelection} Exercises Selected`
-                : `${selectedExercises.length} ${selectedExercises.length === 1 ? 'Exercise Selected' : 'Exercises Selected'}`}
-            </span>
-          </div>
 
-          <button
-            type="button"
-            className="fitbee-selection-bar-btn"
-            onClick={handleContinueSelection}
-          >
-            Continue
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              className="fitbee-selection-bar-btn"
+              onClick={handleContinueSelection}
+            >
+              Continue
+            </button>
+          </div>,
+          document.body
+        )}
 
       {/* Selected Exercises Review Slide Modal */}
       <PortalModal
