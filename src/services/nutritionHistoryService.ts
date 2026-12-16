@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
-import { NutritionLog, MealEntry, Profile } from '../types/database.types';
+import { NutritionLog, MealEntry, Profile, DailyWalkingLog } from '../types/database.types';
 import { getActiveTargetForDateSync } from './nutritionTargetService';
+import { fetchDailyWalkingLogsRange } from './walkingService';
 
 export interface UserNutritionTargets {
   calories: number;
@@ -106,12 +107,23 @@ export function formatDateKey(d: Date): string {
 export function getUserNutritionTargets(profile: Profile, dateStr?: string): UserNutritionTargets {
   if (profile?.id && dateStr) {
     const versioned = getActiveTargetForDateSync(profile.id, dateStr, profile);
-    return {
-      calories: versioned.calories,
-      protein: versioned.protein,
-      carbs: versioned.carbs,
-      fat: versioned.fat,
-    };
+    const hasProfileGoal = Number(profile.target_calories) > 0;
+    if (versioned.versionId || hasProfileGoal) {
+      return {
+        calories: versioned.calories,
+        protein: versioned.protein,
+        carbs: versioned.carbs,
+        fat: versioned.fat,
+      };
+    }
+    if (profile.onboarding_completed) {
+      return {
+        calories: 0,
+        protein: 0,
+        carbs: 0,
+        fat: 0,
+      };
+    }
   }
 
   if (profile.onboarding_completed) {
@@ -277,8 +289,8 @@ export function classifyNutritionDayStatus(
   log: NutritionLog | null | undefined,
   targets: UserNutritionTargets
 ): DayStatusDetails {
-  // If no log exists or all values are 0 without meals
-  if (!log || (log.total_calories === 0 && log.total_protein === 0 && log.total_carbs === 0 && log.total_fat === 0)) {
+  // If no log exists or all values are 0 without meals (exclude 0-kcal shell rows)
+  if (!isLoggedNutritionDay(log)) {
     return {
       status: 'NO_LOG',
       label: 'No log',
@@ -358,23 +370,193 @@ export function classifyNutritionDayStatus(
   };
 }
 
+export interface StackedMacroSegments {
+  proteinKcal: number;
+  carbsKcal: number;
+  fatKcal: number;
+  unattributedKcal: number;
+  totalKcal: number;
+  proteinGrams: number;
+  carbsGrams: number;
+  fatGrams: number;
+  proteinSharePct: number;
+  carbsSharePct: number;
+  fatSharePct: number;
+}
+
+export interface MonthlyNutritionDayCell {
+  date: Date;
+  dateStr: string;
+  dayNumber: number;
+  dayLabel: string;
+  fullDayName: string;
+  log: NutritionLog | null;
+  walkingLog: DailyWalkingLog | null;
+  mealEntries: MealEntry[];
+  mealCount: number;
+  targets: UserNutritionTargets;
+  statusDetails: DayStatusDetails;
+  segments: StackedMacroSegments;
+  walkingCalories: number;
+  netCalories: number | null;
+  isInTargetBand: boolean;
+  isFuture: boolean;
+}
+
+export interface MonthlyTargetBaseline extends UserNutritionTargets {
+  isLoggedAvgFallback: boolean;
+}
+
+export interface MonthlyNutritionAnalytics {
+  year: number;
+  month: number;
+  firstDateStr: string;
+  lastDateStr: string;
+  totalDaysInMonth: number;
+  days: MonthlyNutritionDayCell[];
+  loggedDaysCount: number;
+  daysInTargetBand: number;
+  avgCalories: number;
+  avgProtein: number;
+  avgCarbs: number;
+  avgFat: number;
+  proteinPctOfKcal: number;
+  carbsPctOfKcal: number;
+  fatPctOfKcal: number;
+  targetBaseline: MonthlyTargetBaseline;
+  totalWalkingSteps: number;
+  totalWalkingCalories: number;
+  walkingDaysCount: number;
+  avgNetCalories: number | null;
+}
+
+/**
+ * Strict logged-day predicate: excludes null rows and 0-kcal / 0-macro placeholder shell rows.
+ */
+export function isLoggedNutritionDay(
+  log: NutritionLog | null | undefined
+): log is NutritionLog {
+  if (!log) return false;
+  return (
+    (Number(log.total_calories) || 0) > 0 ||
+    (Number(log.total_protein) || 0) > 0 ||
+    (Number(log.total_carbs) || 0) > 0 ||
+    (Number(log.total_fat) || 0) > 0
+  );
+}
+
+function nutritionLogScore(log: NutritionLog): number {
+  const nonZeroBonus = isLoggedNutritionDay(log) ? 1_000_000 : 0;
+  return (
+    nonZeroBonus +
+    (Number(log.total_calories) || 0) +
+    (Number(log.total_protein) || 0) +
+    (Number(log.total_carbs) || 0) +
+    (Number(log.total_fat) || 0)
+  );
+}
+
+/**
+ * Deduplicates duplicate same-day nutrition rows, preferring non-zero / richer logs.
+ */
+export function pickBestNutritionLog(
+  existing: NutritionLog | undefined,
+  candidate: NutritionLog
+): NutritionLog {
+  if (!existing) return candidate;
+  const existingScore = nutritionLogScore(existing);
+  const candidateScore = nutritionLogScore(candidate);
+  if (candidateScore > existingScore) return candidate;
+  if (candidateScore < existingScore) return existing;
+
+  const existingUpdated = existing.updated_at || existing.created_at || '';
+  const candidateUpdated = candidate.updated_at || candidate.created_at || '';
+  return candidateUpdated >= existingUpdated ? candidate : existing;
+}
+
+/**
+ * Normalizes stacked Protein (4 kcal/g), Carbs (4 kcal/g), Fat (9 kcal/g) segments
+ * proportionally so the stacked bar height aligns cleanly with total_calories.
+ */
+export function computeStackedMacroSegments(
+  log: NutritionLog | null | undefined
+): StackedMacroSegments {
+  if (!isLoggedNutritionDay(log)) {
+    return {
+      proteinKcal: 0,
+      carbsKcal: 0,
+      fatKcal: 0,
+      unattributedKcal: 0,
+      totalKcal: 0,
+      proteinGrams: 0,
+      carbsGrams: 0,
+      fatGrams: 0,
+      proteinSharePct: 0,
+      carbsSharePct: 0,
+      fatSharePct: 0,
+    };
+  }
+
+  const proteinGrams = Math.max(0, Number(log.total_protein) || 0);
+  const carbsGrams = Math.max(0, Number(log.total_carbs) || 0);
+  const fatGrams = Math.max(0, Number(log.total_fat) || 0);
+
+  const pRaw = proteinGrams * 4;
+  const cRaw = carbsGrams * 4;
+  const fRaw = fatGrams * 9;
+  const rawSum = pRaw + cRaw + fRaw;
+
+  const loggedCalories = Math.max(0, Number(log.total_calories) || 0);
+  const totalKcal = Math.round(loggedCalories > 0 ? loggedCalories : rawSum);
+
+  if (rawSum <= 0) {
+    return {
+      proteinKcal: 0,
+      carbsKcal: 0,
+      fatKcal: 0,
+      unattributedKcal: totalKcal,
+      totalKcal,
+      proteinGrams: Math.round(proteinGrams),
+      carbsGrams: Math.round(carbsGrams),
+      fatGrams: Math.round(fatGrams),
+      proteinSharePct: 0,
+      carbsSharePct: 0,
+      fatSharePct: 0,
+    };
+  }
+
+  const proteinKcal = (pRaw / rawSum) * totalKcal;
+  const carbsKcal = (cRaw / rawSum) * totalKcal;
+  const fatKcal = Math.max(0, totalKcal - proteinKcal - carbsKcal);
+
+  const proteinSharePct = Math.round((pRaw / rawSum) * 100);
+  const carbsSharePct = Math.round((cRaw / rawSum) * 100);
+  const fatSharePct = Math.max(0, 100 - proteinSharePct - carbsSharePct);
+
+  return {
+    proteinKcal,
+    carbsKcal,
+    fatKcal,
+    unattributedKcal: 0,
+    totalKcal,
+    proteinGrams: Math.round(proteinGrams),
+    carbsGrams: Math.round(carbsGrams),
+    fatGrams: Math.round(fatGrams),
+    proteinSharePct,
+    carbsSharePct,
+    fatSharePct,
+  };
+}
+
 /**
  * Calculates macro averages strictly over actual logged days.
- * Missing days are NOT treated as 0g.
+ * Missing days and 0-kcal shell rows are NOT treated as 0g.
  */
 export function calculateWeeklyAverages(
   logs: (NutritionLog | null | undefined)[],
   targets: UserNutritionTargets
 ): WeeklyAverages {
-  // Only include logs that exist and have positive macros
-  const validLogs = logs.filter(
-    (l): l is NutritionLog =>
-      Boolean(l) &&
-      ((l?.total_calories ?? 0) > 0 ||
-        (l?.total_protein ?? 0) > 0 ||
-        (l?.total_carbs ?? 0) > 0 ||
-        (l?.total_fat ?? 0) > 0)
-  );
+  const validLogs = logs.filter(isLoggedNutritionDay);
 
   if (validLogs.length === 0) {
     return {
@@ -422,7 +604,8 @@ export function calculateWeeklyAverages(
 }
 
 /**
- * Fetches nutrition logs between startDateStr and endDateStr (inclusive)
+ * Fetches nutrition logs between startDateStr and endDateStr (inclusive),
+ * deduplicating multiple rows on the same date safely.
  */
 export async function fetchNutritionLogsRange(
   userId: string,
@@ -430,12 +613,15 @@ export async function fetchNutritionLogsRange(
   endDateStr: string,
   throwOnError = false
 ): Promise<Record<string, NutritionLog>> {
+  if (!userId || !startDateStr || !endDateStr) return {};
+
   const { data, error } = await supabase
     .from('nutrition_logs')
     .select('*')
     .eq('user_id', userId)
     .gte('date', startDateStr)
-    .lte('date', endDateStr);
+    .lte('date', endDateStr)
+    .order('date', { ascending: true });
 
   if (error) {
     console.error('Error fetching nutrition logs range:', error);
@@ -445,9 +631,40 @@ export async function fetchNutritionLogsRange(
 
   const map: Record<string, NutritionLog> = {};
   (data || []).forEach((log: NutritionLog) => {
-    map[log.date] = log;
+    if (!log?.date) return;
+    map[log.date] = pickBestNutritionLog(map[log.date], log);
   });
   return map;
+}
+
+/**
+ * Finds the most recent date with actual logged nutrition (> 0 kcal or macros).
+ */
+export async function findLatestLoggedNutritionDate(
+  userId: string,
+  beforeDateStr?: string
+): Promise<string | null> {
+  if (!userId) return null;
+
+  let query = supabase
+    .from('nutrition_logs')
+    .select('date,total_calories,total_protein,total_carbs,total_fat')
+    .eq('user_id', userId)
+    .or('total_calories.gt.0,total_protein.gt.0,total_carbs.gt.0,total_fat.gt.0')
+    .order('date', { ascending: false })
+    .limit(1);
+
+  if (beforeDateStr) {
+    query = query.lte('date', beforeDateStr);
+  }
+
+  const { data, error } = await query;
+  if (error) {
+    console.error('Error finding latest logged nutrition date:', error);
+    return null;
+  }
+
+  return data && data.length > 0 && data[0]?.date ? String(data[0].date) : null;
 }
 
 /**
@@ -710,4 +927,229 @@ export async function calculateWeeklyAdherenceSummaries(
   });
 
   return summaries;
+}
+
+/**
+ * Pure deterministic builder for strict-month nutrition + walking + meal entry analytics.
+ * Guarantees zero cross-month bleed and excludes 0-kcal shell rows from logged counts & averages.
+ */
+export function buildMonthlyNutritionAnalyticsFromData(params: {
+  year: number;
+  month: number;
+  todayDateStr: string;
+  profile: Profile;
+  nutritionMap: Record<string, NutritionLog>;
+  walkingMap: Record<string, DailyWalkingLog>;
+  mealEntriesByLogId: Record<string, MealEntry[]>;
+}): MonthlyNutritionAnalytics {
+  const { year, month, todayDateStr, profile, nutritionMap, walkingMap, mealEntriesByLogId } = params;
+  const firstOfMonth = new Date(year, month, 1);
+  const lastOfMonth = new Date(year, month + 1, 0);
+  const firstDateStr = formatDateKey(firstOfMonth);
+  const lastDateStr = formatDateKey(lastOfMonth);
+  const totalDaysInMonth = lastOfMonth.getDate();
+
+  const days: MonthlyNutritionDayCell[] = [];
+  const loggedLogs: NutritionLog[] = [];
+  let daysInTargetBand = 0;
+  let totalTargetCalSum = 0;
+  let totalTargetPSum = 0;
+  let totalTargetCSum = 0;
+  let totalTargetFSum = 0;
+
+  let totalWalkingSteps = 0;
+  let totalWalkingCalories = 0;
+  let walkingDaysCount = 0;
+  let netCalLoggedSum = 0;
+
+  for (let d = 1; d <= totalDaysInMonth; d++) {
+    const dateObj = new Date(year, month, d);
+    const dateStr = formatDateKey(dateObj);
+    const dayOfWeek = dateObj.getDay();
+    const rawLog = nutritionMap[dateStr] || null;
+    const validLog = isLoggedNutritionDay(rawLog) ? rawLog : null;
+    const walkingLog = walkingMap[dateStr] || null;
+    const mealEntries = validLog ? mealEntriesByLogId[validLog.id] || [] : [];
+    const targets = getUserNutritionTargets(profile, dateStr);
+    const statusDetails = classifyNutritionDayStatus(validLog, targets);
+    const segments = computeStackedMacroSegments(validLog);
+
+    const walkingCalories = walkingLog ? Math.max(0, Number(walkingLog.calories_burned) || 0) : 0;
+    const walkingSteps = walkingLog ? Math.max(0, Number(walkingLog.steps) || 0) : 0;
+    if (walkingLog && (walkingSteps > 0 || walkingCalories > 0)) {
+      totalWalkingSteps += walkingSteps;
+      totalWalkingCalories += walkingCalories;
+      walkingDaysCount += 1;
+    }
+
+    const netCalories = validLog ? Math.round(segments.totalKcal - walkingCalories) : null;
+
+    let isInTargetBand = false;
+    if (validLog && targets.calories > 0) {
+      const ratio = segments.totalKcal / targets.calories;
+      isInTargetBand = ratio >= 0.9 && ratio <= 1.1;
+      if (isInTargetBand) daysInTargetBand += 1;
+    }
+
+    if (validLog) {
+      loggedLogs.push(validLog);
+      netCalLoggedSum += segments.totalKcal - walkingCalories;
+    }
+
+    totalTargetCalSum += targets.calories;
+    totalTargetPSum += targets.protein;
+    totalTargetCSum += targets.carbs;
+    totalTargetFSum += targets.fat;
+
+    days.push({
+      date: dateObj,
+      dateStr,
+      dayNumber: d,
+      dayLabel: SHORT_DAY_LABELS[dayOfWeek],
+      fullDayName: FULL_DAY_NAMES[dayOfWeek],
+      log: validLog,
+      walkingLog,
+      mealEntries,
+      mealCount: mealEntries.length,
+      targets,
+      statusDetails,
+      segments,
+      walkingCalories,
+      netCalories,
+      isInTargetBand,
+      isFuture: dateStr > todayDateStr,
+    });
+  }
+
+  const loggedDaysCount = loggedLogs.length;
+  const sumCal = loggedLogs.reduce((s, l) => s + (Number(l.total_calories) || 0), 0);
+  const sumP = loggedLogs.reduce((s, l) => s + (Number(l.total_protein) || 0), 0);
+  const sumC = loggedLogs.reduce((s, l) => s + (Number(l.total_carbs) || 0), 0);
+  const sumF = loggedLogs.reduce((s, l) => s + (Number(l.total_fat) || 0), 0);
+
+  const avgCalories = loggedDaysCount > 0 ? Math.round(sumCal / loggedDaysCount) : 0;
+  const avgProtein = loggedDaysCount > 0 ? Math.round(sumP / loggedDaysCount) : 0;
+  const avgCarbs = loggedDaysCount > 0 ? Math.round(sumC / loggedDaysCount) : 0;
+  const avgFat = loggedDaysCount > 0 ? Math.round(sumF / loggedDaysCount) : 0;
+
+  const pKcal = avgProtein * 4;
+  const cKcal = avgCarbs * 4;
+  const fKcal = avgFat * 9;
+  const macroKcalSum = pKcal + cKcal + fKcal;
+
+  const proteinPctOfKcal = macroKcalSum > 0 ? Math.round((pKcal / macroKcalSum) * 100) : 0;
+  const carbsPctOfKcal = macroKcalSum > 0 ? Math.round((cKcal / macroKcalSum) * 100) : 0;
+  const fatPctOfKcal = macroKcalSum > 0 ? Math.max(0, 100 - proteinPctOfKcal - carbsPctOfKcal) : 0;
+
+  const avgTargetCal = totalDaysInMonth > 0 ? Math.round(totalTargetCalSum / totalDaysInMonth) : 0;
+  const hasExplicitGoal = avgTargetCal > 0;
+  const targetBaseline: MonthlyTargetBaseline = hasExplicitGoal
+    ? {
+        calories: avgTargetCal,
+        protein: Math.round(totalTargetPSum / totalDaysInMonth),
+        carbs: Math.round(totalTargetCSum / totalDaysInMonth),
+        fat: Math.round(totalTargetFSum / totalDaysInMonth),
+        isLoggedAvgFallback: false,
+      }
+    : {
+        calories: avgCalories,
+        protein: avgProtein,
+        carbs: avgCarbs,
+        fat: avgFat,
+        isLoggedAvgFallback: true,
+      };
+
+  // If no explicit goal exists, compute days within ±10% of logged avg baseline only when loggedDaysCount >= 2
+  if (!hasExplicitGoal && avgCalories > 0 && loggedDaysCount > 0) {
+    daysInTargetBand = 0;
+    days.forEach((cell) => {
+      if (cell.log) {
+        const r = cell.segments.totalKcal / avgCalories;
+        cell.isInTargetBand = r >= 0.9 && r <= 1.1;
+        if (cell.isInTargetBand) daysInTargetBand += 1;
+      }
+    });
+  }
+
+  const avgNetCalories = loggedDaysCount > 0 ? Math.round(netCalLoggedSum / loggedDaysCount) : null;
+
+  return {
+    year,
+    month,
+    firstDateStr,
+    lastDateStr,
+    totalDaysInMonth,
+    days,
+    loggedDaysCount,
+    daysInTargetBand,
+    avgCalories,
+    avgProtein,
+    avgCarbs,
+    avgFat,
+    proteinPctOfKcal,
+    carbsPctOfKcal,
+    fatPctOfKcal,
+    targetBaseline,
+    totalWalkingSteps,
+    totalWalkingCalories,
+    walkingDaysCount,
+    avgNetCalories,
+  };
+}
+
+/**
+ * Fetches strict-month nutrition logs, walking logs, and all meal_entries in 3 batched queries.
+ */
+export async function fetchMonthlyNutritionAnalytics(
+  userId: string,
+  year: number,
+  month: number,
+  profile: Profile,
+  todayDateStr: string
+): Promise<MonthlyNutritionAnalytics> {
+  const firstOfMonth = new Date(year, month, 1);
+  const lastOfMonth = new Date(year, month + 1, 0);
+  const firstDateStr = formatDateKey(firstOfMonth);
+  const lastDateStr = formatDateKey(lastOfMonth);
+
+  const [nutritionMap, walkingMap] = await Promise.all([
+    fetchNutritionLogsRange(userId, firstDateStr, lastDateStr, false),
+    fetchDailyWalkingLogsRange(userId, firstDateStr, lastDateStr),
+  ]);
+
+  const validLogIds = Object.values(nutritionMap)
+    .filter(isLoggedNutritionDay)
+    .map((l) => l.id)
+    .filter(Boolean);
+
+  const mealEntriesByLogId: Record<string, MealEntry[]> = {};
+  if (validLogIds.length > 0) {
+    const { data, error } = await supabase
+      .from('meal_entries')
+      .select('*')
+      .in('nutrition_log_id', validLogIds)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Error fetching monthly meal entries batch:', error);
+    } else if (data) {
+      (data as MealEntry[]).forEach((entry) => {
+        if (!entry?.nutrition_log_id) return;
+        if (!mealEntriesByLogId[entry.nutrition_log_id]) {
+          mealEntriesByLogId[entry.nutrition_log_id] = [];
+        }
+        mealEntriesByLogId[entry.nutrition_log_id].push(entry);
+      });
+    }
+  }
+
+  return buildMonthlyNutritionAnalyticsFromData({
+    year,
+    month,
+    todayDateStr,
+    profile,
+    nutritionMap,
+    walkingMap,
+    mealEntriesByLogId,
+  });
 }

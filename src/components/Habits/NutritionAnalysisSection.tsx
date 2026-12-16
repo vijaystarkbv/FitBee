@@ -1,30 +1,55 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Profile, NutritionLog } from '../../types/database.types';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { DailyWalkingLog, NutritionLog, Profile } from '../../types/database.types';
 import {
-  UserNutritionTargets,
-  getUserNutritionTargets,
-  getWeekBoundaries,
-  fetchNutritionLogsRange,
   calculateWeeklyAverages,
   classifyNutritionDayStatus,
-  DayMacroSummary,
+  computeStackedMacroSegments,
+  fetchNutritionLogsRange,
+  findLatestLoggedNutritionDate,
   formatDateKey,
+  getUserNutritionTargets,
+  getWeekBoundaries,
+  isLoggedNutritionDay,
 } from '../../services/nutritionHistoryService';
-import { WeeklyCalorieChart } from './WeeklyCalorieChart';
+import { fetchDailyWalkingLogsRange } from '../../services/walkingService';
+import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { useClock } from '../../hooks/useClock';
-
 import { WorkoutAnalysisSection } from './WorkoutAnalysisSection';
+import { StackedMacroBarChart, StackedMacroBarDay } from './analysis/StackedMacroBarChart';
+import {
+  ArrowRightIcon,
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  FootprintsIcon,
+} from './icons/HabitsIcons';
+import './analysis/macroAnalysis.css';
 
 interface NutritionAnalysisSectionProps {
   profile: Profile;
   onViewMoreHistory: () => void;
   onViewWorkoutProgress: () => void;
   onViewWorkoutHistory: () => void;
-  onStartExtraWorkout?: () => void;
+  onStartExtraWorkout: () => void;
 }
 
-const SHORT_DAY_LABELS = ['SU', 'M', 'T', 'W', 'TH', 'F', 'S'];
-const FULL_DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function addDays(date: Date, delta: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
+}
+
+function parseDateKey(dateStr: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function formatWeekRangeLabel(monday: Date, sunday: Date, isCurrentWeek: boolean): string {
+  if (isCurrentWeek) return 'This Week';
+  const m1 = monday.toLocaleDateString('en-US', { month: 'short' });
+  const m2 = sunday.toLocaleDateString('en-US', { month: 'short' });
+  return m1 === m2
+    ? `${m1} ${monday.getDate()} – ${sunday.getDate()}`
+    : `${m1} ${monday.getDate()} – ${m2} ${sunday.getDate()}`;
+}
 
 export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> = ({
   profile,
@@ -33,336 +58,384 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
   onViewWorkoutHistory,
   onStartExtraWorkout,
 }) => {
-  const { now } = useClock();
-  const todayDateStr = formatDateKey(now);
+  const { now: currentDate, todayKey } = useClock();
 
-  // Date-versioned targets for today
-  const targets: UserNutritionTargets = getUserNutritionTargets(profile, todayDateStr);
+  const [weekRefDate, setWeekRefDate] = useState<Date>(() => new Date(currentDate));
+  const [nutritionMap, setNutritionMap] = useState<Record<string, NutritionLog>>({});
+  const [walkingMap, setWalkingMap] = useState<Record<string, DailyWalkingLog>>({});
+  const [latestLoggedDate, setLatestLoggedDate] = useState<string | null>(null);
+  const [selectedDateStr, setSelectedDateStr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Calculate Monday to Sunday week range around current clock
-  const { monday, sunday, days } = getWeekBoundaries(now);
-  const mondayStr = formatDateKey(monday);
-  const sundayStr = formatDateKey(sunday);
+  const currentWeekBounds = useMemo(() => getWeekBoundaries(currentDate), [currentDate]);
+  const weekBounds = useMemo(() => getWeekBoundaries(weekRefDate), [weekRefDate]);
 
-  const [weeklyLogsMap, setWeeklyLogsMap] = useState<Record<string, NutritionLog>>({});
-  const [loading, setLoading] = useState<boolean>(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const currentWeekMondayStr = formatDateKey(currentWeekBounds.monday);
+  const weekMondayStr = formatDateKey(weekBounds.monday);
+  const weekSundayStr = formatDateKey(weekBounds.sunday);
+  const isCurrentWeek = weekMondayStr === currentWeekMondayStr;
 
-  const loadWeeklyData = useCallback(async () => {
+  const loadWeekData = useCallback(async () => {
+    if (!profile?.id) return;
     setLoading(true);
-    setLoadError(null);
     try {
-      const logs = await fetchNutritionLogsRange(profile.id, mondayStr, sundayStr, true);
-      setWeeklyLogsMap(logs);
-    } catch (err: any) {
-      console.error('Failed to load weekly nutrition logs:', err);
-      setLoadError(err?.message || 'Unable to load nutrition logs.');
+      const [logs, walkLogs, latestDate] = await Promise.all([
+        fetchNutritionLogsRange(profile.id, weekMondayStr, weekSundayStr, false),
+        fetchDailyWalkingLogsRange(profile.id, weekMondayStr, weekSundayStr),
+        findLatestLoggedNutritionDate(profile.id, formatDateKey(currentWeekBounds.sunday)),
+      ]);
+      setNutritionMap(logs);
+      setWalkingMap(walkLogs);
+      setLatestLoggedDate(latestDate);
+    } catch (err) {
+      console.error('Error loading macro week logs:', err);
     } finally {
       setLoading(false);
     }
-  }, [profile.id, mondayStr, sundayStr, todayDateStr]);
+  }, [profile?.id, weekMondayStr, weekSundayStr, currentWeekBounds.sunday]);
 
   useEffect(() => {
-    loadWeeklyData();
-  }, [loadWeeklyData]);
+    loadWeekData();
+  }, [loadWeekData]);
 
-  // Build Day summaries with per-day versioned targets
-  const daySummaries: DayMacroSummary[] = days.map((d) => {
-    const dateStr = formatDateKey(d);
-    const log = weeklyLogsMap[dateStr] || null;
-    const dayTargets = getUserNutritionTargets(profile, dateStr);
-    const statusDetails = classifyNutritionDayStatus(log, dayTargets);
-    const dayOfWeek = d.getDay();
-
-    return {
-      date: d,
-      dateStr,
-      dayLabel: SHORT_DAY_LABELS[dayOfWeek],
-      fullDayName: FULL_DAY_NAMES[dayOfWeek],
-      log,
-      statusDetails,
+  useEffect(() => {
+    const handler = () => loadWeekData();
+    window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handler);
+    window.addEventListener(REALTIME_EVENTS.WALKING_UPDATED, handler);
+    return () => {
+      window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handler);
+      window.removeEventListener(REALTIME_EVENTS.WALKING_UPDATED, handler);
     };
-  });
+  }, [loadWeekData]);
 
-  // Calculate weekly averages over actual logged days only
-  const weekLogs = daySummaries.map((d) => d.log);
-  const averages = calculateWeeklyAverages(weekLogs, targets);
+  // Build normalized 7-day models (0-kcal shell rows excluded cleanly)
+  const dayModels = useMemo(() => {
+    return weekBounds.days.map((d) => {
+      const dateStr = formatDateKey(d);
+      const rawLog = nutritionMap[dateStr] || null;
+      const validLog = isLoggedNutritionDay(rawLog) ? rawLog : null;
+      const walkLog = walkingMap[dateStr] || null;
+      const dayTargets = getUserNutritionTargets(profile, dateStr);
+      const statusDetails = classifyNutritionDayStatus(validLog, dayTargets);
+      const segments = computeStackedMacroSegments(validLog);
 
-  // Formatted date range label (e.g. "Aug 31 – Sep 6, 2026")
-  const startMonth = monday.toLocaleDateString('en-US', { month: 'short' });
-  const endMonth = sunday.toLocaleDateString('en-US', { month: 'short' });
-  const yearStr = sunday.getFullYear();
-  const dateRangeLabel =
-    startMonth === endMonth
-      ? `${startMonth} ${monday.getDate()} – ${sunday.getDate()}, ${yearStr}`
-      : `${startMonth} ${monday.getDate()} – ${endMonth} ${sunday.getDate()}, ${yearStr}`;
+      return {
+        date: d,
+        dateStr,
+        shortLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
+        fullLabel: d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+        log: validLog,
+        walkLog,
+        targets: dayTargets,
+        statusDetails,
+        segments,
+        isLogged: Boolean(validLog),
+        isToday: dateStr === todayKey,
+        isFuture: dateStr > todayKey,
+        walkingSteps: walkLog ? Number(walkLog.steps) || 0 : 0,
+        walkingCalories: walkLog ? Number(walkLog.calories_burned) || 0 : 0,
+      };
+    });
+  }, [weekBounds.days, nutritionMap, walkingMap, profile, todayKey]);
+
+  // Keep selectedDateStr sensible for the active week
+  useEffect(() => {
+    const inWeek = dayModels.some((d) => d.dateStr === selectedDateStr);
+    if (!inWeek) {
+      const latestInWeek = [...dayModels].reverse().find((d) => d.isLogged);
+      const todayInWeek = dayModels.find((d) => d.isToday);
+      setSelectedDateStr((latestInWeek || todayInWeek || dayModels[0])?.dateStr || null);
+    }
+  }, [dayModels, selectedDateStr]);
+
+  const weeklyTargets = useMemo(() => {
+    const n = dayModels.length || 1;
+    return {
+      calories: Math.round(dayModels.reduce((s, d) => s + d.targets.calories, 0) / n),
+      protein: Math.round(dayModels.reduce((s, d) => s + d.targets.protein, 0) / n),
+      carbs: Math.round(dayModels.reduce((s, d) => s + d.targets.carbs, 0) / n),
+      fat: Math.round(dayModels.reduce((s, d) => s + d.targets.fat, 0) / n),
+    };
+  }, [dayModels]);
+
+  const avgs = useMemo(
+    () =>
+      calculateWeeklyAverages(
+        dayModels.map((d) => d.log),
+        weeklyTargets
+      ),
+    [dayModels, weeklyTargets]
+  );
+
+  // Determine honest baseline (Goal vs Logged Avg Baseline when user has no target set)
+  const hasExplicitGoal = weeklyTargets.calories > 0;
+  const baselineCalories = hasExplicitGoal ? weeklyTargets.calories : avgs.avgCalories;
+  const baselineLabel = hasExplicitGoal
+    ? `Goal ${weeklyTargets.calories.toLocaleString()} kcal`
+    : avgs.hasLogs
+    ? `Logged Avg ${avgs.avgCalories.toLocaleString()} kcal`
+    : 'No Goal Set';
+
+  // Macro % split of calories over the week
+  const macroShares = useMemo(() => {
+    const pKcal = avgs.avgProtein * 4;
+    const cKcal = avgs.avgCarbs * 4;
+    const fKcal = avgs.avgFat * 9;
+    const total = pKcal + cKcal + fKcal;
+    if (total <= 0) return { p: 0, c: 0, f: 0 };
+    const p = Math.round((pKcal / total) * 100);
+    const c = Math.round((cKcal / total) * 100);
+    const f = Math.max(0, 100 - p - c);
+    return { p, c, f };
+  }, [avgs]);
+
+  // Walking totals for the week
+  const walkingSummary = useMemo(() => {
+    let totalBurn = 0;
+    let totalSteps = 0;
+    let loggedDaysWithWalk = 0;
+    let netSumOnNutritionDays = 0;
+
+    dayModels.forEach((d) => {
+      if (d.walkingCalories > 0 || d.walkingSteps > 0) {
+        totalBurn += d.walkingCalories;
+        totalSteps += d.walkingSteps;
+      }
+      if (d.isLogged) {
+        netSumOnNutritionDays += d.segments.totalKcal - d.walkingCalories;
+        if (d.walkingCalories > 0) loggedDaysWithWalk += 1;
+      }
+    });
+
+    const avgNet = avgs.loggedCount > 0 ? Math.round(netSumOnNutritionDays / avgs.loggedCount) : null;
+    return { totalBurn, totalSteps, loggedDaysWithWalk, avgNet };
+  }, [dayModels, avgs.loggedCount]);
+
+  const chartDays: StackedMacroBarDay[] = useMemo(
+    () =>
+      dayModels.map((d) => ({
+        dateStr: d.dateStr,
+        shortLabel: d.shortLabel,
+        fullLabel: d.fullLabel,
+        segments: d.segments,
+        targetCalories: d.targets.calories,
+        statusColor: d.statusDetails.color,
+        isLogged: d.isLogged,
+        isToday: d.isToday,
+        isFuture: d.isFuture,
+        walkingSteps: d.walkingSteps,
+        walkingCalories: d.walkingCalories,
+      })),
+    [dayModels]
+  );
+
+  const canJumpToLatest =
+    !loading &&
+    !avgs.hasLogs &&
+    latestLoggedDate !== null &&
+    (latestLoggedDate < weekMondayStr || latestLoggedDate > weekSundayStr);
+
+  const handleJumpToLatest = () => {
+    if (!latestLoggedDate) return;
+    setWeekRefDate(parseDateKey(latestLoggedDate));
+    setSelectedDateStr(latestLoggedDate);
+  };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-      {/* ══════════════════════════════════════════════════════ */}
-      {/* ── SECTION 1: NUTRITION LOGS ── */}
-      {/* ══════════════════════════════════════════════════════ */}
-      <div>
-        {/* Section Heading */}
-        <div style={{ marginBottom: 14 }}>
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 750,
-              textTransform: 'uppercase',
-              letterSpacing: '0.08em',
-              color: 'var(--fb-accent-text)',
-            }}
-          >
-            Nutrition Logs
-          </span>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 2 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
-              Macro Logs
-            </h2>
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
-              {dateRangeLabel}
-            </span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <section className="fb-analysis-card" aria-label="Macro Logs weekly analysis">
+        {/* Header Row */}
+        <div className="fb-analysis-header">
+          <div>
+            <p className="fb-analysis-eyebrow">Nutrition Logs</p>
+            <h3 className="fb-analysis-title">Macro Logs</h3>
+          </div>
+
+          <div className="fb-analysis-controls">
+            <div className="fb-week-switcher" role="group" aria-label="Week selector">
+              <button
+                type="button"
+                className="fb-week-nav-btn"
+                onClick={() => setWeekRefDate((prev) => addDays(prev, -7))}
+                aria-label="Previous week"
+              >
+                <ChevronLeftIcon size={15} />
+              </button>
+              <span className="fb-week-label">
+                {formatWeekRangeLabel(weekBounds.monday, weekBounds.sunday, isCurrentWeek)}
+              </span>
+              <button
+                type="button"
+                className="fb-week-nav-btn"
+                onClick={() => setWeekRefDate((prev) => addDays(prev, 7))}
+                disabled={isCurrentWeek}
+                aria-label="Next week"
+              >
+                <ChevronRightIcon size={15} />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className="fb-ghost-pill-btn"
+              onClick={onViewMoreHistory}
+            >
+              <CalendarIcon size={14} />
+              <span>Monthly History</span>
+            </button>
           </div>
         </div>
 
-        {/* Weekly Analysis Card */}
-        <div
-          className="fb-card"
-          style={{
-            padding: 24,
-          }}
-        >
-          {loading ? (
-            <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--fb-text-secondary)', fontSize: 14 }}>
-              Loading weekly nutrition analysis...
-            </div>
-          ) : loadError ? (
-            <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--fb-danger-text)', fontSize: 13 }}>
-              <p style={{ margin: '0 0 10px' }}>{loadError}</p>
+        {/* Empty Week Helper Banner */}
+        {!loading && !avgs.hasLogs && (
+          <div className="fb-jump-banner">
+            <span>
+              No meals logged during {formatWeekRangeLabel(weekBounds.monday, weekBounds.sunday, isCurrentWeek)}.
+              Placeholder 0-kcal days are excluded from averages.
+            </span>
+            {canJumpToLatest && latestLoggedDate && (
               <button
                 type="button"
-                onClick={loadWeeklyData}
-                style={{
-                  backgroundColor: 'var(--fb-danger-soft)',
-                  border: '1px solid var(--fb-danger-border)',
-                  color: 'var(--fb-danger-text)',
-                  borderRadius: 8,
-                  padding: '6px 12px',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+                className="fb-jump-action-btn"
+                onClick={handleJumpToLatest}
               >
-                Retry
+                <span>
+                  Jump to latest logged week (
+                  {parseDateKey(latestLoggedDate).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                  })}
+                  )
+                </span>
+                <ArrowRightIcon size={13} />
               </button>
+            )}
+          </div>
+        )}
+
+        {/* 4-KPI Summary Strip */}
+        <div className="fb-kpi-strip">
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Avg Daily Intake</div>
+            <div className="fb-kpi-value">
+              {avgs.hasLogs ? `${avgs.avgCalories.toLocaleString()} kcal` : '—'}
             </div>
-          ) : (
-            <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
-              {/* Left Column: Primary Weekly Calorie Chart */}
-              <div>
-                <WeeklyCalorieChart
-                  days={daySummaries}
-                  targetCalories={targets.calories}
-                  todayDateStr={todayDateStr}
-                />
-              </div>
-
-              {/* Right Column: Macro Summary Header + Targets + View More */}
-              <div>
-                <div style={{ marginBottom: 12 }}>
-                  <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
-                    Weekly Consistency & Targets
-                  </h3>
-                  <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
-                    {averages.hasLogs
-                      ? `Calculated from ${averages.loggedCount} ${averages.loggedCount === 1 ? 'day' : 'days'} with logged meals`
-                      : 'No nutrition logs recorded for this week yet'}
-                  </p>
-                </div>
-
-                {!averages.hasLogs ? (
-                  /* Calm Empty State */
-                  <div
-                    style={{
-                      backgroundColor: 'var(--fb-surface-2)',
-                      borderRadius: 16,
-                      padding: '20px 16px',
-                      textAlign: 'center',
-                      border: '1px dashed var(--fb-border-strong)',
-                      marginBottom: 16,
-                    }}
-                  >
-                    <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: 0 }}>
-                      Log your daily meals in the <strong>Log Meal</strong> tab to see your weekly macro consistency and averages.
-                    </p>
-                  </div>
-                ) : (
-                  /* Macro Summary Cards Grid */
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
-                    {/* Calories Avg Card */}
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        backgroundColor: 'var(--fb-surface-2)',
-                        padding: '14px 16px',
-                        borderRadius: 14,
-                        border: '1px solid var(--fb-border)',
-                      }}
-                    >
-                      <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)' }}>
-                          Calories Average
-                        </div>
-                        <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', marginTop: 2 }}>
-                          {averages.avgCalories.toLocaleString()}
-                          {targets.calories > 0 && ` / ${targets.calories.toLocaleString()} kcal goal`}
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: 10,
-                          backgroundColor: 'var(--fb-success-soft)',
-                          border: '1px solid var(--fb-success-border)',
-                          color: 'var(--fb-success-text)',
-                          fontSize: 13,
-                          fontWeight: 750,
-                        }}
-                      >
-                        {averages.calPercent}%
-                      </div>
-                    </div>
-
-                    {/* Other 3 Macros: Protein, Carbs, Fat */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-                      {/* Protein */}
-                      <div
-                        style={{
-                          backgroundColor: 'var(--fb-surface-2)',
-                          padding: '12px 10px',
-                          borderRadius: 14,
-                          border: '1px solid var(--fb-border)',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--fb-text-secondary)' }}>Protein</div>
-                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 2px' }}>
-                          {averages.avgProtein}g
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
-                          {targets.protein > 0 ? `${averages.avgProtein} / ${targets.protein}g` : 'average'}
-                        </div>
-                        {targets.protein > 0 && (
-                          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-macro-protein)', marginTop: 4 }}>
-                            {averages.proteinPercent}%
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Carbs */}
-                      <div
-                        style={{
-                          backgroundColor: 'var(--fb-surface-2)',
-                          padding: '12px 10px',
-                          borderRadius: 14,
-                          border: '1px solid var(--fb-border)',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--fb-text-secondary)' }}>Carbs</div>
-                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 2px' }}>
-                          {averages.avgCarbs}g
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
-                          {targets.carbs > 0 ? `${averages.avgCarbs} / ${targets.carbs}g` : 'average'}
-                        </div>
-                        {targets.carbs > 0 && (
-                          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-macro-carbs)', marginTop: 4 }}>
-                            {averages.carbsPercent}%
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Fat */}
-                      <div
-                        style={{
-                          backgroundColor: 'var(--fb-surface-2)',
-                          padding: '12px 10px',
-                          borderRadius: 14,
-                          border: '1px solid var(--fb-border)',
-                          textAlign: 'center',
-                        }}
-                      >
-                        <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--fb-text-secondary)' }}>Fat</div>
-                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 2px' }}>
-                          {averages.avgFat}g
-                        </div>
-                        <div style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
-                          {targets.fat > 0 ? `${averages.avgFat} / ${targets.fat}g` : 'average'}
-                        </div>
-                        {targets.fat > 0 && (
-                          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-macro-fat)', marginTop: 4 }}>
-                            {averages.fatPercent}%
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* View More → Navigation Action */}
-                <button
-                  type="button"
-                  onClick={onViewMoreHistory}
-                  style={{
-                    width: '100%',
-                    height: 46,
-                    borderRadius: 14,
-                    backgroundColor: 'var(--fb-surface-2)',
-                    border: '1px solid var(--fb-border)',
-                    color: 'var(--fb-text)',
-                    fontFamily: 'inherit',
-                    fontSize: 14,
-                    fontWeight: 650,
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                    transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.backgroundColor = 'var(--fb-surface-hover)';
-                    e.currentTarget.style.transform = 'translateY(-1px)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.backgroundColor = 'var(--fb-surface-2)';
-                    e.currentTarget.style.transform = 'translateY(0)';
-                  }}
-                >
-                  <span>View full nutrition history</span>
-                  <span style={{ color: 'var(--fb-accent-text)', fontSize: 16 }}>→</span>
-                </button>
-              </div>
+            <div className="fb-kpi-sub">
+              {!avgs.hasLogs
+                ? hasExplicitGoal
+                  ? `Goal ${weeklyTargets.calories.toLocaleString()} kcal`
+                  : 'No logged days'
+                : hasExplicitGoal
+                ? `${avgs.calPercent}% of ${weeklyTargets.calories.toLocaleString()} goal`
+                : 'Logged Avg Baseline'}
             </div>
-          )}
+          </div>
+
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Avg Protein</div>
+            <div className="fb-kpi-value" style={{ color: avgs.hasLogs ? 'var(--fb-macro-protein)' : 'var(--fb-text)' }}>
+              {avgs.hasLogs ? `${avgs.avgProtein} g` : '—'}
+            </div>
+            <div className="fb-kpi-sub">
+              {avgs.hasLogs
+                ? weeklyTargets.protein > 0
+                  ? `${avgs.proteinPercent}% of ${weeklyTargets.protein} g target`
+                  : `${macroShares.p}% of intake energy`
+                : '0 g target avg'}
+            </div>
+          </div>
+
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Carbs &amp; Fat Avg</div>
+            <div className="fb-kpi-value">
+              {avgs.hasLogs ? `${avgs.avgCarbs}g / ${avgs.avgFat}g` : '—'}
+            </div>
+            <div className="fb-kpi-sub">
+              {avgs.hasLogs
+                ? `${macroShares.c}% Carbs · ${macroShares.f}% Fat`
+                : 'Unlogged week'}
+            </div>
+          </div>
+
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Consistency &amp; Burn</div>
+            <div className="fb-kpi-value">{avgs.loggedCount} / 7 days</div>
+            <div className="fb-kpi-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              {walkingSummary.totalBurn > 0 ? (
+                <>
+                  <FootprintsIcon size={12} style={{ color: 'var(--fb-primary)', flexShrink: 0 }} />
+                  <span>
+                    −{walkingSummary.totalBurn.toLocaleString()} kcal walk
+                    {walkingSummary.avgNet !== null ? ` · Net ${walkingSummary.avgNet.toLocaleString()}` : ''}
+                  </span>
+                </>
+              ) : (
+                <span>Strictly non-zero logs</span>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* ══════════════════════════════════════════════════════ */}
-      {/* ── SECTION 2: WORKOUT LOGS ── */}
-      {/* ══════════════════════════════════════════════════════ */}
-      <div style={{ paddingTop: 4 }}>
-        <WorkoutAnalysisSection
-          profile={profile}
-          onViewWorkoutProgress={onViewWorkoutProgress}
-          onViewWorkoutHistory={onViewWorkoutHistory}
-          onStartExtraWorkout={onStartExtraWorkout}
-        />
-      </div>
+        {/* Energy Distribution Split Ribbon */}
+        {avgs.hasLogs && (
+          <div className="fb-macro-ribbon">
+            <div className="fb-macro-ribbon-bar" aria-label="Calorie share by macronutrient">
+              <div style={{ width: `${macroShares.p}%`, background: 'var(--fb-macro-protein)' }} />
+              <div style={{ width: `${macroShares.c}%`, background: 'var(--fb-macro-carbs)' }} />
+              <div style={{ width: `${macroShares.f}%`, background: 'var(--fb-macro-fat)' }} />
+            </div>
+            <div className="fb-macro-ribbon-legend">
+              <span className="fb-dot-legend">
+                <span className="fb-dot" style={{ background: 'var(--fb-macro-protein)' }} />
+                Protein {macroShares.p}%
+              </span>
+              <span className="fb-dot-legend">
+                <span className="fb-dot" style={{ background: 'var(--fb-macro-carbs)' }} />
+                Carbs {macroShares.c}%
+              </span>
+              <span className="fb-dot-legend">
+                <span className="fb-dot" style={{ background: 'var(--fb-macro-fat)' }} />
+                Fat {macroShares.f}%
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* 7-Day Stacked Macro Bar Chart + Interactive Readout */}
+        {loading ? (
+          <div
+            style={{
+              height: 228,
+              borderRadius: 16,
+              background: 'var(--fb-surface-2)',
+              border: '1px solid var(--fb-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'var(--fb-text-muted)',
+              fontSize: 13,
+            }}
+          >
+            Loading macro analytics…
+          </div>
+        ) : (
+          <StackedMacroBarChart
+            days={chartDays}
+            baselineCalories={baselineCalories}
+            baselineLabel={baselineLabel}
+            selectedDateStr={selectedDateStr}
+            onSelectDate={(dateStr) => setSelectedDateStr(dateStr)}
+          />
+        )}
+      </section>
+
+      {/* Workout Activity Card below */}
+      <WorkoutAnalysisSection
+        profile={profile}
+        onViewWorkoutProgress={onViewWorkoutProgress}
+        onViewWorkoutHistory={onViewWorkoutHistory}
+        onStartExtraWorkout={onStartExtraWorkout}
+      />
     </div>
   );
 };

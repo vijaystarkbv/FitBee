@@ -112,6 +112,51 @@ export async function getDailyWalkingLog(userId: string, date: string): Promise<
   return store[date] || null;
 }
 
+/**
+ * Fetches daily walking logs across an inclusive ISO date range [startDateStr, endDateStr].
+ * Combines Supabase results with local cache fallback so offline/local entries appear too.
+ */
+export async function fetchDailyWalkingLogsRange(
+  userId: string,
+  startDateStr: string,
+  endDateStr: string
+): Promise<Record<string, DailyWalkingLog>> {
+  const result: Record<string, DailyWalkingLog> = {};
+  if (!userId || !startDateStr || !endDateStr) return result;
+
+  const localStore = getLocalStore(userId);
+  Object.entries(localStore).forEach(([dateKey, log]) => {
+    if (dateKey >= startDateStr && dateKey <= endDateStr && log && (log.steps > 0 || log.calories_burned > 0)) {
+      result[dateKey] = log;
+    }
+  });
+
+  try {
+    const { data, error } = await supabase
+      .from('daily_walking_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .gte('date', startDateStr)
+      .lte('date', endDateStr)
+      .order('date', { ascending: true });
+
+    if (!error && data) {
+      data.forEach((row) => {
+        const log = row as DailyWalkingLog;
+        if (log?.date) {
+          result[log.date] = log;
+          localStore[log.date] = log;
+        }
+      });
+      saveLocalStore(userId, localStore);
+    }
+  } catch (err) {
+    console.warn('Supabase walking range fetch error, using local store:', err);
+  }
+
+  return result;
+}
+
 export interface SaveWalkingPayload {
   steps: number;
   distance_km: number;

@@ -1,0 +1,409 @@
+/* Shared Botanical + Forest CSS for Habits > Analysis & 2-Pane Monthly Workspaces */
+
+.fb-analysis-card {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--fb-shadow-card, 0 2px 10px rgba(0, 0, 0, 0.04));
+}
+
+.fb-analysis-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.fb-analysis-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fb-text-muted);
+  margin: 0 0 2px;
+}
+
+.fb-analysis-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--fb-text);
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.fb-analysis-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-week-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.fb-week-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--fb-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.fb-week-nav-btn:hover:not(:disabled) {
+  background: var(--fb-surface);
+  color: var(--fb-primary);
+}
+
+.fb-week-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.fb-week-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fb-text);
+  padding: 0 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-ghost-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  color: var(--fb-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+  white-space: nowrap;
+}
+
+.fb-ghost-pill-btn:hover {
+  border-color: var(--fb-primary);
+  color: var(--fb-primary);
+  background: var(--fb-primary-soft);
+}
+
+.fb-jump-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--fb-surface-2);
+  border: 1px dashed var(--fb-border);
+  margin-bottom: 14px;
+  font-size: 12.5px;
+  color: var(--fb-text-secondary);
+}
+
+.fb-jump-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fb-primary);
+  background: var(--fb-primary-soft);
+  color: var(--fb-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 120ms ease, background-color 140ms ease;
+}
+
+.fb-jump-action-btn:hover {
+  transform: translateY(-1px);
+  background: var(--fb-primary);
+  color: var(--fb-text-on-primary, #ffffff);
+}
+
+.fb-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 780px) {
+  .fb-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fb-kpi-tile {
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  min-width: 0;
+}
+
+.fb-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fb-text-muted);
+  margin-bottom: 4px;
+}
+
+.fb-kpi-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--fb-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.fb-kpi-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fb-text-secondary);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fb-macro-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.fb-macro-ribbon-bar {
+  flex: 1;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--fb-surface-muted);
+  overflow: hidden;
+  display: flex;
+}
+
+.fb-macro-ribbon-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--fb-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-dot-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.fb-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Stacked Macro Bar Chart & Readout Strip */
+.fb-chart-shell {
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 16px;
+  padding: 14px 14px 12px;
+}
+
+.fb-chart-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-readout-macros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fb-macro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--fb-text);
+}
+
+/* 2-Pane Monthly Nutrition History Workspace */
+.fb-history-page {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 96px;
+}
+
+@media (min-width: 960px) {
+  .fb-history-page {
+    padding: 24px 28px 56px;
+  }
+}
+
+.fb-workspace-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.fb-macro-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .fb-macro-workspace-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(330px, 1fr);
+  }
+}
+
+.fb-workspace-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.fb-workspace-inspector {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: var(--fb-shadow-card, 0 2px 10px rgba(0, 0, 0, 0.04));
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .fb-workspace-inspector {
+    position: sticky;
+    top: 18px;
+  }
+}
+
+.fb-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fb-cal-cell {
+  position: relative;
+  min-height: 54px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--fb-surface-2);
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-cal-cell:hover {
+  border-color: var(--fb-primary);
+}
+
+.fb-cal-cell.is-selected {
+  border-color: var(--fb-primary);
+  box-shadow: 0 0 0 2px var(--fb-primary-soft);
+  background: var(--fb-surface);
+}
+
+.fb-cal-cell.is-future {
+  opacity: 0.45;
+}
+
+.fb-cal-cell.is-in-band {
+  background: var(--fb-success-bg);
+}
+
+.fb-cal-cell.is-partial {
+  background: var(--fb-warning-bg);
+}
+
+.fb-cal-cell.is-missed {
+  background: var(--fb-danger-bg);
+}
+
+.fb-meal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-meal-item {
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.fb-progress-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--fb-surface-muted);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.fb-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 240ms ease;
+}
