@@ -1,6 +1,11 @@
 import { supabase } from './supabaseClient';
 import { MasterExercise } from '../types/database.types';
 import {
+  ExerciseBenchmark,
+  LastSessionSetBenchmark,
+  SessionSet,
+} from '../components/Workout/logger/workoutLogger.types';
+import {
   getUserTemplateVersions,
   getActiveTemplateVersionForDateSync,
   getEffectiveScheduleForDateSync,
@@ -1303,4 +1308,250 @@ export async function saveExtraWorkoutSession(
   }
 
   return newLog;
+}
+
+/**
+ * Fetches prior session sets and all-time peak benchmarks for a list of exercise IDs
+ * in a single batched Supabase query (excluding any active in-progress workoutLogId).
+ */
+export async function fetchExerciseBenchmarks(
+  userId: string,
+  exerciseIds: string[],
+  excludeWorkoutLogId?: string | null
+): Promise<Record<string, ExerciseBenchmark>> {
+  const uniqueIds = Array.from(new Set(exerciseIds.filter(Boolean)));
+  if (!userId || uniqueIds.length === 0) return {};
+
+  try {
+    let query = supabase
+      .from('workout_log_sets')
+      .select(`
+        exercise_id,
+        set_number,
+        weight_kg,
+        reps_completed,
+        duration_seconds,
+        workout_log_id,
+        workout_logs!inner (
+          id,
+          user_id,
+          start_time,
+          logged_at,
+          status
+        )
+      `)
+      .eq('workout_logs.user_id', userId)
+      .in('exercise_id', uniqueIds);
+
+    if (excludeWorkoutLogId) {
+      query = query.neq('workout_log_id', excludeWorkoutLogId);
+    }
+
+    const { data, error } = await query;
+    if (error || !data) {
+      if (error) console.error('Failed to fetch exercise benchmarks:', error);
+      return {};
+    }
+
+    // Group rows by exercise_id -> workout_log_id so we preserve NULL status rows safely in memory
+    type GroupedLog = {
+      workoutLogId: string;
+      timestampMs: number;
+      isoDate: string | null;
+      sets: LastSessionSetBenchmark[];
+    };
+
+    const byExercise = new Map<string, Map<string, GroupedLog>>();
+
+    for (const raw of data as any[]) {
+      const parentLog = Array.isArray(raw.workout_logs) ? raw.workout_logs[0] : raw.workout_logs;
+      if (!parentLog || parentLog.status === 'abandoned') continue;
+
+      const exId = raw.exercise_id as string;
+      const logId = raw.workout_log_id as string;
+      if (!exId || !logId) continue;
+
+      const isoDate = (parentLog.start_time || parentLog.logged_at || null) as string | null;
+      const ts = isoDate ? new Date(isoDate).getTime() : 0;
+
+      let logsMap = byExercise.get(exId);
+      if (!logsMap) {
+        logsMap = new Map<string, GroupedLog>();
+        byExercise.set(exId, logsMap);
+      }
+
+      let group = logsMap.get(logId);
+      if (!group) {
+        group = { workoutLogId: logId, timestampMs: ts, isoDate, sets: [] };
+        logsMap.set(logId, group);
+      }
+
+      group.sets.push({
+        setNumber: Number(raw.set_number) || group.sets.length + 1,
+        weightKg: Number(raw.weight_kg) || 0,
+        reps: raw.reps_completed !== null && raw.reps_completed !== undefined ? Number(raw.reps_completed) : null,
+        durationSeconds:
+          raw.duration_seconds !== null && raw.duration_seconds !== undefined
+            ? Number(raw.duration_seconds)
+            : null,
+      });
+    }
+
+    const result: Record<string, ExerciseBenchmark> = {};
+
+    for (const exId of uniqueIds) {
+      const logsMap = byExercise.get(exId);
+      if (!logsMap || logsMap.size === 0) {
+        result[exId] = {
+          exerciseId: exId,
+          lastPlayedAt: null,
+          lastSets: [],
+          bestWeightKg: 0,
+          bestVolumeSetScore: 0,
+          bestBodyweightReps: 0,
+          bestDurationSeconds: 0,
+          hasHistory: false,
+        };
+        continue;
+      }
+
+      const sortedLogs = Array.from(logsMap.values()).sort((a, b) => b.timestampMs - a.timestampMs);
+      const latestLog = sortedLogs[0];
+      const lastSets = [...latestLog.sets].sort((a, b) => a.setNumber - b.setNumber);
+
+      let bestWeightKg = 0;
+      let bestVolumeSetScore = 0;
+      let bestBodyweightReps = 0;
+      let bestDurationSeconds = 0;
+      let hasAnyValidSet = false;
+
+      for (const log of sortedLogs) {
+        for (const s of log.sets) {
+          const reps = s.reps ?? 0;
+          const secs = s.durationSeconds ?? 0;
+          const weight = s.weightKg || 0;
+          if (reps <= 0 && secs <= 0 && weight <= 0) continue;
+
+          hasAnyValidSet = true;
+
+          if (weight > 0 && (reps > 0 || secs > 0)) {
+            if (weight > bestWeightKg) bestWeightKg = weight;
+            if (reps > 0) {
+              const volScore = weight * reps;
+              if (volScore > bestVolumeSetScore) bestVolumeSetScore = volScore;
+            }
+          }
+
+          if (weight === 0 && reps > bestBodyweightReps) {
+            bestBodyweightReps = reps;
+          }
+
+          if (secs > bestDurationSeconds) {
+            bestDurationSeconds = secs;
+          }
+        }
+      }
+
+      result[exId] = {
+        exerciseId: exId,
+        lastPlayedAt: latestLog.isoDate,
+        lastSets,
+        bestWeightKg,
+        bestVolumeSetScore,
+        bestBodyweightReps,
+        bestDurationSeconds,
+        hasHistory: hasAnyValidSet,
+      };
+    }
+
+    return result;
+  } catch (err) {
+    console.error('Error building exercise benchmarks:', err);
+    return {};
+  }
+}
+
+/**
+ * Merges saved today sets (if resuming) + template targets + historical last-session prefill
+ * without ever overwriting sets already saved in the active session.
+ */
+export function buildInitialSessionSets(params: {
+  exerciseId: string;
+  trackingType: 'reps' | 'timer';
+  targetSets: number;
+  targetReps: number;
+  targetDurationSeconds: number;
+  defaultWeightKg: number;
+  savedTodaySets?: SessionSet[];
+  benchmark?: ExerciseBenchmark;
+}): SessionSet[] {
+  const {
+    exerciseId,
+    trackingType,
+    targetSets,
+    targetReps,
+    targetDurationSeconds,
+    defaultWeightKg,
+    savedTodaySets,
+    benchmark,
+  } = params;
+
+  const isTimer = trackingType === 'timer';
+  const count = Math.max(1, targetSets, savedTodaySets?.length || 0);
+  const lastSets = benchmark?.lastSets || [];
+  const savedByNum = new Map<number, SessionSet>();
+  (savedTodaySets || []).forEach((s) => savedByNum.set(s.setNumber, s));
+
+  const merged: SessionSet[] = [];
+  for (let i = 0; i < count; i++) {
+    const setNum = i + 1;
+    const saved = savedByNum.get(setNum);
+    if (saved) {
+      merged.push({
+        ...saved,
+        localId: `${exerciseId}-set-${setNum}`,
+        isPrefilled: false,
+      });
+      continue;
+    }
+
+    const hist =
+      lastSets.length > 0
+        ? lastSets.find((l) => l.setNumber === setNum) || lastSets[lastSets.length - 1]
+        : undefined;
+
+    if (hist) {
+      const hasValidHist = isTimer
+        ? (hist.durationSeconds ?? 0) > 0
+        : (hist.reps ?? 0) > 0 || hist.weightKg > 0;
+      if (hasValidHist) {
+        merged.push({
+          localId: `${exerciseId}-set-${setNum}`,
+          setNumber: setNum,
+          weightKg: hist.weightKg ?? defaultWeightKg ?? 0,
+          reps: isTimer ? null : hist.reps ?? targetReps,
+          durationSeconds: isTimer ? hist.durationSeconds ?? targetDurationSeconds : null,
+          targetReps: isTimer ? null : targetReps,
+          targetDurationSeconds: isTimer ? targetDurationSeconds : null,
+          completed: false,
+          isPrefilled: true,
+        });
+        continue;
+      }
+    }
+
+    merged.push({
+      localId: `${exerciseId}-set-${setNum}`,
+      setNumber: setNum,
+      weightKg: defaultWeightKg || 0,
+      reps: isTimer ? null : targetReps,
+      durationSeconds: isTimer ? targetDurationSeconds : null,
+      targetReps: isTimer ? null : targetReps,
+      targetDurationSeconds: isTimer ? targetDurationSeconds : null,
+      completed: false,
+      isPrefilled: false,
+    });
+  }
+
+  return merged;
 }

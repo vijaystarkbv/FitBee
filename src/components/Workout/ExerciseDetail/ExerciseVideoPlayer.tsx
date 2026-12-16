@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getExerciseVideoUrl } from '../../../data/exerciseVideoRegistry';
+import './exerciseDetail.css';
 
 interface ExerciseVideoPlayerProps {
   exerciseName: string;

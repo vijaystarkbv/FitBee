@@ -8606,20 +8606,25 @@ export const EXERCISE_DETAILS_REGISTRY: Record<string, ExerciseDetailItem> = {
   }
 };
 
-export function getExerciseDetailByName(name: string): ExerciseDetailItem {
+export function findExerciseDetail(name: string): ExerciseDetailItem | null {
+  if (!name) return null;
   if (EXERCISE_DETAILS_REGISTRY[name]) {
     return EXERCISE_DETAILS_REGISTRY[name];
   }
 
-  // Normalized fallback lookup (handles smart quotes, hyphens vs spaces, case insensitivity)
   const normSearch = name.replace(/[’']/g, "'").replace(/-/g, ' ').toLowerCase().trim();
-  const foundKey = Object.keys(EXERCISE_DETAILS_REGISTRY).find(k =>
-    k.replace(/[’']/g, "'").replace(/-/g, ' ').toLowerCase().trim() === normSearch
+  const foundKey = Object.keys(EXERCISE_DETAILS_REGISTRY).find(
+    (k) => k.replace(/[’']/g, "'").replace(/-/g, ' ').toLowerCase().trim() === normSearch
   );
 
-  if (foundKey && EXERCISE_DETAILS_REGISTRY[foundKey]) {
-    return EXERCISE_DETAILS_REGISTRY[foundKey];
-  }
+  return foundKey && EXERCISE_DETAILS_REGISTRY[foundKey]
+    ? EXERCISE_DETAILS_REGISTRY[foundKey]
+    : null;
+}
+
+export function getExerciseDetailByName(name: string): ExerciseDetailItem {
+  const matched = findExerciseDetail(name);
+  if (matched) return matched;
 
   // Fallback for unpopulated exercises during testing
   return {
