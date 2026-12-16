@@ -43,6 +43,7 @@
 
   --fb-warning: #D18329;
   --fb-warning-bg: #FDF4E6;
+  --fb-warning-soft: #FDF4E6;
   --fb-warning-border: #F5D7A4;
   --fb-warning-text: #945612;
 
@@ -67,6 +68,7 @@
 
   --fb-info: #4278B8;
   --fb-info-bg: #EAF2FB;
+  --fb-info-soft: #EAF2FB;
   --fb-info-border: #BFD7F4;
   --fb-info-text: #224F85;
 
@@ -201,6 +203,7 @@
 
   --fb-warning: #E5A95C;
   --fb-warning-bg: rgba(229, 169, 92, 0.14);
+  --fb-warning-soft: rgba(229, 169, 92, 0.14);
   --fb-warning-border: rgba(229, 169, 92, 0.34);
   --fb-warning-text: #F2C68A;
 
@@ -225,6 +228,7 @@
 
   --fb-info: #78B2E6;
   --fb-info-bg: rgba(120, 178, 230, 0.14);
+  --fb-info-soft: rgba(120, 178, 230, 0.14);
   --fb-info-border: rgba(120, 178, 230, 0.34);
   --fb-info-text: #A5CFF5;
 

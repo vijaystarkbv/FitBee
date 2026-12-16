@@ -1,26 +1,110 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Profile } from '../../types/database.types';
 import {
-  getWeekBoundaries,
+  ExerciseLastSessionComparison,
+  ExerciseProgressStatus,
+  fetchWeeklyWorkoutActivityV2,
+  findLatestWorkoutDate,
   formatDateKey,
-  fetchUserPlannedSchedule,
-  fetchWorkoutLogsForRange,
-  fetchMasterExercisesMap,
-  calculateWeeklyWorkoutAnalysis,
-  WorkoutWeekAnalysis,
-  ExercisePerformanceComparison,
+  getWeekBoundaries,
+  WorkoutChartMetric,
+  WorkoutWeekActivityV2,
 } from '../../services/workoutHistoryService';
-import { getUserTemplateVersions } from '../../services/workoutTemplateVersionService';
-import { supabase } from '../../services/supabaseClient';
-import { WorkoutPerformanceGraph } from './WorkoutPerformanceGraph';
-import { ExerciseDetailBarChart } from './ExerciseDetailBarChart';
+import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { useClock } from '../../hooks/useClock';
+import { WorkoutBarChart } from './analysis/WorkoutBarChart';
+import {
+  ArrowRightIcon,
+  BarChartIcon,
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  DumbbellIcon,
+  PlusIcon,
+  TargetIcon,
+  TrendDownIcon,
+  TrendFlatIcon,
+  TrendUpIcon,
+} from './icons/HabitsIcons';
+import './analysis/macroAnalysis.css';
 
 interface WorkoutAnalysisSectionProps {
   profile: Profile;
   onViewWorkoutProgress: () => void;
   onViewWorkoutHistory: () => void;
-  onStartExtraWorkout?: () => void;
+  onStartExtraWorkout: () => void;
+}
+
+type ProgressFilter = 'all' | 'progressed' | 'maintained' | 'lower';
+
+function addDays(date: Date, delta: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
+}
+
+function parseDateKey(dateStr: string): Date {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+
+function formatWeekLabel(monday: Date, sunday: Date, isCurrentWeek: boolean): string {
+  if (isCurrentWeek) return 'This Week';
+  const m1 = monday.toLocaleDateString('en-US', { month: 'short' });
+  const m2 = sunday.toLocaleDateString('en-US', { month: 'short' });
+  return m1 === m2
+    ? `${m1} ${monday.getDate()} – ${sunday.getDate()}`
+    : `${m1} ${monday.getDate()} – ${m2} ${sunday.getDate()}`;
+}
+
+function formatShortDate(dateStr: string): string {
+  return parseDateKey(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function getStatusBadge(comp: ExerciseLastSessionComparison): {
+  label: string;
+  bg: string;
+  border: string;
+  color: string;
+  Icon: React.FC<{ size?: number; style?: React.CSSProperties }>;
+} {
+  if (comp.status === 'progressed') {
+    return {
+      label: comp.deltaPct !== null ? `+${comp.deltaPct}%` : 'Progressed',
+      bg: 'var(--fb-success-bg)',
+      border: 'var(--fb-success-border)',
+      color: 'var(--fb-success-text)',
+      Icon: TrendUpIcon,
+    };
+  }
+  if (comp.status === 'lower') {
+    return {
+      label: comp.deltaPct !== null ? `${comp.deltaPct}%` : 'Lower',
+      bg: 'var(--fb-danger-bg)',
+      border: 'var(--fb-danger-border)',
+      color: 'var(--fb-danger-text)',
+      Icon: TrendDownIcon,
+    };
+  }
+  if (comp.status === 'maintained') {
+    return {
+      label: comp.deltaPct !== null ? `${comp.deltaPct > 0 ? '+' : ''}${comp.deltaPct}%` : 'Maintained',
+      bg: 'var(--fb-surface-2)',
+      border: 'var(--fb-border)',
+      color: 'var(--fb-text-secondary)',
+      Icon: TrendFlatIcon,
+    };
+  }
+  return {
+    label: 'First Log',
+    bg: 'var(--fb-primary-soft)',
+    border: 'var(--fb-primary)',
+    color: 'var(--fb-primary)',
+    Icon: TargetIcon,
+  };
+}
+
+function matchesFilter(status: ExerciseProgressStatus, filter: ProgressFilter): boolean {
+  if (filter === 'all') return true;
+  return status === filter;
 }
 
 export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
@@ -29,508 +113,380 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
   onViewWorkoutHistory,
   onStartExtraWorkout,
 }) => {
-  const { now } = useClock();
+  const { now: currentDate, todayKey } = useClock();
 
-  // Weekly boundaries around current clock
-  const { monday, sunday, days } = getWeekBoundaries(now);
-  const mondayStr = formatDateKey(monday);
-  const sundayStr = formatDateKey(sunday);
+  const [weekRefDate, setWeekRefDate] = useState<Date>(() => new Date(currentDate));
+  const [metric, setMetric] = useState<WorkoutChartMetric>('sets');
+  const [selectedDateStr, setSelectedDateStr] = useState<string | null>(null);
+  const [progressFilter, setProgressFilter] = useState<ProgressFilter>('all');
+  const [activity, setActivity] = useState<WorkoutWeekActivityV2 | null>(null);
+  const [latestWorkoutDate, setLatestWorkoutDate] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  // Previous week boundaries for relative baseline comparison
-  const prevMonday = new Date(monday);
-  prevMonday.setDate(monday.getDate() - 7);
-  const prevSunday = new Date(sunday);
-  prevSunday.setDate(sunday.getDate() - 7);
-  const prevMondayStr = formatDateKey(prevMonday);
-  const prevSundayStr = formatDateKey(prevSunday);
-  const todayKey = formatDateKey(now);
+  const currentWeekBounds = useMemo(() => getWeekBoundaries(currentDate), [currentDate]);
+  const weekBounds = useMemo(() => getWeekBoundaries(weekRefDate), [weekRefDate]);
 
-  const [loading, setLoading] = useState<boolean>(true);
-  const [analysis, setAnalysis] = useState<WorkoutWeekAnalysis | null>(null);
+  const currentWeekMondayStr = formatDateKey(currentWeekBounds.monday);
+  const weekMondayStr = formatDateKey(weekBounds.monday);
+  const weekSundayStr = formatDateKey(weekBounds.sunday);
+  const isCurrentWeek = weekMondayStr === currentWeekMondayStr;
 
-  // Expanded category: null | 'improved' | 'neutral' | 'decreased'
-  const [expandedCategory, setExpandedCategory] = useState<'improved' | 'neutral' | 'decreased' | null>(null);
-
-  const loadWeeklyData = useCallback(async () => {
+  const loadWorkoutWeek = useCallback(async () => {
+    if (!profile?.id) return;
     setLoading(true);
     try {
-      const [plannedSchedule, currentLogs, prevLogs, masterMap, templateVersions, tmplRes] = await Promise.all([
-        fetchUserPlannedSchedule(profile.id),
-        fetchWorkoutLogsForRange(profile.id, mondayStr, sundayStr),
-        fetchWorkoutLogsForRange(profile.id, prevMondayStr, prevSundayStr),
-        fetchMasterExercisesMap(),
-        getUserTemplateVersions(profile.id),
-        supabase
-          .from('workout_templates')
-          .select('id, workout_template_days(id, day_name, is_enabled, workout_template_exercises(*, master_exercises(*)))')
-          .eq('user_id', profile.id)
-          .is('deleted_at', null)
-          .order('created_at', { ascending: false })
-          .limit(1),
+      const [data, latestDate] = await Promise.all([
+        fetchWeeklyWorkoutActivityV2(profile.id, weekRefDate, currentDate),
+        findLatestWorkoutDate(profile.id, formatDateKey(currentWeekBounds.sunday)),
       ]);
-
-      const fallbackTemplateDays = tmplRes?.data?.[0]?.workout_template_days || [];
-
-      const result = calculateWeeklyWorkoutAnalysis(
-        days,
-        currentLogs,
-        prevLogs,
-        plannedSchedule,
-        now,
-        masterMap,
-        templateVersions,
-        profile.id,
-        fallbackTemplateDays
-      );
-
-      setAnalysis(result);
+      setActivity(data);
+      setLatestWorkoutDate(latestDate);
     } catch (err) {
-      console.error('Failed to load weekly workout analysis:', err);
+      console.error('Error loading workout weekly activity:', err);
     } finally {
       setLoading(false);
     }
-  }, [profile.id, mondayStr, sundayStr, prevMondayStr, prevSundayStr, todayKey]);
+  }, [profile?.id, weekRefDate, currentDate, currentWeekBounds.sunday]);
 
   useEffect(() => {
-    loadWeeklyData();
-  }, [loadWeeklyData]);
+    loadWorkoutWeek();
+  }, [loadWorkoutWeek]);
 
-  const toggleCategory = (cat: 'improved' | 'neutral' | 'decreased') => {
-    setExpandedCategory((prev) => (prev === cat ? null : cat));
-  };
+  useEffect(() => {
+    const handler = () => loadWorkoutWeek();
+    window.addEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handler);
+    return () => window.removeEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handler);
+  }, [loadWorkoutWeek]);
 
-  const getFilteredExercises = (cat: 'improved' | 'neutral' | 'decreased'): ExercisePerformanceComparison[] => {
-    if (!analysis) return [];
-    return analysis.exerciseComparisons.filter((ex) => ex.classification === cat);
+  // Select best default day when week changes
+  useEffect(() => {
+    if (!activity) return;
+    const exists = activity.days.some((d) => d.dateStr === selectedDateStr);
+    if (!exists) {
+      const latestInWeek = [...activity.days].reverse().find((d) => d.setsCount > 0);
+      const todayInWeek = activity.days.find((d) => d.dateStr === todayKey);
+      setSelectedDateStr((latestInWeek || todayInWeek || activity.days[0])?.dateStr || null);
+    }
+  }, [activity, selectedDateStr, todayKey]);
+
+  const filteredComparisons = useMemo(() => {
+    if (!activity) return [];
+    return activity.comparisons.filter((c) => matchesFilter(c.status, progressFilter));
+  }, [activity, progressFilter]);
+
+  const canJumpToLatest =
+    !loading &&
+    activity !== null &&
+    activity.totalSets === 0 &&
+    latestWorkoutDate !== null &&
+    (latestWorkoutDate < weekMondayStr || latestWorkoutDate > weekSundayStr);
+
+  const handleJumpToLatest = () => {
+    if (!latestWorkoutDate) return;
+    setWeekRefDate(parseDateKey(latestWorkoutDate));
+    setSelectedDateStr(latestWorkoutDate);
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* ── Section Header ── */}
-      <div>
-        <span
-          style={{
-            fontSize: 12,
-            fontWeight: 750,
-            textTransform: 'uppercase',
-            letterSpacing: '0.08em',
-            color: 'var(--fb-streak)',
-          }}
-        >
-          Workout Logs
-        </span>
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 2 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
-            Workout Activity
-          </h2>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
-            {analysis?.dateRangeLabel || 'This Week'}
-          </span>
+    <section className="fb-analysis-card" aria-label="Workout Activity weekly analysis">
+      {/* Header */}
+      <div className="fb-analysis-header">
+        <div>
+          <p className="fb-analysis-eyebrow">Workout Logs</p>
+          <h3 className="fb-analysis-title">Workout Activity</h3>
+        </div>
+
+        <div className="fb-analysis-controls">
+          <div className="fb-week-switcher" role="group" aria-label="Workout week selector">
+            <button
+              type="button"
+              className="fb-week-nav-btn"
+              onClick={() => setWeekRefDate((prev) => addDays(prev, -7))}
+              aria-label="Previous week"
+            >
+              <ChevronLeftIcon size={15} />
+            </button>
+            <span className="fb-week-label">
+              {formatWeekLabel(weekBounds.monday, weekBounds.sunday, isCurrentWeek)}
+            </span>
+            <button
+              type="button"
+              className="fb-week-nav-btn"
+              onClick={() => setWeekRefDate((prev) => addDays(prev, 7))}
+              disabled={isCurrentWeek}
+              aria-label="Next week"
+            >
+              <ChevronRightIcon size={15} />
+            </button>
+          </div>
+
+          <button type="button" className="fb-ghost-pill-btn" onClick={onViewWorkoutHistory}>
+            <CalendarIcon size={14} />
+            <span>History</span>
+          </button>
+
+          <button type="button" className="fb-ghost-pill-btn" onClick={onViewWorkoutProgress}>
+            <BarChartIcon size={14} />
+            <span>Progress</span>
+          </button>
         </div>
       </div>
 
-      {/* ── Main Workout Analysis Card ── */}
-      <div
-        className="fb-card"
-        style={{
-          padding: 24,
-        }}
-      >
-        {loading ? (
-          <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--fb-text-secondary)', fontSize: 14 }}>
-            Loading weekly workout analysis...
+      {/* Empty Week Jump Banner */}
+      {canJumpToLatest && latestWorkoutDate && (
+        <div className="fb-jump-banner">
+          <span>
+            No sets logged during {formatWeekLabel(weekBounds.monday, weekBounds.sunday, isCurrentWeek)}.
+          </span>
+          <button type="button" className="fb-jump-action-btn" onClick={handleJumpToLatest}>
+            <span>Jump to latest workout ({formatShortDate(latestWorkoutDate)})</span>
+            <ArrowRightIcon size={13} />
+          </button>
+        </div>
+      )}
+
+      {/* 4-KPI Summary Strip */}
+      {activity && (
+        <div className="fb-kpi-strip">
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Sessions</div>
+            <div className="fb-kpi-value">{activity.totalSessions}</div>
+            <div className="fb-kpi-sub">
+              {activity.plannedDaysCount > 0
+                ? `${activity.completedPlannedCount}/${activity.plannedDaysCount} planned${
+                    activity.extraWorkoutsCount > 0 ? ` · +${activity.extraWorkoutsCount} extra` : ''
+                  }`
+                : `${activity.totalExercises} distinct exercises`}
+            </div>
           </div>
-        ) : !analysis ? (
-          <div style={{ padding: '24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
-            Unable to load workout analysis.
+
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Total Sets</div>
+            <div className="fb-kpi-value">{activity.totalSets}</div>
+            <div className="fb-kpi-sub">
+              {activity.totalExercises > 0
+                ? `Across ${activity.totalExercises} exercises`
+                : 'No working sets'}
+            </div>
           </div>
-        ) : (
-          <div>
-            <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {/* ── 1. Weekly Workout Activity Dots ── */}
-                <div
-                  style={{
-                    backgroundColor: 'var(--fb-surface-2)',
-                    borderRadius: 16,
-                    padding: '16px 14px',
-                    border: '1px solid var(--fb-border)',
-                  }}
-                >
-                  {/* Day Dots Grid */}
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(7, 1fr)',
-                      textAlign: 'center',
-                      gap: 4,
-                      marginBottom: 10,
-                    }}
-                  >
-                    {analysis.days.map((d, idx) => {
-                      let dotColor = 'var(--fb-surface-subtle)';
-                      let dotBorder = '1px solid var(--fb-border)';
 
-                      if (d.status === 'COMPLETED') {
-                        dotColor = 'var(--fb-streak)';
-                        dotBorder = 'none';
-                      } else if (d.status === 'EXTRA') {
-                        dotColor = 'var(--fb-info)';
-                        dotBorder = 'none';
-                      } else if (d.status === 'MISSED') {
-                        dotColor = 'var(--fb-surface)';
-                        dotBorder = '2px solid var(--fb-danger)';
-                      } else if (d.status === 'PENDING') {
-                        dotColor = 'var(--fb-warning-soft)';
-                        dotBorder = '2px solid var(--fb-warning)';
-                      } else if (d.status === 'UPCOMING' || d.isPlanned) {
-                        dotColor = 'var(--fb-surface)';
-                        dotBorder = '2px solid var(--fb-streak)';
-                      }
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Training Volume</div>
+            <div className="fb-kpi-value">
+              {activity.totalVolumeKg > 0 ? `${activity.totalVolumeKg.toLocaleString()} kg` : '—'}
+            </div>
+            <div className="fb-kpi-sub">Weighted load × reps</div>
+          </div>
 
-                      return (
-                        <div
-                          key={idx}
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            gap: 8,
-                          }}
-                        >
-                          {/* Circle Indicator */}
-                          <div
-                            style={{
-                              width: 16,
-                              height: 16,
-                              borderRadius: '50%',
-                              backgroundColor: dotColor,
-                              border: dotBorder,
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              transition: 'all 200ms ease',
-                            }}
-                          />
-                          {/* Day Label */}
-                          <span
-                            style={{
-                              fontSize: 11,
-                              fontWeight: 700,
-                              color: d.isPlanned ? 'var(--fb-text)' : 'var(--fb-text-muted)',
-                            }}
-                          >
-                            {d.dayLabel}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
+          <div className="fb-kpi-tile">
+            <div className="fb-kpi-label">Active Time</div>
+            <div className="fb-kpi-value">
+              {activity.totalDurationMinutes > 0 ? `${activity.totalDurationMinutes} min` : '—'}
+            </div>
+            <div className="fb-kpi-sub">Combined session duration</div>
+          </div>
+        </div>
+      )}
 
-                  {/* Legend & Summary text */}
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      paddingTop: 10,
-                      borderTop: '1px dashed var(--fb-border)',
-                      fontSize: 11,
-                      fontWeight: 600,
-                      color: 'var(--fb-text-secondary)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      {analysis.plannedDaysCount === 0 ? (
-                        <span>○ No routine scheduled</span>
-                      ) : (
-                        <>
-                          <span>🟠 Workout day</span>
-                          <span>·</span>
-                          <span>○ Non-workout day</span>
-                        </>
-                      )}
-                    </div>
-                    {analysis.extraWorkoutsCount > 0 && (
-                      <span style={{ color: 'var(--fb-info)' }}>🔵 Extra ({analysis.extraWorkoutsCount})</span>
-                    )}
-                  </div>
+      {/* 7-Day Workout Bar Chart (Sets | Volume | Duration) */}
+      {loading ? (
+        <div
+          style={{
+            height: 220,
+            borderRadius: 16,
+            background: 'var(--fb-surface-2)',
+            border: '1px solid var(--fb-border)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: 'var(--fb-text-muted)',
+            fontSize: 13,
+            marginBottom: 16,
+          }}
+        >
+          Loading workout activity…
+        </div>
+      ) : activity ? (
+        <div style={{ marginBottom: 18 }}>
+          <WorkoutBarChart
+            days={activity.days}
+            metric={metric}
+            onChangeMetric={setMetric}
+            selectedDateStr={selectedDateStr}
+            onSelectDate={setSelectedDateStr}
+          />
+        </div>
+      ) : null}
 
-                  {/* Planned vs Completed Stats */}
-                  <div style={{ marginTop: 12, display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                    <div>
-                      <div style={{ fontSize: 16, fontWeight: 750, color: 'var(--fb-text)' }}>
-                        {analysis.totalWorkouts} {analysis.totalWorkouts === 1 ? 'workout' : 'workouts'}
-                      </div>
-                      <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', marginTop: 1 }}>
-                        {analysis.plannedDaysCount === 0
-                          ? 'No planned workout schedule'
-                          : `${analysis.completedPlannedCount} / ${analysis.plannedDaysCount} planned workouts completed`}
-                      </div>
-                    </div>
-
-                    {onStartExtraWorkout && (
-                      <button
-                        type="button"
-                        onClick={onStartExtraWorkout}
-                        style={{
-                          height: 32,
-                          padding: '0 12px',
-                          borderRadius: 999,
-                          backgroundColor: 'var(--fb-info-soft)',
-                          border: '1px solid var(--fb-info-border)',
-                          color: 'var(--fb-info)',
-                          fontFamily: 'inherit',
-                          fontSize: 11,
-                          fontWeight: 700,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          flexShrink: 0,
-                          transition: 'all 180ms ease',
-                        }}
-                      >
-                        <span>+ Extra Workout</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* ── 3. Summary Metrics: Workouts, Exercises, Sets ── */}
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: 10,
-                  }}
-                >
-                  <div
-                    style={{
-                      backgroundColor: 'var(--fb-surface-2)',
-                      borderRadius: 14,
-                      padding: '12px 10px',
-                      border: '1px solid var(--fb-border)',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', textTransform: 'uppercase' }}>
-                      Workouts
-                    </span>
-                    <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fb-text)', marginTop: 2 }}>
-                      {analysis.totalWorkouts}
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      backgroundColor: 'var(--fb-surface-2)',
-                      borderRadius: 14,
-                      padding: '12px 10px',
-                      border: '1px solid var(--fb-border)',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', textTransform: 'uppercase' }}>
-                      Exercises
-                    </span>
-                    <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fb-text)', marginTop: 2 }}>
-                      {analysis.totalExercises}
-                    </div>
-                  </div>
-
-                  <div
-                    style={{
-                      backgroundColor: 'var(--fb-surface-2)',
-                      borderRadius: 14,
-                      padding: '12px 10px',
-                      border: '1px solid var(--fb-border)',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', textTransform: 'uppercase' }}>
-                      Sets
-                    </span>
-                    <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--fb-text)', marginTop: 2 }}>
-                      {analysis.totalSets}
-                    </div>
-                  </div>
-                </div>
-
-                {/* ── 5. Navigation Action Buttons ── */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <button
-                    type="button"
-                    onClick={onViewWorkoutProgress}
-                    style={{
-                      width: '100%',
-                      height: 46,
-                      borderRadius: 14,
-                      backgroundColor: 'var(--fb-surface-2)',
-                      border: '1px solid var(--fb-border)',
-                      color: 'var(--fb-text)',
-                      fontFamily: 'inherit',
-                      fontSize: 14,
-                      fontWeight: 650,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0 16px',
-                      transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--fb-surface-hover)';
-                      e.currentTarget.style.transform = 'translateY(-1px)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--fb-surface-2)';
-                      e.currentTarget.style.transform = 'translateY(0)';
-                    }}
-                  >
-                    <span>View workout progress</span>
-                    <span style={{ color: 'var(--fb-streak)', fontSize: 16 }}>→</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={onViewWorkoutHistory}
-                    style={{
-                      width: '100%',
-                      height: 46,
-                      borderRadius: 14,
-                      backgroundColor: 'var(--fb-surface-2)',
-                      border: '1px solid var(--fb-border)',
-                      color: 'var(--fb-text)',
-                      fontFamily: 'inherit',
-                      fontSize: 14,
-                      fontWeight: 650,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0 16px',
-                      transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--fb-surface-hover)';
-                      e.currentTarget.style.transform = 'translateY(-1px)';
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.backgroundColor = 'var(--fb-surface-2)';
-                      e.currentTarget.style.transform = 'translateY(0)';
-                    }}
-                  >
-                    <span>View workout history</span>
-                    <span style={{ color: 'var(--fb-streak)', fontSize: 16 }}>→</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Column: Weekly Performance Graph + Breakdown Pills */}
-              <div>
-                <div style={{ marginBottom: 18 }}>
-                  <div style={{ marginBottom: 12 }}>
-                    <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
-                      Weekly Performance
-                    </h3>
-                    <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
-                      {analysis.isBaselineOnly
-                        ? 'Baseline week (100%) — establishing initial performance'
-                        : 'Progressive overload relative to previous week baseline'}
-                    </p>
-                  </div>
-
-                  <WorkoutPerformanceGraph
-                    dayPoints={analysis.dayPoints}
-                    isBaselineOnly={analysis.isBaselineOnly}
-                  />
-                </div>
-
-                <div>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                    Performance Breakdown
-                  </span>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8, marginTop: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => toggleCategory('improved')}
-                      style={{
-                        padding: '10px 10px',
-                        borderRadius: 12,
-                        border: expandedCategory === 'improved' ? '2px solid var(--fb-success)' : '1px solid var(--fb-border)',
-                        backgroundColor: expandedCategory === 'improved' ? 'var(--fb-success-soft)' : 'var(--fb-surface-2)',
-                        color: 'var(--fb-success-text)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: 2,
-                        transition: 'all 180ms ease',
-                      }}
-                    >
-                      <span style={{ fontSize: 15, fontWeight: 800 }}>↑ {analysis.improvedCount}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600 }}>improved</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleCategory('neutral')}
-                      style={{
-                        padding: '10px 10px',
-                        borderRadius: 12,
-                        border: expandedCategory === 'neutral' ? '2px solid var(--fb-text-muted)' : '1px solid var(--fb-border)',
-                        backgroundColor: expandedCategory === 'neutral' ? 'var(--fb-surface-subtle)' : 'var(--fb-surface-2)',
-                        color: 'var(--fb-text-secondary)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: 2,
-                        transition: 'all 180ms ease',
-                      }}
-                    >
-                      <span style={{ fontSize: 15, fontWeight: 800 }}>→ {analysis.neutralCount}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600 }}>unchanged</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleCategory('decreased')}
-                      style={{
-                        padding: '10px 10px',
-                        borderRadius: 12,
-                        border: expandedCategory === 'decreased' ? '2px solid var(--fb-danger)' : '1px solid var(--fb-border)',
-                        backgroundColor: expandedCategory === 'decreased' ? 'var(--fb-danger-soft)' : 'var(--fb-surface-2)',
-                        color: 'var(--fb-danger-text)',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: 2,
-                        transition: 'all 180ms ease',
-                      }}
-                    >
-                      <span style={{ fontSize: 15, fontWeight: 800 }}>↓ {analysis.decreasedCount}</span>
-                      <span style={{ fontSize: 11, fontWeight: 600 }}>decreased</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
+      {/* Always-Visible Exercise Progression List (vs. Last Performed Session) */}
+      {activity && (
+        <div>
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 10,
+              marginBottom: 12,
+            }}
+          >
+            <div>
+              <p className="fb-analysis-eyebrow">vs. Last Performed Session</p>
+              <h4 style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: 'var(--fb-text)' }}>
+                Exercise Progression ({activity.comparisons.length})
+              </h4>
             </div>
 
-            {expandedCategory && (
-              <div style={{ marginTop: 20, paddingTop: 18, borderTop: '1px solid var(--fb-border)', animation: 'fadeIn 200ms ease' }}>
-                <ExerciseDetailBarChart
-                  exercises={getFilteredExercises(expandedCategory)}
-                  type={expandedCategory}
-                />
+            {activity.comparisons.length > 0 && (
+              <div className="fb-segmented-pills" role="tablist" aria-label="Filter exercise progression">
+                {(
+                  [
+                    { id: 'all', label: `All (${activity.countsByStatus.all})` },
+                    { id: 'progressed', label: `Progressed (${activity.countsByStatus.progressed})` },
+                    { id: 'maintained', label: `Maintained (${activity.countsByStatus.maintained})` },
+                    { id: 'lower', label: `Lower (${activity.countsByStatus.lower})` },
+                  ] as { id: ProgressFilter; label: string }[]
+                ).map((pill) => (
+                  <button
+                    key={pill.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={progressFilter === pill.id}
+                    className={`fb-segmented-pill ${progressFilter === pill.id ? 'is-active' : ''}`}
+                    onClick={() => setProgressFilter(pill.id)}
+                  >
+                    {pill.label}
+                  </button>
+                ))}
               </div>
             )}
           </div>
-        )}
-      </div>
-    </div>
+
+          {filteredComparisons.length > 0 ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {filteredComparisons.map((comp) => {
+                const badge = getStatusBadge(comp);
+                const StatusIcon = badge.Icon;
+
+                return (
+                  <div
+                    key={comp.exerciseKey}
+                    style={{
+                      background: 'var(--fb-surface-2)',
+                      border: '1px solid var(--fb-border)',
+                      borderRadius: 14,
+                      padding: '12px 14px',
+                      display: 'flex',
+                      flexWrap: 'wrap',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 10,
+                    }}
+                  >
+                    <div style={{ minWidth: 200, flex: '1 1 240px' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginBottom: 4 }}>
+                        <span style={{ fontSize: 14, fontWeight: 800, color: 'var(--fb-text)' }}>
+                          {comp.exerciseName}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 10.5,
+                            fontWeight: 700,
+                            padding: '2px 7px',
+                            borderRadius: 999,
+                            background: 'var(--fb-surface)',
+                            border: '1px solid var(--fb-border)',
+                            color: 'var(--fb-text-secondary)',
+                          }}
+                        >
+                          {comp.category} · {comp.modality}
+                        </span>
+                      </div>
+
+                      <div
+                        style={{
+                          fontSize: 12,
+                          color: 'var(--fb-text-secondary)',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        <span style={{ fontWeight: 700, color: 'var(--fb-text)' }}>
+                          This session ({formatShortDate(comp.currentDateStr)}):
+                        </span>{' '}
+                        {comp.currentSummary}
+                        {comp.previousSummary && comp.previousDateStr && (
+                          <span style={{ color: 'var(--fb-text-muted)' }}>
+                            {' '}
+                            · Prev ({formatShortDate(comp.previousDateStr)}): {comp.previousSummary}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      {comp.currentVolumeKg > 0 && (
+                        <span className="fb-macro-chip">
+                          <DumbbellIcon size={12} style={{ color: 'var(--fb-primary)' }} />
+                          {comp.currentVolumeKg.toLocaleString()} kg
+                        </span>
+                      )}
+
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 5,
+                          padding: '4px 10px',
+                          borderRadius: 999,
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          background: badge.bg,
+                          border: `1px solid ${badge.border}`,
+                          color: badge.color,
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        <StatusIcon size={13} />
+                        <span>{badge.label}</span>
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div
+              style={{
+                background: 'var(--fb-surface-2)',
+                border: '1px dashed var(--fb-border)',
+                borderRadius: 14,
+                padding: '18px 14px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                fontSize: 12.5,
+                color: 'var(--fb-text-muted)',
+              }}
+            >
+              <span>
+                {activity.comparisons.length === 0
+                  ? 'No workout exercises logged in this week.'
+                  : 'No exercises match the selected filter.'}
+              </span>
+
+              {isCurrentWeek && activity.comparisons.length === 0 && (
+                <button type="button" className="fb-jump-action-btn" onClick={onStartExtraWorkout}>
+                  <PlusIcon size={13} />
+                  <span>Log Extra Workout</span>
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 };

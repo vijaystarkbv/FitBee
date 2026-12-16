@@ -407,3 +407,82 @@
   border-radius: 999px;
   transition: width 240ms ease;
 }
+
+/* Segmented pills & Workout Focus workspace */
+.fb-segmented-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+.fb-segmented-pill {
+  border: none;
+  background: transparent;
+  color: var(--fb-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 140ms ease;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fb-segmented-pill:hover {
+  color: var(--fb-text);
+}
+
+.fb-segmented-pill.is-active {
+  background: var(--fb-surface);
+  color: var(--fb-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.fb-workout-focus-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .fb-workout-focus-grid {
+    grid-template-columns: minmax(270px, 0.9fr) minmax(0, 1.5fr);
+  }
+}
+
+.fb-exercise-scroll-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.fb-exercise-list-item {
+  text-align: left;
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.fb-exercise-list-item:hover {
+  border-color: var(--fb-primary);
+}
+
+.fb-exercise-list-item.is-selected {
+  border-color: var(--fb-primary);
+  background: var(--fb-surface);
+  box-shadow: 0 0 0 2px var(--fb-primary-soft);
+}

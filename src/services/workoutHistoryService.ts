@@ -1253,6 +1253,687 @@ export async function fetchMonthlyWorkoutHistory(
   };
 }
 
+export type WorkoutChartMetric = 'sets' | 'volume' | 'duration';
+export type WorkoutModality = 'weighted' | 'bodyweight' | 'timed';
+export type ExerciseProgressStatus = 'progressed' | 'maintained' | 'lower' | 'baseline';
+
+export interface WorkoutDayActivityBar {
+  dateStr: string;
+  shortLabel: string;
+  fullLabel: string;
+  status: WorkoutDayStatus;
+  isPlanned: boolean;
+  isPartiallyCompleted: boolean;
+  isToday: boolean;
+  isFuture: boolean;
+  sessionsCount: number;
+  setsCount: number;
+  volumeKg: number;
+  durationMinutes: number;
+  exercisesCount: number;
+  workoutLabel: string;
+  exerciseNames: string[];
+}
+
+export interface ExerciseLastSessionComparison {
+  exerciseKey: string;
+  exerciseId: string;
+  exerciseName: string;
+  category: string;
+  trackingType: 'reps' | 'timer';
+  modality: WorkoutModality;
+  status: ExerciseProgressStatus;
+  deltaPct: number | null;
+  metricLabel: string;
+  currentDateStr: string;
+  previousDateStr: string | null;
+  currentSummary: string;
+  previousSummary: string | null;
+  currentVolumeKg: number;
+  previousVolumeKg: number | null;
+  currentScore: number;
+  previousScore: number | null;
+  currentSets: SetDataItem[];
+  previousSets: SetDataItem[];
+}
+
+export interface WorkoutWeekActivityV2 {
+  monday: Date;
+  sunday: Date;
+  mondayStr: string;
+  sundayStr: string;
+  dateRangeLabel: string;
+  days: WorkoutDayActivityBar[];
+  plannedDaysCount: number;
+  completedPlannedCount: number;
+  extraWorkoutsCount: number;
+  totalSessions: number;
+  totalSets: number;
+  totalVolumeKg: number;
+  totalDurationMinutes: number;
+  totalExercises: number;
+  comparisons: ExerciseLastSessionComparison[];
+  countsByStatus: {
+    all: number;
+    progressed: number;
+    maintained: number;
+    lower: number;
+    baseline: number;
+  };
+}
+
+export interface ExerciseTimelinePoint {
+  dateStr: string;
+  workoutLabel: string;
+  setsCount: number;
+  bestWeightKg: number;
+  totalVolumeKg: number;
+  totalReps: number;
+  totalSeconds: number;
+  score: number;
+  summaryText: string;
+  sets: SetDataItem[];
+}
+
+export interface ExerciseFocusSeries {
+  exerciseKey: string;
+  exerciseId: string;
+  exerciseName: string;
+  category: string;
+  trackingType: 'reps' | 'timer';
+  modality: WorkoutModality;
+  sessionsCount: number;
+  latestDateStr: string;
+  prValue: number;
+  prLabel: string;
+  latestSummary: string;
+  deltaVsPreviousPct: number | null;
+  points: ExerciseTimelinePoint[];
+}
+
+function getExerciseNormalizedKey(exerciseId?: string | null, exerciseName?: string | null): string {
+  if (exerciseName && exerciseName.trim()) {
+    return exerciseName.toLowerCase().trim();
+  }
+  return (exerciseId || 'unknown').toLowerCase().trim();
+}
+
+function computeLogDurationMinutes(log: any): number {
+  const explicit = Number(log?.duration_seconds) || 0;
+  if (explicit > 0) return Math.max(1, Math.round(explicit / 60));
+
+  if (log?.start_time && log?.end_time) {
+    const startMs = new Date(log.start_time).getTime();
+    const endMs = new Date(log.end_time).getTime();
+    if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs) {
+      return Math.max(1, Math.round((endMs - startMs) / 60000));
+    }
+  }
+
+  const setsDuration = (log?.workout_log_sets || []).reduce(
+    (s: number, setItem: any) => s + (Number(setItem?.duration_seconds) || 0),
+    0
+  );
+  if (setsDuration > 0) return Math.max(1, Math.round(setsDuration / 60));
+
+  const setCount = (log?.workout_log_sets || []).length;
+  return setCount > 0 ? Math.max(5, setCount * 3) : 0;
+}
+
+function resolveExerciseModality(
+  sets: any[],
+  otherSets: any[],
+  masterEx?: MasterExercise
+): { trackingType: 'reps' | 'timer'; modality: WorkoutModality } {
+  const allSets = [...sets, ...otherSets];
+  const hasReps = allSets.some((s) => (Number(s?.reps_completed) || 0) > 0);
+  const hasTimer = allSets.some((s) => (Number(s?.duration_seconds) || 0) > 0);
+  const hasWeight = allSets.some((s) => (Number(s?.weight_kg) || 0) > 0);
+
+  let trackingType: 'reps' | 'timer' = masterEx?.tracking_type || 'reps';
+  if (!masterEx?.tracking_type && hasTimer && !hasReps) {
+    trackingType = 'timer';
+  }
+
+  if (trackingType === 'timer') {
+    return { trackingType: 'timer', modality: 'timed' };
+  }
+  return {
+    trackingType: 'reps',
+    modality: hasWeight ? 'weighted' : 'bodyweight',
+  };
+}
+
+function toSetDataItems(sets: any[]): SetDataItem[] {
+  return [...(sets || [])]
+    .sort((a, b) => (Number(a?.set_number) || 0) - (Number(b?.set_number) || 0))
+    .map((s, idx) => ({
+      setNumber: Number(s?.set_number) || idx + 1,
+      weight: (Number(s?.weight_kg) || 0) > 0 ? Number(s.weight_kg) : undefined,
+      reps: (Number(s?.reps_completed) || 0) > 0 ? Number(s.reps_completed) : undefined,
+      seconds: (Number(s?.duration_seconds) || 0) > 0 ? Number(s.duration_seconds) : undefined,
+    }));
+}
+
+function computeSetsVolumeKg(sets: any[]): number {
+  return Math.round(
+    (sets || []).reduce((sum, s) => {
+      const w = Number(s?.weight_kg) || 0;
+      const r = Number(s?.reps_completed) || 0;
+      return w > 0 && r > 0 ? sum + w * r : sum;
+    }, 0)
+  );
+}
+
+/**
+ * Pure deterministic builder for Milestone 3 Workout Activity weekly chart + "vs. Last Performed Session"
+ * comparisons across weighted, 0 kg bodyweight, and timed hold modalities.
+ */
+export function buildWeeklyWorkoutActivityV2FromData(params: {
+  weekDays: Date[];
+  allCandidateLogs: any[];
+  clockNow: Date;
+  masterMap?: Record<string, MasterExercise>;
+  templateVersions?: any[];
+  userId?: string;
+  fallbackTemplateDays?: any[];
+}): WorkoutWeekActivityV2 {
+  const {
+    weekDays,
+    allCandidateLogs,
+    clockNow,
+    masterMap = {},
+    templateVersions = [],
+    userId,
+    fallbackTemplateDays = [],
+  } = params;
+
+  const monday = weekDays[0];
+  const sunday = weekDays[6];
+  const mondayStr = formatDateKey(monday);
+  const sundayStr = formatDateKey(sunday);
+  const clockDateStr = formatDateKey(clockNow);
+  const dateRangeLabel = formatWeekDateRange(monday, sunday, false);
+
+  const validLogs = (allCandidateLogs || [])
+    .filter((l) => Boolean(l?.start_time) && Array.isArray(l?.workout_log_sets) && l.workout_log_sets.length > 0)
+    .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
+
+  const weekLogs = validLogs.filter((l) => {
+    const dk = formatDateKey(new Date(l.start_time));
+    return dk >= mondayStr && dk <= sundayStr;
+  });
+
+  const weekLogsByDate: Record<string, any[]> = {};
+  weekLogs.forEach((l) => {
+    const dk = formatDateKey(new Date(l.start_time));
+    if (!weekLogsByDate[dk]) weekLogsByDate[dk] = [];
+    weekLogsByDate[dk].push(l);
+  });
+
+  let plannedDaysCount = 0;
+  let completedPlannedCount = 0;
+  let extraWorkoutsCount = 0;
+  let totalSessions = 0;
+  let totalSets = 0;
+  let totalVolumeKg = 0;
+  let totalDurationMinutes = 0;
+  const uniqueWeekExercises = new Set<string>();
+
+  const days: WorkoutDayActivityBar[] = weekDays.map((d) => {
+    const dateStr = formatDateKey(d);
+    const dayLogs = weekLogsByDate[dateStr] || [];
+    const activeVersion = userId
+      ? getActiveTemplateVersionForDateSync(userId, d, templateVersions)
+      : null;
+
+    const compResult = calculateWorkoutDayCompletion(
+      d,
+      activeVersion,
+      dayLogs,
+      dateStr <= clockDateStr,
+      fallbackTemplateDays,
+      dateStr === clockDateStr
+    );
+
+    if (compResult.isScheduled) plannedDaysCount += 1;
+    if (compResult.isCompleted) completedPlannedCount += 1;
+    if (compResult.status === 'EXTRA') extraWorkoutsCount += 1;
+
+    const daySets = dayLogs.flatMap((l) => l.workout_log_sets || []);
+    const dayVol = computeSetsVolumeKg(daySets);
+    const dayDur = dayLogs.reduce((s, l) => s + computeLogDurationMinutes(l), 0);
+    const exNameSet = new Set<string>();
+    daySets.forEach((s: any) => {
+      const name = s?.exercise_name || masterMap[s?.exercise_id]?.exercise_name;
+      if (name) {
+        exNameSet.add(name);
+        uniqueWeekExercises.add(name.toLowerCase().trim());
+      }
+    });
+
+    totalSessions += dayLogs.length;
+    totalSets += daySets.length;
+    totalVolumeKg += dayVol;
+    totalDurationMinutes += dayDur;
+
+    const workoutLabel =
+      dayLogs.length > 0
+        ? dayLogs
+            .map((l) => l.day_name || l.template_name || 'Workout')
+            .filter(Boolean)
+            .slice(0, 2)
+            .join(' + ')
+        : compResult.isScheduled
+        ? 'Planned Workout'
+        : 'Rest Day';
+
+    return {
+      dateStr,
+      shortLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
+      fullLabel: d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
+      status: compResult.status,
+      isPlanned: compResult.isScheduled,
+      isPartiallyCompleted: compResult.isPartiallyCompleted,
+      isToday: dateStr === clockDateStr,
+      isFuture: dateStr > clockDateStr,
+      sessionsCount: dayLogs.length,
+      setsCount: daySets.length,
+      volumeKg: dayVol,
+      durationMinutes: dayDur,
+      exercisesCount: exNameSet.size,
+      workoutLabel,
+      exerciseNames: Array.from(exNameSet),
+    };
+  });
+
+  // Build ordered per-exercise session history across validLogs (up to sundayStr)
+  interface ExerciseSessionEntry {
+    dateStr: string;
+    startMs: number;
+    exerciseId: string;
+    exerciseName: string;
+    sets: any[];
+  }
+
+  const historyByExKey: Record<string, ExerciseSessionEntry[]> = {};
+  validLogs.forEach((log) => {
+    const dateStr = formatDateKey(new Date(log.start_time));
+    if (dateStr > sundayStr) return;
+    const startMs = new Date(log.start_time).getTime();
+
+    const perLogByKey: Record<string, { exerciseId: string; exerciseName: string; sets: any[] }> = {};
+    (log.workout_log_sets || []).forEach((s: any) => {
+      const exId = s?.exercise_id || '';
+      const masterEx = masterMap[exId] || (s?.exercise_name ? masterMap[s.exercise_name.toLowerCase().trim()] : undefined);
+      const displayName = s?.exercise_name || masterEx?.exercise_name || 'Exercise';
+      const key = getExerciseNormalizedKey(exId, displayName);
+      if (!perLogByKey[key]) {
+        perLogByKey[key] = { exerciseId: exId, exerciseName: displayName, sets: [] };
+      }
+      perLogByKey[key].sets.push(s);
+    });
+
+    Object.entries(perLogByKey).forEach(([key, group]) => {
+      if (!historyByExKey[key]) historyByExKey[key] = [];
+      historyByExKey[key].push({
+        dateStr,
+        startMs,
+        exerciseId: group.exerciseId,
+        exerciseName: group.exerciseName,
+        sets: group.sets,
+      });
+    });
+  });
+
+  const comparisons: ExerciseLastSessionComparison[] = [];
+  const countsByStatus = { all: 0, progressed: 0, maintained: 0, lower: 0, baseline: 0 };
+
+  Object.entries(historyByExKey).forEach(([key, entries]) => {
+    // Only include exercises performed at least once inside [mondayStr, sundayStr]
+    const weekEntries = entries.filter((e) => e.dateStr >= mondayStr && e.dateStr <= sundayStr);
+    if (weekEntries.length === 0) return;
+
+    const latest = weekEntries[weekEntries.length - 1];
+    const priorEntries = entries.filter((e) => e.startMs < latest.startMs);
+    const previous = priorEntries.length > 0 ? priorEntries[priorEntries.length - 1] : null;
+
+    const masterEx =
+      masterMap[latest.exerciseId] || masterMap[latest.exerciseName.toLowerCase().trim()];
+    const { trackingType, modality } = resolveExerciseModality(
+      latest.sets,
+      previous?.sets || [],
+      masterEx
+    );
+    const isWeighted = modality === 'weighted';
+
+    const currentScore = calculateExercisePerformanceScore(latest.sets, trackingType, isWeighted);
+    const previousScore = previous
+      ? calculateExercisePerformanceScore(previous.sets, trackingType, isWeighted)
+      : null;
+
+    const currentVolumeKg = computeSetsVolumeKg(latest.sets);
+    const previousVolumeKg = previous ? computeSetsVolumeKg(previous.sets) : null;
+
+    let status: ExerciseProgressStatus = 'baseline';
+    let deltaPct: number | null = null;
+    if (previousScore !== null && previousScore > 0 && currentScore > 0) {
+      deltaPct = Math.round(((currentScore - previousScore) / previousScore) * 100);
+      if (deltaPct >= 3) status = 'progressed';
+      else if (deltaPct <= -3) status = 'lower';
+      else status = 'maintained';
+    }
+
+    const metricLabel =
+      modality === 'weighted'
+        ? 'Weighted (Est. 1RM & Volume)'
+        : modality === 'timed'
+        ? 'Timed Hold'
+        : 'Bodyweight Reps';
+
+    countsByStatus.all += 1;
+    countsByStatus[status] += 1;
+
+    comparisons.push({
+      exerciseKey: key,
+      exerciseId: latest.exerciseId,
+      exerciseName: latest.exerciseName,
+      category: masterEx?.exercise_category || 'Strength',
+      trackingType,
+      modality,
+      status,
+      deltaPct,
+      metricLabel,
+      currentDateStr: latest.dateStr,
+      previousDateStr: previous?.dateStr || null,
+      currentSummary: formatSetsSummary(latest.sets, trackingType, isWeighted),
+      previousSummary: previous ? formatSetsSummary(previous.sets, trackingType, isWeighted) : null,
+      currentVolumeKg,
+      previousVolumeKg,
+      currentScore: Math.round(currentScore * 10) / 10,
+      previousScore: previousScore !== null ? Math.round(previousScore * 10) / 10 : null,
+      currentSets: toSetDataItems(latest.sets),
+      previousSets: previous ? toSetDataItems(previous.sets) : [],
+    });
+  });
+
+  // Sort progressed first, then lower, then maintained, then baseline
+  const orderRank: Record<ExerciseProgressStatus, number> = {
+    progressed: 0,
+    lower: 1,
+    maintained: 2,
+    baseline: 3,
+  };
+  comparisons.sort((a, b) => orderRank[a.status] - orderRank[b.status] || a.exerciseName.localeCompare(b.exerciseName));
+
+  return {
+    monday,
+    sunday,
+    mondayStr,
+    sundayStr,
+    dateRangeLabel,
+    days,
+    plannedDaysCount,
+    completedPlannedCount,
+    extraWorkoutsCount,
+    totalSessions,
+    totalSets,
+    totalVolumeKg,
+    totalDurationMinutes,
+    totalExercises: uniqueWeekExercises.size,
+    comparisons,
+    countsByStatus,
+  };
+}
+
+/**
+ * Finds the most recent local YYYY-MM-DD workout date with >= 1 logged set.
+ */
+export async function findLatestWorkoutDate(
+  userId: string,
+  beforeDateStr?: string
+): Promise<string | null> {
+  if (!userId) return null;
+  try {
+    let query = supabase
+      .from('workout_logs')
+      .select('id,start_time,workout_log_sets(id)')
+      .eq('user_id', userId)
+      .order('start_time', { ascending: false })
+      .limit(20);
+
+    if (beforeDateStr) {
+      const [y, m, d] = beforeDateStr.split('-').map(Number);
+      const pad = new Date(y, (m || 1) - 1, (d || 1) + 1);
+      query = query.lte('start_time', `${formatDateKey(pad)}T23:59:59.999Z`);
+    }
+
+    const { data, error } = await query;
+    if (error || !data) return null;
+
+    for (const log of data as any[]) {
+      if (!log?.start_time) continue;
+      if (!Array.isArray(log.workout_log_sets) || log.workout_log_sets.length === 0) continue;
+      const dk = formatDateKey(new Date(log.start_time));
+      if (!beforeDateStr || dk <= beforeDateStr) {
+        return dk;
+      }
+    }
+    return null;
+  } catch (err) {
+    console.error('Error finding latest workout date:', err);
+    return null;
+  }
+}
+
+/**
+ * Loads Workout Activity V2 with single batched historical lookback for "vs. Last Performed Session".
+ */
+export async function fetchWeeklyWorkoutActivityV2(
+  userId: string,
+  weekRefDate: Date,
+  clockNow: Date
+): Promise<WorkoutWeekActivityV2> {
+  const { days: weekDays, sunday } = getWeekBoundaries(weekRefDate);
+  const paddedEnd = new Date(sunday.getFullYear(), sunday.getMonth(), sunday.getDate() + 1);
+
+  const [logsRes, masterMap, templateVersions, tmplRes] = await Promise.all([
+    supabase
+      .from('workout_logs')
+      .select(`
+        *,
+        workout_log_sets (
+          id,
+          exercise_id,
+          exercise_name,
+          set_number,
+          weight_kg,
+          reps_completed,
+          duration_seconds
+        )
+      `)
+      .eq('user_id', userId)
+      .lte('start_time', `${formatDateKey(paddedEnd)}T23:59:59.999Z`)
+      .order('start_time', { ascending: false })
+      .limit(90),
+    fetchMasterExercisesMap(),
+    getUserTemplateVersions(userId),
+    supabase
+      .from('workout_templates')
+      .select('id, workout_template_days(id, day_name, is_enabled, workout_template_exercises(*, master_exercises(*)))')
+      .eq('user_id', userId)
+      .is('deleted_at', null)
+      .order('created_at', { ascending: false })
+      .limit(1),
+  ]);
+
+  const allCandidateLogs = (logsRes?.data || []) as any[];
+  const fallbackTemplateDays = tmplRes?.data?.[0]?.workout_template_days || [];
+
+  return buildWeeklyWorkoutActivityV2FromData({
+    weekDays,
+    allCandidateLogs,
+    clockNow,
+    masterMap,
+    templateVersions,
+    userId,
+    fallbackTemplateDays,
+  });
+}
+
+/**
+ * Pure builder for Tab 2 ("Exercise Progress & Focus") across historical workout logs.
+ */
+export function buildExerciseFocusCatalog(
+  logs: any[],
+  masterMap: Record<string, MasterExercise> = {}
+): ExerciseFocusSeries[] {
+  const validLogs = (logs || [])
+    .filter((l) => Boolean(l?.start_time) && Array.isArray(l?.workout_log_sets) && l.workout_log_sets.length > 0)
+    .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime());
+
+  const byKey: Record<
+    string,
+    {
+      exerciseId: string;
+      exerciseName: string;
+      category: string;
+      rawSessions: { dateStr: string; workoutLabel: string; sets: any[] }[];
+    }
+  > = {};
+
+  validLogs.forEach((log) => {
+    const dateStr = formatDateKey(new Date(log.start_time));
+    const workoutLabel = log.day_name || log.template_name || 'Workout';
+    const perLog: Record<string, { exerciseId: string; exerciseName: string; sets: any[] }> = {};
+
+    (log.workout_log_sets || []).forEach((s: any) => {
+      const exId = s?.exercise_id || '';
+      const masterEx =
+        masterMap[exId] || (s?.exercise_name ? masterMap[s.exercise_name.toLowerCase().trim()] : undefined);
+      const displayName = s?.exercise_name || masterEx?.exercise_name || 'Exercise';
+      const key = getExerciseNormalizedKey(exId, displayName);
+      if (!perLog[key]) {
+        perLog[key] = { exerciseId: exId, exerciseName: displayName, sets: [] };
+      }
+      perLog[key].sets.push(s);
+    });
+
+    Object.entries(perLog).forEach(([key, grp]) => {
+      const masterEx =
+        masterMap[grp.exerciseId] || masterMap[grp.exerciseName.toLowerCase().trim()];
+      if (!byKey[key]) {
+        byKey[key] = {
+          exerciseId: grp.exerciseId,
+          exerciseName: grp.exerciseName,
+          category: masterEx?.exercise_category || 'Strength',
+          rawSessions: [],
+        };
+      }
+      byKey[key].rawSessions.push({ dateStr, workoutLabel, sets: grp.sets });
+    });
+  });
+
+  const series: ExerciseFocusSeries[] = [];
+
+  Object.entries(byKey).forEach(([key, grp]) => {
+    const allSets = grp.rawSessions.flatMap((s) => s.sets);
+    const masterEx = masterMap[grp.exerciseId] || masterMap[grp.exerciseName.toLowerCase().trim()];
+    const { trackingType, modality } = resolveExerciseModality(allSets, [], masterEx);
+    const isWeighted = modality === 'weighted';
+
+    const points: ExerciseTimelinePoint[] = grp.rawSessions.map((sess) => {
+      const bestWeightKg = sess.sets.reduce((m, s) => Math.max(m, Number(s?.weight_kg) || 0), 0);
+      const totalVolumeKg = computeSetsVolumeKg(sess.sets);
+      const totalReps = sess.sets.reduce((sum, s) => sum + (Number(s?.reps_completed) || 0), 0);
+      const totalSeconds = sess.sets.reduce((sum, s) => sum + (Number(s?.duration_seconds) || 0), 0);
+      const score = Math.round(calculateExercisePerformanceScore(sess.sets, trackingType, isWeighted) * 10) / 10;
+
+      return {
+        dateStr: sess.dateStr,
+        workoutLabel: sess.workoutLabel,
+        setsCount: sess.sets.length,
+        bestWeightKg,
+        totalVolumeKg,
+        totalReps,
+        totalSeconds,
+        score,
+        summaryText: formatSetsSummary(sess.sets, trackingType, isWeighted),
+        sets: toSetDataItems(sess.sets),
+      };
+    });
+
+    if (points.length === 0) return;
+
+    const prValue =
+      modality === 'weighted'
+        ? points.reduce((m, p) => Math.max(m, p.bestWeightKg), 0)
+        : modality === 'timed'
+        ? points.reduce((m, p) => Math.max(m, p.totalSeconds), 0)
+        : points.reduce((m, p) => Math.max(m, p.totalReps), 0);
+
+    const prLabel =
+      modality === 'weighted'
+        ? `${prValue} kg peak`
+        : modality === 'timed'
+        ? `${prValue}s total`
+        : `${prValue} reps/session`;
+
+    const latest = points[points.length - 1];
+    const prev = points.length >= 2 ? points[points.length - 2] : null;
+    const deltaVsPreviousPct =
+      prev && prev.score > 0 ? Math.round(((latest.score - prev.score) / prev.score) * 100) : null;
+
+    series.push({
+      exerciseKey: key,
+      exerciseId: grp.exerciseId,
+      exerciseName: grp.exerciseName,
+      category: grp.category,
+      trackingType,
+      modality,
+      sessionsCount: points.length,
+      latestDateStr: latest.dateStr,
+      prValue,
+      prLabel,
+      latestSummary: latest.summaryText,
+      deltaVsPreviousPct,
+      points,
+    });
+  });
+
+  series.sort((a, b) => b.sessionsCount - a.sessionsCount || b.latestDateStr.localeCompare(a.latestDateStr));
+  return series;
+}
+
+export async function fetchAllExerciseFocusSeries(userId: string): Promise<ExerciseFocusSeries[]> {
+  if (!userId) return [];
+  const [logsRes, masterMap] = await Promise.all([
+    supabase
+      .from('workout_logs')
+      .select(`
+        id,
+        start_time,
+        day_name,
+        template_name,
+        workout_log_sets (
+          id,
+          exercise_id,
+          exercise_name,
+          set_number,
+          weight_kg,
+          reps_completed,
+          duration_seconds
+        )
+      `)
+      .eq('user_id', userId)
+      .order('start_time', { ascending: false })
+      .limit(120),
+    fetchMasterExercisesMap(),
+  ]);
+
+  return buildExerciseFocusCatalog((logsRes?.data || []) as any[], masterMap);
+}
+
 /**
  * Save an Extra Workout session without touching user templates.
  */
