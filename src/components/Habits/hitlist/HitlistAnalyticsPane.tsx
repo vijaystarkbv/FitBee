@@ -11,6 +11,7 @@ import { MonthlyHabitAnalytics } from './hitlistTypes';
 import { BotanicalHeatmapCalendar } from './BotanicalHeatmapCalendar';
 import { DayInspectorPanel } from './DayInspectorPanel';
 import { MonthlyDailyBarChart } from './MonthlyDailyBarChart';
+import { CheckSquareIcon, FlameIcon, StopwatchIcon } from '../icons/HabitsIcons';
 
 interface HitlistAnalyticsPaneProps {
   userId: string;
@@ -120,7 +121,11 @@ export const HitlistAnalyticsPane: React.FC<HitlistAnalyticsPaneProps> = ({
                 className={`hitlist-habit-tab${active ? ' hitlist-habit-tab--active' : ''}`}
                 onClick={() => onSelectFocusedHabit(h.id)}
               >
-                <span>{h.type === 'DURATION' ? '⏱️' : '✓'}</span>
+                {h.type === 'DURATION' ? (
+                  <StopwatchIcon size={14} />
+                ) : (
+                  <CheckSquareIcon size={14} />
+                )}
                 <span>{h.name}</span>
               </button>
             );
@@ -139,8 +144,9 @@ export const HitlistAnalyticsPane: React.FC<HitlistAnalyticsPaneProps> = ({
         <div className="hitlist-kpi-grid">
           <div className="hitlist-kpi-card">
             <span className="hitlist-kpi-label">Goal Streak</span>
-            <span className="hitlist-kpi-val">
-              🔥 {analytics.kpis.goalStreak} day{analytics.kpis.goalStreak === 1 ? '' : 's'}
+            <span className="hitlist-kpi-val" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <FlameIcon size={18} style={{ color: 'var(--fb-warning)' }} />
+              {analytics.kpis.goalStreak} day{analytics.kpis.goalStreak === 1 ? '' : 's'}
             </span>
             <span className="hitlist-kpi-sub">100% daily goal</span>
           </div>

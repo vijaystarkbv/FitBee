@@ -9,6 +9,7 @@ import {
 } from '../../../services/habitService';
 import { DayAnalyticsCell } from './hitlistTypes';
 import { SessionEditorModal } from './SessionEditorModal';
+import { CheckIcon, PencilIcon, TrashIcon } from '../icons/HabitsIcons';
 
 interface DayInspectorPanelProps {
   userId: string;
@@ -141,7 +142,16 @@ export const DayInspectorPanel: React.FC<DayInspectorPanelProps> = ({
                 : '1px solid var(--fb-border)',
             }}
           >
-            {isTimed ? `${pct}% of goal` : isCompleted ? '✓ Done' : 'Missed'}
+            {isTimed ? (
+              `${pct}% of goal`
+            ) : isCompleted ? (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                <CheckIcon size={12} />
+                Done
+              </span>
+            ) : (
+              'Missed'
+            )}
           </span>
 
           {isTimed && !dayCell.isFuture && (
@@ -271,34 +281,40 @@ export const DayInspectorPanel: React.FC<DayInspectorPanelProps> = ({
                         setEditorOpen(true);
                       }}
                       title="Edit session"
+                      aria-label="Edit session"
                       style={{
                         border: 'none',
                         background: 'transparent',
                         color: 'var(--fb-text-secondary)',
                         cursor: 'pointer',
-                        padding: '4px 6px',
-                        fontSize: 12,
+                        padding: '5px',
                         borderRadius: 6,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
-                      ✎
+                      <PencilIcon size={14} />
                     </button>
                     <button
                       type="button"
                       disabled={busyId === s.id}
                       onClick={() => void handleDeleteSession(s)}
                       title="Delete session"
+                      aria-label="Delete session"
                       style={{
                         border: 'none',
                         background: 'transparent',
                         color: 'var(--fb-danger-text)',
                         cursor: 'pointer',
-                        padding: '4px 6px',
-                        fontSize: 12,
+                        padding: '5px',
                         borderRadius: 6,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                       }}
                     >
-                      🗑
+                      <TrashIcon size={14} />
                     </button>
                   </div>
                 </div>

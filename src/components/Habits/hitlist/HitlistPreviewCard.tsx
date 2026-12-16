@@ -9,6 +9,7 @@ import { formatDateKey } from '../../../services/streakService';
 import { SevenDayRhythmPoint } from './hitlistTypes';
 import { useActiveTimerController } from './useActiveTimerController';
 import { formatTimerClock } from './TodayFocusRail';
+import { CheckIcon, PauseIcon, PlayIcon, StopIcon } from '../icons/HabitsIcons';
 import './dailyHitlist.css';
 
 interface HitlistPreviewCardProps {
@@ -172,7 +173,16 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
                 fontWeight: 750,
               }}
             >
-              {habits.length === 0 ? '+ Create' : allDone ? '✓ Done' : 'Open →'}
+              {habits.length === 0 ? (
+                '+ Create'
+              ) : allDone ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                  <CheckIcon size={12} />
+                  Done
+                </span>
+              ) : (
+                'Open →'
+              )}
             </span>
           </div>
         </div>
@@ -248,9 +258,13 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
                               fontSize: 12,
                               fontWeight: 750,
                               cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
                             }}
                           >
-                            ▶ Start
+                            <PlayIcon size={11} />
+                            <span>Start</span>
                           </button>
                         ) : (
                           <>
@@ -259,6 +273,7 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
                               onClick={() =>
                                 activeTimer?.status === 'running' ? void handlePause() : void handleResume()
                               }
+                              aria-label={activeTimer?.status === 'running' ? 'Pause session' : 'Resume session'}
                               style={{
                                 padding: '6px 10px',
                                 borderRadius: 9,
@@ -268,9 +283,12 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
                                 fontSize: 12,
                                 fontWeight: 700,
                                 cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
                               }}
                             >
-                              {activeTimer?.status === 'running' ? '⏸' : '▶'}
+                              {activeTimer?.status === 'running' ? <PauseIcon size={12} /> : <PlayIcon size={12} />}
                             </button>
                             <button
                               type="button"
@@ -284,9 +302,13 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
                                 fontSize: 12,
                                 fontWeight: 700,
                                 cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 5,
                               }}
                             >
-                              ⏹ Stop
+                              <StopIcon size={11} />
+                              <span>Stop</span>
                             </button>
                           </>
                         )}
@@ -307,9 +329,19 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
                           fontSize: 12,
                           fontWeight: 700,
                           cursor: 'pointer',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
                         }}
                       >
-                        {isDone ? '✓ Done' : 'Check'}
+                        {isDone ? (
+                          <>
+                            <CheckIcon size={12} />
+                            <span>Done</span>
+                          </>
+                        ) : (
+                          'Check'
+                        )}
                       </button>
                     )}
                   </div>

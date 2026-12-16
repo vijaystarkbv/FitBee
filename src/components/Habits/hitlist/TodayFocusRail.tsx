@@ -9,6 +9,18 @@ import {
 import { FocusPacerPreset } from './hitlistTypes';
 import { ActiveTimerState } from './useActiveTimerController';
 import { SessionEditorModal } from './SessionEditorModal';
+import {
+  CheckIcon,
+  CheckSquareIcon,
+  FlameIcon,
+  PauseIcon,
+  PencilIcon,
+  PlayIcon,
+  StopIcon,
+  StopwatchIcon,
+  TargetIcon,
+  TrashIcon,
+} from '../icons/HabitsIcons';
 
 export function formatTimerClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -135,8 +147,8 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
             {/* Card Header */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <span style={{ fontSize: 17, color: 'var(--fb-accent-text)' }}>
-                  {isTimed ? '⏱️' : '✓'}
+                <span style={{ color: 'var(--fb-accent-text)', display: 'inline-flex', alignItems: 'center' }}>
+                  {isTimed ? <StopwatchIcon size={18} /> : <CheckSquareIcon size={18} />}
                 </span>
                 <div style={{ minWidth: 0 }}>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 750, color: 'var(--fb-text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -159,9 +171,13 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                     background: streakDays > 0 ? 'var(--fb-streak-soft)' : 'var(--fb-surface-subtle)',
                     color: streakDays > 0 ? 'var(--fb-streak)' : 'var(--fb-text-muted)',
                     border: streakDays > 0 ? '1px solid var(--fb-accent-soft-border)' : '1px solid var(--fb-border)',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
                   }}
                 >
-                  🔥 {streakDays}d
+                  <FlameIcon size={13} />
+                  {streakDays}d
                 </span>
 
                 <button
@@ -171,16 +187,18 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                     onEditHabit(habit);
                   }}
                   title="Edit Habit"
+                  aria-label="Edit Habit"
                   style={{
                     background: 'none',
                     border: 'none',
                     cursor: 'pointer',
                     padding: 4,
                     color: 'var(--fb-text-muted)',
-                    fontSize: 14,
+                    display: 'inline-flex',
+                    alignItems: 'center',
                   }}
                 >
-                  ✏️
+                  <PencilIcon size={15} />
                 </button>
               </div>
             </div>
@@ -221,7 +239,7 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                     fontWeight: 800,
                   }}
                 >
-                  {isTargetReached ? '✓' : ''}
+                  {isTargetReached ? <CheckIcon size={13} /> : null}
                 </div>
                 <span
                   style={{
@@ -323,16 +341,50 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                   </div>
 
                   {/* Status Pill */}
-                  <span style={{ fontSize: 11, fontWeight: 750, letterSpacing: '0.04em', color: isOvertimePacer ? 'var(--fb-success-text)' : isThisActive && activeTimer?.status === 'paused' ? 'var(--fb-warning-text)' : 'var(--fb-accent-text)' }}>
-                    {isThisActive
-                      ? isOvertimePacer && pacerSeconds
-                        ? `🎯 ${pacerPreset}M BLOCK DONE · +${formatTimerClock(liveSec - pacerSeconds)}`
-                        : activeTimer?.status === 'running'
-                        ? pacerPreset
-                          ? `● ${pacerPreset}M PACER ACTIVE`
-                          : '● SESSION RUNNING'
-                        : '⏸ PAUSED'
-                      : 'FOCUS TIMER READY'}
+                  <span
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 750,
+                      letterSpacing: '0.04em',
+                      color: isOvertimePacer
+                        ? 'var(--fb-success-text)'
+                        : isThisActive && activeTimer?.status === 'paused'
+                        ? 'var(--fb-warning-text)'
+                        : 'var(--fb-accent-text)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                    }}
+                  >
+                    {isThisActive ? (
+                      isOvertimePacer && pacerSeconds ? (
+                        <>
+                          <TargetIcon size={13} />
+                          <span>
+                            {pacerPreset}M BLOCK DONE · +{formatTimerClock(liveSec - pacerSeconds)}
+                          </span>
+                        </>
+                      ) : activeTimer?.status === 'running' ? (
+                        <>
+                          <span
+                            style={{
+                              width: 7,
+                              height: 7,
+                              borderRadius: '50%',
+                              backgroundColor: 'var(--fb-accent)',
+                            }}
+                          />
+                          <span>{pacerPreset ? `${pacerPreset}M PACER ACTIVE` : 'SESSION RUNNING'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <PauseIcon size={11} />
+                          <span>PAUSED</span>
+                        </>
+                      )
+                    ) : (
+                      'FOCUS TIMER READY'
+                    )}
                   </span>
 
                   {/* Clock */}
@@ -440,9 +492,14 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                             fontSize: 13,
                             fontWeight: 750,
                             cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 6,
                           }}
                         >
-                          ▶ Start Session
+                          <PlayIcon size={13} />
+                          <span>Start Session</span>
                         </button>
                       ) : (
                         <>
@@ -460,9 +517,14 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                                 fontSize: 13,
                                 fontWeight: 700,
                                 cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6,
                               }}
                             >
-                              ⏸ Pause
+                              <PauseIcon size={13} />
+                              <span>Pause</span>
                             </button>
                           ) : (
                             <button
@@ -478,9 +540,14 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                                 fontSize: 13,
                                 fontWeight: 700,
                                 cursor: 'pointer',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 6,
                               }}
                             >
-                              ▶ Resume
+                              <PlayIcon size={13} />
+                              <span>Resume</span>
                             </button>
                           )}
 
@@ -497,9 +564,20 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                               fontSize: 13,
                               fontWeight: 700,
                               cursor: 'pointer',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 6,
                             }}
                           >
-                            {isStoppingHabitId === habit.id ? '...' : '⏹ Stop'}
+                            {isStoppingHabitId === habit.id ? (
+                              <span>Saving...</span>
+                            ) : (
+                              <>
+                                <StopIcon size={12} />
+                                <span>Stop</span>
+                              </>
+                            )}
                           </button>
                         </>
                       )}
@@ -562,9 +640,10 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                               setManualEditorHabit(habit);
                             }}
                             title="Edit session"
-                            style={{ border: 'none', background: 'transparent', color: 'var(--fb-text-secondary)', cursor: 'pointer', padding: '3px 5px', fontSize: 12 }}
+                            aria-label="Edit session"
+                            style={{ border: 'none', background: 'transparent', color: 'var(--fb-text-secondary)', cursor: 'pointer', padding: '4px 5px', display: 'inline-flex', alignItems: 'center' }}
                           >
-                            ✎
+                            <PencilIcon size={13} />
                           </button>
                           <button
                             type="button"
@@ -578,9 +657,10 @@ export const TodayFocusRail: React.FC<TodayFocusRailProps> = ({
                               onSessionsMutated();
                             }}
                             title="Delete session"
-                            style={{ border: 'none', background: 'transparent', color: 'var(--fb-danger-text)', cursor: 'pointer', padding: '3px 5px', fontSize: 12 }}
+                            aria-label="Delete session"
+                            style={{ border: 'none', background: 'transparent', color: 'var(--fb-danger-text)', cursor: 'pointer', padding: '4px 5px', display: 'inline-flex', alignItems: 'center' }}
                           >
-                            🗑
+                            <TrashIcon size={13} />
                           </button>
                         </div>
                       </div>
