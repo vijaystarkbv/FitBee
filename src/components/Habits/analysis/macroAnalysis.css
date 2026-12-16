@@ -235,7 +235,24 @@
   background: var(--fb-surface-2);
   border: 1px solid var(--fb-border);
   border-radius: 16px;
-  padding: 14px 14px 12px;
+  padding: 12px 14px 10px;
+}
+
+.fb-chart-svg-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.fb-chart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 185px;
+  display: block;
+  user-select: none;
+}
+
+.fb-chart-svg.is-compact {
+  max-height: 155px;
 }
 
 .fb-chart-readout {

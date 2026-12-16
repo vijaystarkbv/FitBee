@@ -30,6 +30,10 @@
   --fb-accent-soft: #DCE9DF;
   --fb-accent-soft-border: #BED6C4;
   --fb-accent-text: #294A3C;
+  --fb-primary: #457860;
+  --fb-primary-soft: #DCE9DF;
+  --fb-text-on-primary: #FFFFFF;
+  --fb-surface-muted: #E1EAE2;
 
   /* Borders */
   --fb-border: #E0E9E1;
@@ -190,6 +194,10 @@
   --fb-accent-soft: #243E33;
   --fb-accent-soft-border: #365A4B;
   --fb-accent-text: #A5DFBF;
+  --fb-primary: #84C8A2;
+  --fb-primary-soft: #243E33;
+  --fb-text-on-primary: #0E1C15;
+  --fb-surface-muted: #26382F;
 
   /* Borders */
   --fb-border: #2D3F36;

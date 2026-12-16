@@ -29,7 +29,7 @@ function formatMetricValue(val: number, metric: WorkoutChartMetric): string {
 function getBarFill(day: WorkoutDayActivityBar): string {
   if (day.status === 'EXTRA') return 'var(--fb-info)';
   if (day.isPartiallyCompleted) return 'var(--fb-warning)';
-  if (day.setsCount > 0) return 'var(--fb-primary)';
+  if (day.setsCount > 0) return 'var(--fb-accent)';
   return 'var(--fb-border)';
 }
 
@@ -99,17 +99,17 @@ export const WorkoutBarChart: React.FC<WorkoutBarChartProps> = ({
   const stepRound = metric === 'volume' ? 200 : metric === 'duration' ? 10 : 4;
   const yMax = Math.ceil((rawMax * 1.15) / stepRound) * stepRound;
 
-  const width = 640;
-  const height = 220;
-  const padLeft = metric === 'volume' ? 48 : 36;
-  const padRight = 14;
-  const padTop = 20;
-  const padBottom = 28;
+  const width = 760;
+  const height = 160;
+  const padLeft = metric === 'volume' ? 48 : 38;
+  const padRight = 16;
+  const padTop = 18;
+  const padBottom = 26;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
 
   const slotW = days.length > 0 ? chartW / days.length : chartW;
-  const barW = Math.max(20, Math.min(38, slotW * 0.54));
+  const barW = Math.max(20, Math.min(34, slotW * 0.42));
 
   const yForValue = (val: number) => {
     const clamped = Math.max(0, Math.min(val, yMax));
@@ -168,10 +168,10 @@ export const WorkoutBarChart: React.FC<WorkoutBarChartProps> = ({
       </div>
 
       {/* SVG Bar Chart */}
-      <div style={{ width: '100%', overflow: 'hidden' }}>
+      <div className="fb-chart-svg-wrap">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', height: 'auto', display: 'block', userSelect: 'none' }}
+          className="fb-chart-svg"
           role="img"
           aria-label="Weekly workout bar chart"
         >
@@ -212,22 +212,41 @@ export const WorkoutBarChart: React.FC<WorkoutBarChartProps> = ({
                 y1={avgY}
                 x2={width - padRight}
                 y2={avgY}
-                stroke="var(--fb-primary)"
+                stroke="var(--fb-accent)"
                 strokeWidth={1.25}
                 strokeDasharray="5 4"
                 opacity={0.75}
               />
-              <text
-                x={width - padRight - 4}
-                y={Math.max(13, avgY - 6)}
-                textAnchor="end"
-                fontSize={9.5}
-                fontWeight={700}
-                fill="var(--fb-primary)"
-                style={{ fontVariantNumeric: 'tabular-nums' }}
-              >
-                Avg {formatMetricValue(avgActiveVal, metric)}
-              </text>
+              {(() => {
+                const avgText = `Avg ${formatMetricValue(avgActiveVal, metric)}`;
+                const pillW = Math.min(140, avgText.length * 6.5 + 14);
+                const pillY = Math.max(3, avgY - 17);
+                return (
+                  <>
+                    <rect
+                      x={width - padRight - pillW}
+                      y={pillY}
+                      width={pillW}
+                      height={16}
+                      rx={5}
+                      fill="var(--fb-surface)"
+                      stroke="var(--fb-border-strong, var(--fb-border))"
+                      strokeWidth={0.9}
+                    />
+                    <text
+                      x={width - padRight - 7}
+                      y={pillY + 11}
+                      textAnchor="end"
+                      fontSize={9.5}
+                      fontWeight={700}
+                      fill="var(--fb-accent-text, var(--fb-accent))"
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                    >
+                      {avgText}
+                    </text>
+                  </>
+                );
+              })()}
             </g>
           )}
 
@@ -258,18 +277,6 @@ export const WorkoutBarChart: React.FC<WorkoutBarChartProps> = ({
               >
                 <rect x={padLeft + idx * slotW} y={padTop} width={slotW} height={chartH + padBottom} fill="transparent" />
 
-                {isSelected && (
-                  <rect
-                    x={x - 3}
-                    y={padTop + 2}
-                    width={barW + 6}
-                    height={chartH}
-                    rx={7}
-                    fill="var(--fb-primary-soft)"
-                    opacity={0.75}
-                  />
-                )}
-
                 {hasActivity ? (
                   <>
                     <rect
@@ -279,19 +286,8 @@ export const WorkoutBarChart: React.FC<WorkoutBarChartProps> = ({
                       height={barH}
                       rx={5}
                       fill={getBarFill(day)}
+                      opacity={!activeDay || isSelected ? 1 : 0.72}
                     />
-                    {isSelected && (
-                      <rect
-                        x={x - 0.5}
-                        y={topY - 0.5}
-                        width={barW + 1}
-                        height={barH + 1}
-                        rx={5}
-                        fill="none"
-                        stroke="var(--fb-text)"
-                        strokeWidth={1.3}
-                      />
-                    )}
                     <text
                       x={cx}
                       y={Math.max(12, topY - 5)}
@@ -305,26 +301,57 @@ export const WorkoutBarChart: React.FC<WorkoutBarChartProps> = ({
                     </text>
                   </>
                 ) : (
-                  <>
-                    <rect
-                      x={x}
-                      y={baseZeroY - 3}
-                      width={barW}
-                      height={3}
-                      rx={1.5}
-                      fill={day.status === 'MISSED' ? 'var(--fb-danger)' : 'var(--fb-border)'}
-                      opacity={day.status === 'MISSED' ? 0.75 : day.isFuture ? 0.35 : 0.75}
-                    />
-                  </>
+                  <rect
+                    x={x}
+                    y={baseZeroY - 3}
+                    width={barW}
+                    height={3}
+                    rx={1.5}
+                    fill={
+                      day.status === 'MISSED'
+                        ? 'var(--fb-danger)'
+                        : isSelected
+                        ? 'var(--fb-accent)'
+                        : 'var(--fb-border-strong, var(--fb-border))'
+                    }
+                    opacity={
+                      day.status === 'MISSED'
+                        ? 0.8
+                        : isSelected
+                        ? 0.85
+                        : day.isFuture
+                        ? 0.3
+                        : 0.65
+                    }
+                  />
+                )}
+
+                {isSelected && (
+                  <rect
+                    x={cx - 17}
+                    y={height - 20}
+                    width={34}
+                    height={16}
+                    rx={8}
+                    fill="var(--fb-accent-soft)"
+                    stroke="var(--fb-accent-soft-border)"
+                    strokeWidth={0.9}
+                  />
                 )}
 
                 <text
                   x={cx}
-                  y={height - 8}
+                  y={height - 8.5}
                   textAnchor="middle"
-                  fontSize={11}
+                  fontSize={10.5}
                   fontWeight={isSelected || day.isToday ? 800 : 600}
-                  fill={isSelected ? 'var(--fb-primary)' : day.isToday ? 'var(--fb-text)' : 'var(--fb-text-muted)'}
+                  fill={
+                    isSelected
+                      ? 'var(--fb-accent-text, var(--fb-accent))'
+                      : day.isToday
+                      ? 'var(--fb-text)'
+                      : 'var(--fb-text-muted)'
+                  }
                 >
                   {day.shortLabel}
                 </text>

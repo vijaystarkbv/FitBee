@@ -620,12 +620,33 @@ export function formatSetsSummary(
   }
 
   if (isWeighted) {
-    const weights = sets.map((s) => Number(s.weight_kg) || 0).filter((w) => w > 0);
-    const avgWeight = weights.length > 0 ? Math.round((weights.reduce((a, b) => a + b, 0) / weights.length) * 10) / 10 : 0;
-    const reps = sets.map((s) => Number(s.reps_completed) || 0).filter((r) => r > 0);
-    const avgReps = reps.length > 0 ? Math.round(reps.reduce((a, b) => a + b, 0) / reps.length) : 0;
-    if (avgWeight > 0) {
-      return `${avgWeight} kg · ${setCount} sets · ${avgReps} reps`;
+    const allWeights = sets.map((s) => Number(s.weight_kg) || 0);
+    const positiveWeights = allWeights.filter((w) => w > 0);
+    const allReps = sets.map((s) => Number(s.reps_completed) || 0);
+    const avgReps =
+      allReps.length > 0
+        ? Math.round(allReps.reduce((a, b) => a + b, 0) / allReps.length)
+        : 0;
+
+    if (positiveWeights.length > 0) {
+      const minPos = Math.min(...positiveWeights);
+      const maxPos = Math.max(...positiveWeights);
+      const hasZeroWeightSet = positiveWeights.length < sets.length;
+      const uniformReps = allReps.every((r) => r === allReps[0]);
+
+      if (!hasZeroWeightSet && maxPos - minPos < 0.05 && uniformReps) {
+        return `${Math.round(minPos * 10) / 10} kg · ${setCount} sets · ${avgReps} reps`;
+      }
+
+      if (sets.length <= 4) {
+        return sets
+          .map((s) => `${Math.round((Number(s.weight_kg) || 0) * 10) / 10}kg×${Number(s.reps_completed) || 0}`)
+          .join(' · ');
+      }
+
+      const avgWeight =
+        Math.round((positiveWeights.reduce((a, b) => a + b, 0) / positiveWeights.length) * 10) / 10;
+      return `${avgWeight} kg (${positiveWeights.length}/${setCount} weighted) · ${avgReps} reps`;
     }
   }
 

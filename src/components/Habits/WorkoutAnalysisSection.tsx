@@ -19,7 +19,6 @@ import {
   CalendarIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  DumbbellIcon,
   PlusIcon,
   TargetIcon,
   TrendDownIcon,
@@ -425,13 +424,6 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      {comp.currentVolumeKg > 0 && (
-                        <span className="fb-macro-chip">
-                          <DumbbellIcon size={12} style={{ color: 'var(--fb-primary)' }} />
-                          {comp.currentVolumeKg.toLocaleString()} kg
-                        </span>
-                      )}
-
                       <span
                         style={{
                           display: 'inline-flex',

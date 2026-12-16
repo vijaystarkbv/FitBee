@@ -921,7 +921,7 @@ export const WorkoutUnifiedWorkspace: React.FC<WorkoutUnifiedWorkspaceProps> = (
                             ? 'Total Hold Time (sec) — Recent Sessions'
                             : 'Total Reps per Session — Recent Sessions'}
                         </div>
-                        <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+                        <svg viewBox={`0 0 ${w} ${h}`} style={{ width: '100%', height: 'auto', maxHeight: 165, display: 'block' }}>
                           <line x1={pL} y1={pT} x2={w - pR} y2={pT} stroke="var(--fb-border)" strokeDasharray="2 4" />
                           <line
                             x1={pL}

@@ -46,19 +46,19 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
   const rawMax = Math.max(maxDayKcal, baselineCalories, 1600);
   const yMax = Math.ceil((rawMax * 1.12) / 200) * 200;
 
-  const width = 640;
-  const height = compact ? 185 : 228;
-  const padLeft = 44;
-  const padRight = 14;
-  const padTop = 20;
-  const padBottom = 28;
+  const width = 760;
+  const height = compact ? 140 : 165;
+  const padLeft = 46;
+  const padRight = 16;
+  const padTop = 18;
+  const padBottom = 26;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
 
   const slotW = days.length > 0 ? chartW / days.length : chartW;
   const barW = compact
-    ? Math.max(6, Math.min(13, slotW * 0.68))
-    : Math.max(20, Math.min(38, slotW * 0.56));
+    ? Math.max(6, Math.min(13, slotW * 0.65))
+    : Math.max(20, Math.min(34, slotW * 0.42));
 
   const yForKcal = (kcal: number) => {
     const clamped = Math.max(0, Math.min(kcal, yMax));
@@ -91,10 +91,10 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
 
   return (
     <div className="fb-chart-shell">
-      <div style={{ width: '100%', overflow: 'hidden' }}>
+      <div className="fb-chart-svg-wrap">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          style={{ width: '100%', height: 'auto', display: 'block', userSelect: 'none' }}
+          className={`fb-chart-svg ${compact ? 'is-compact' : ''}`}
           role="img"
           aria-label="Stacked daily macronutrient calorie chart"
         >
@@ -136,28 +136,28 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                 y1={baselineY}
                 x2={width - padRight}
                 y2={baselineY}
-                stroke="var(--fb-primary)"
+                stroke="var(--fb-accent)"
                 strokeWidth={1.35}
                 strokeDasharray="5 4"
                 opacity={0.85}
               />
               <rect
-                x={width - padRight - Math.min(170, baselineLabel.length * 6.2 + 12)}
-                y={Math.max(4, baselineY - 17)}
-                width={Math.min(170, baselineLabel.length * 6.2 + 12)}
-                height={15}
+                x={width - padRight - Math.min(176, baselineLabel.length * 6.4 + 14)}
+                y={Math.max(3, baselineY - 17)}
+                width={Math.min(176, baselineLabel.length * 6.4 + 14)}
+                height={16}
                 rx={5}
                 fill="var(--fb-surface)"
-                stroke="var(--fb-border)"
-                strokeWidth={0.8}
+                stroke="var(--fb-border-strong, var(--fb-border))"
+                strokeWidth={0.9}
               />
               <text
-                x={width - padRight - 6}
-                y={Math.max(14.5, baselineY - 6.5)}
+                x={width - padRight - 7}
+                y={Math.max(14, baselineY - 6)}
                 textAnchor="end"
                 fontSize={9.5}
                 fontWeight={700}
-                fill="var(--fb-primary)"
+                fill="var(--fb-accent-text, var(--fb-accent))"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
               >
                 {baselineLabel}
@@ -216,19 +216,6 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                 {/* Invisible wider hit target */}
                 <rect x={padLeft + idx * slotW} y={padTop} width={slotW} height={chartH + padBottom} fill="transparent" />
 
-                {/* Selection highlight halo */}
-                {isSelected && (
-                  <rect
-                    x={x - 3}
-                    y={padTop + 2}
-                    width={barW + 6}
-                    height={chartH}
-                    rx={compact ? 4 : 7}
-                    fill="var(--fb-primary-soft)"
-                    opacity={0.75}
-                  />
-                )}
-
                 {day.isLogged && totalH > 0 ? (
                   <>
                     <defs>
@@ -242,7 +229,7 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                         />
                       </clipPath>
                     </defs>
-                    <g clipPath={`url(#${clipId})`}>
+                    <g clipPath={`url(#${clipId})`} opacity={!activeDay || isSelected ? 1 : 0.72}>
                       {uH > 0 ? (
                         <rect x={x} y={topY} width={barW} height={uH} fill="var(--fb-macro-cal)" />
                       ) : (
@@ -253,18 +240,6 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                         </>
                       )}
                     </g>
-                    {isSelected && (
-                      <rect
-                        x={x - 0.5}
-                        y={topY - 0.5}
-                        width={barW + 1}
-                        height={totalH + 1}
-                        rx={compact ? 3 : 5}
-                        fill="none"
-                        stroke="var(--fb-text)"
-                        strokeWidth={1.3}
-                      />
-                    )}
                   </>
                 ) : (
                   /* Unlogged or 0-kcal shell day: clean muted tick on baseline */
@@ -274,8 +249,8 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                     width={barW}
                     height={3}
                     rx={1.5}
-                    fill="var(--fb-border)"
-                    opacity={day.isFuture ? 0.35 : 0.75}
+                    fill={isSelected ? 'var(--fb-accent)' : 'var(--fb-border-strong, var(--fb-border))'}
+                    opacity={isSelected ? 0.85 : day.isFuture ? 0.3 : 0.65}
                   />
                 )}
 
@@ -294,19 +269,39 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                   </text>
                 )}
 
-                {/* X-axis label */}
+                {/* Selected label pill + X-axis label */}
                 {showCompactLabel(idx, days.length) && (
-                  <text
-                    x={cx}
-                    y={height - 8}
-                    textAnchor="middle"
-                    fontSize={compact ? 9.5 : 11}
-                    fontWeight={isSelected || day.isToday ? 800 : 600}
-                    fill={isSelected ? 'var(--fb-primary)' : day.isToday ? 'var(--fb-text)' : 'var(--fb-text-muted)'}
-                    style={{ fontVariantNumeric: 'tabular-nums' }}
-                  >
-                    {day.shortLabel}
-                  </text>
+                  <>
+                    {isSelected && (
+                      <rect
+                        x={cx - (compact ? 11 : 17)}
+                        y={height - 20}
+                        width={compact ? 22 : 34}
+                        height={16}
+                        rx={8}
+                        fill="var(--fb-accent-soft)"
+                        stroke="var(--fb-accent-soft-border)"
+                        strokeWidth={0.9}
+                      />
+                    )}
+                    <text
+                      x={cx}
+                      y={height - 8.5}
+                      textAnchor="middle"
+                      fontSize={compact ? 9.5 : 10.5}
+                      fontWeight={isSelected || day.isToday ? 800 : 600}
+                      fill={
+                        isSelected
+                          ? 'var(--fb-accent-text, var(--fb-accent))'
+                          : day.isToday
+                          ? 'var(--fb-text)'
+                          : 'var(--fb-text-muted)'
+                      }
+                      style={{ fontVariantNumeric: 'tabular-nums' }}
+                    >
+                      {day.shortLabel}
+                    </text>
+                  </>
                 )}
               </g>
             );
