@@ -2,6 +2,13 @@ import { supabase } from './supabaseClient';
 import { Habit, HabitType, HabitSession, HabitLog, ActiveHabitSession } from '../types/database.types';
 import { formatDateKey } from './streakService';
 import { clock } from './clock';
+import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
+import {
+  DayAnalyticsCell,
+  HeatTier,
+  MonthlyHabitAnalytics,
+  SevenDayRhythmPoint,
+} from '../components/Habits/hitlist/hitlistTypes';
 
 const LOCAL_STORAGE_PREFIX = 'FITBEE_HABIT_STORE_';
 
@@ -474,6 +481,7 @@ export async function toggleChecklistHabit(
     console.warn('Could not upsert checklist log to Supabase:', err);
   }
 
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_LOGS_UPDATED, { habitId, dateStr });
   return updatedLog;
 }
 
@@ -538,7 +546,8 @@ export async function startHabitSession(
   userId: string,
   habitId: string,
   dateStr: string,
-  startedAtIso?: string
+  startedAtIso?: string,
+  note?: string | null
 ): Promise<ActiveHabitSession> {
   const nowIso = startedAtIso || clock.now().toISOString();
   const sessionRow = {
@@ -549,6 +558,7 @@ export async function startHabitSession(
     started_at: nowIso,
     accumulated_seconds: 0,
     last_resumed_at: nowIso,
+    note: note?.trim() ? note.trim() : null,
     updated_at: nowIso,
   };
 
@@ -562,7 +572,49 @@ export async function startHabitSession(
     console.error('Error starting active habit session:', error);
     throw error;
   }
+  dispatchSyncEvent(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, { habitId, action: 'start' });
   return data as ActiveHabitSession;
+}
+
+export async function updateActiveHabitSessionNote(
+  userId: string,
+  habitId: string,
+  note: string | null
+): Promise<void> {
+  const cleaned = note?.trim() ? note.trim() : null;
+  const { error } = await supabase
+    .from('active_habit_sessions')
+    .update({ note: cleaned, updated_at: clock.now().toISOString() })
+    .eq('user_id', userId)
+    .eq('habit_id', habitId);
+
+  if (error) {
+    console.warn('Could not update active habit session note:', error);
+  }
+}
+
+export async function discardActiveHabitSession(
+  userId: string,
+  habitId: string,
+  activeSessionId?: string
+): Promise<void> {
+  let query = supabase
+    .from('active_habit_sessions')
+    .delete()
+    .eq('user_id', userId);
+
+  if (activeSessionId) {
+    query = query.eq('id', activeSessionId);
+  } else {
+    query = query.eq('habit_id', habitId);
+  }
+
+  const { error } = await query;
+  if (error) {
+    console.error('Error discarding active habit session:', error);
+    throw error;
+  }
+  dispatchSyncEvent(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, { habitId, action: 'discard' });
 }
 
 export async function pauseHabitSession(
@@ -605,6 +657,7 @@ export async function pauseHabitSession(
     console.error('Error pausing active habit session:', error);
     throw error;
   }
+  dispatchSyncEvent(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, { habitId, action: 'pause' });
   return data as ActiveHabitSession;
 }
 
@@ -629,6 +682,7 @@ export async function resumeHabitSession(
     console.error('Error resuming active habit session:', error);
     throw error;
   }
+  dispatchSyncEvent(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, { habitId, action: 'resume' });
   return data as ActiveHabitSession;
 }
 
@@ -681,6 +735,291 @@ export async function stopHabitSession(
   }
 
   return { session: null, log: null };
+}
+
+export async function stopHabitSessionWithNote(
+  userId: string,
+  habitId: string,
+  endedAtIso?: string,
+  activeSessionId?: string,
+  note?: string | null,
+  startedAtIso?: string
+): Promise<{ session: HabitSession | null; log: HabitLog | null }> {
+  const result = await stopHabitSession(userId, habitId, endedAtIso, activeSessionId);
+  const cleanedNote = note?.trim() ? note.trim() : null;
+
+  if (cleanedNote && result.session) {
+    try {
+      // Update both the returned session and any midnight-split slice sharing the same start window
+      if (startedAtIso) {
+        await supabase
+          .from('habit_sessions')
+          .update({ note: cleanedNote })
+          .eq('user_id', userId)
+          .eq('habit_id', habitId)
+          .gte('started_at', startedAtIso)
+          .lte('ended_at', endedAtIso || result.session.ended_at);
+      } else {
+        await supabase
+          .from('habit_sessions')
+          .update({ note: cleanedNote })
+          .eq('id', result.session.id);
+      }
+      result.session.note = cleanedNote;
+
+      const local = getLocalStore(userId);
+      const localIdx = local.sessions.findIndex((s) => s.id === result.session!.id);
+      if (localIdx !== -1) {
+        local.sessions[localIdx] = { ...local.sessions[localIdx], note: cleanedNote };
+        saveLocalStore(userId, local);
+      }
+    } catch (err) {
+      console.warn('Session saved, but note update failed:', err);
+    }
+  }
+
+  dispatchSyncEvent(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, { habitId, action: 'stop' });
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, { habitId });
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_LOGS_UPDATED, { habitId });
+
+  return result;
+}
+
+/**
+ * Recomputes a date's habit_logs row directly from its habit_sessions sum
+ * (or deletes the log row cleanly if 0 sessions remain).
+ */
+export async function recalculateHabitDayLog(
+  userId: string,
+  habit: Pick<Habit, 'id' | 'type' | 'target_duration_seconds'>,
+  dateStr: string
+): Promise<{ actualSeconds: number; isCompleted: boolean }> {
+  if (habit.type === 'CHECKLIST') {
+    const { data } = await supabase
+      .from('habit_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('habit_id', habit.id)
+      .eq('date', dateStr)
+      .maybeSingle();
+    return {
+      actualSeconds: data?.is_completed ? 1 : 0,
+      isCompleted: Boolean(data?.is_completed),
+    };
+  }
+
+  const [{ data: sessionsData, error: sessErr }, { data: existingLog }] = await Promise.all([
+    supabase
+      .from('habit_sessions')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('habit_id', habit.id)
+      .eq('date', dateStr)
+      .order('started_at', { ascending: true }),
+    supabase
+      .from('habit_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('habit_id', habit.id)
+      .eq('date', dateStr)
+      .maybeSingle(),
+  ]);
+
+  const local = getLocalStore(userId);
+  const sessions: HabitSession[] =
+    !sessErr && sessionsData
+      ? (sessionsData as HabitSession[])
+      : local.sessions.filter((s) => s.habit_id === habit.id && s.date === dateStr);
+
+  // Sync local.sessions for this date
+  local.sessions = [
+    ...local.sessions.filter((s) => !(s.habit_id === habit.id && s.date === dateStr)),
+    ...sessions,
+  ];
+
+  const todayStr = formatDateKey(clock.now());
+  const targetSeconds = Math.max(
+    60,
+    dateStr === todayStr
+      ? habit.target_duration_seconds ?? existingLog?.target_duration_seconds ?? 1800
+      : existingLog?.target_duration_seconds ?? habit.target_duration_seconds ?? 1800
+  );
+
+  const actualSeconds = sessions.reduce((sum, s) => sum + Math.max(0, s.duration_seconds || 0), 0);
+  const isCompleted = targetSeconds > 0 && actualSeconds >= targetSeconds;
+  const nowIso = clock.now().toISOString();
+
+  if (sessions.length === 0 || actualSeconds <= 0) {
+    await supabase
+      .from('habit_logs')
+      .delete()
+      .eq('user_id', userId)
+      .eq('habit_id', habit.id)
+      .eq('date', dateStr);
+
+    local.logs = local.logs.filter((l) => !(l.habit_id === habit.id && l.date === dateStr));
+    saveLocalStore(userId, local);
+  } else {
+    const completedAt = isCompleted
+      ? existingLog?.completed_at || sessions[sessions.length - 1]?.ended_at || nowIso
+      : null;
+
+    const { data: upsertedLog, error: upsertErr } = await supabase
+      .from('habit_logs')
+      .upsert(
+        {
+          id: existingLog?.id || generateUUID(),
+          user_id: userId,
+          habit_id: habit.id,
+          date: dateStr,
+          is_completed: isCompleted,
+          target_duration_seconds: targetSeconds,
+          actual_duration_seconds: actualSeconds,
+          completed_at: completedAt,
+          updated_at: nowIso,
+        },
+        { onConflict: 'habit_id,date' }
+      )
+      .select('*')
+      .single();
+
+    if (!upsertErr && upsertedLog) {
+      const idx = local.logs.findIndex((l) => l.habit_id === habit.id && l.date === dateStr);
+      if (idx !== -1) local.logs[idx] = upsertedLog as HabitLog;
+      else local.logs.push(upsertedLog as HabitLog);
+    }
+    saveLocalStore(userId, local);
+  }
+
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, { habitId: habit.id, dateStr });
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_LOGS_UPDATED, { habitId: habit.id, dateStr });
+
+  return { actualSeconds, isCompleted };
+}
+
+export async function createManualHabitSession(params: {
+  userId: string;
+  habit: Pick<Habit, 'id' | 'type' | 'target_duration_seconds'>;
+  dateStr: string;
+  startedAtIso: string;
+  endedAtIso: string;
+  durationSeconds: number;
+  note?: string | null;
+}): Promise<HabitSession> {
+  const { userId, habit, dateStr, startedAtIso, endedAtIso, durationSeconds, note } = params;
+  const safeDuration = Math.max(1, Math.round(durationSeconds));
+
+  const { data: existingRows } = await supabase
+    .from('habit_sessions')
+    .select('session_index')
+    .eq('user_id', userId)
+    .eq('habit_id', habit.id)
+    .eq('date', dateStr)
+    .order('session_index', { ascending: false })
+    .limit(1);
+
+  const nextIndex = (existingRows?.[0]?.session_index || 0) + 1;
+  const nowIso = clock.now().toISOString();
+  const newRow = {
+    id: generateUUID(),
+    user_id: userId,
+    habit_id: habit.id,
+    date: dateStr,
+    session_index: nextIndex,
+    started_at: startedAtIso,
+    ended_at: endedAtIso,
+    duration_seconds: safeDuration,
+    note: note?.trim() ? note.trim() : null,
+    created_at: nowIso,
+  };
+
+  const { data, error } = await supabase
+    .from('habit_sessions')
+    .insert(newRow)
+    .select('*')
+    .single();
+
+  if (error) {
+    console.error('Error creating manual habit session:', error);
+    throw error;
+  }
+
+  await recalculateHabitDayLog(userId, habit, dateStr);
+  return data as HabitSession;
+}
+
+export async function updateHabitSession(params: {
+  userId: string;
+  habit: Pick<Habit, 'id' | 'type' | 'target_duration_seconds'>;
+  sessionId: string;
+  originalDateStr: string;
+  newDateStr?: string;
+  startedAtIso: string;
+  endedAtIso: string;
+  durationSeconds: number;
+  note?: string | null;
+}): Promise<void> {
+  const {
+    userId,
+    habit,
+    sessionId,
+    originalDateStr,
+    newDateStr,
+    startedAtIso,
+    endedAtIso,
+    durationSeconds,
+    note,
+  } = params;
+  const targetDate = newDateStr || originalDateStr;
+  const safeDuration = Math.max(1, Math.round(durationSeconds));
+
+  const { error } = await supabase
+    .from('habit_sessions')
+    .update({
+      date: targetDate,
+      started_at: startedAtIso,
+      ended_at: endedAtIso,
+      duration_seconds: safeDuration,
+      note: note?.trim() ? note.trim() : null,
+    })
+    .eq('id', sessionId)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('Error updating habit session:', error);
+    throw error;
+  }
+
+  await recalculateHabitDayLog(userId, habit, targetDate);
+  if (targetDate !== originalDateStr) {
+    await recalculateHabitDayLog(userId, habit, originalDateStr);
+  }
+}
+
+export async function deleteHabitSession(params: {
+  userId: string;
+  habit: Pick<Habit, 'id' | 'type' | 'target_duration_seconds'>;
+  sessionId: string;
+  dateStr: string;
+}): Promise<void> {
+  const { userId, habit, sessionId, dateStr } = params;
+
+  const { error } = await supabase
+    .from('habit_sessions')
+    .delete()
+    .eq('id', sessionId)
+    .eq('user_id', userId);
+
+  if (error) {
+    console.error('Error deleting habit session:', error);
+    throw error;
+  }
+
+  const local = getLocalStore(userId);
+  local.sessions = local.sessions.filter((s) => s.id !== sessionId);
+  saveLocalStore(userId, local);
+
+  await recalculateHabitDayLog(userId, habit, dateStr);
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1291,5 +1630,326 @@ export async function fetchHabitMonthWeeklyHistory(
   });
 
   return weeks;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Redesigned 4-Tier Botanical Heatmap + Monthly Bar Analytics
+// ─────────────────────────────────────────────────────────────
+
+export function computeHeatTier(ratio: number, isChecklist: boolean): HeatTier {
+  if (ratio <= 0) return 0;
+  if (isChecklist) return ratio >= 1 ? 3 : 0;
+  if (ratio < 0.5) return 1;
+  if (ratio < 1) return 2;
+  if (ratio <= 1.25) return 3;
+  return 4;
+}
+
+function formatHourWindow(startHour24: number): string {
+  const endHour24 = (startHour24 + 2) % 24;
+  const fmt = (h: number) => {
+    const period = h >= 12 ? 'PM' : 'AM';
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    return `${h12}:00 ${period}`;
+  };
+  return `${fmt(startHour24)} – ${fmt(endHour24)}`;
+}
+
+export async function fetchHabitMonthlyAnalytics(
+  userId: string,
+  habit: Habit,
+  year: number,
+  month: number, // 0-indexed (0 = Jan, 11 = Dec)
+  currentDate: Date
+): Promise<MonthlyHabitAnalytics> {
+  const isChecklist = habit.type === 'CHECKLIST';
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const prevYear = month === 0 ? year - 1 : year;
+  const prevMonth = month === 0 ? 11 : month - 1;
+  const daysInPrevMonth = new Date(prevYear, prevMonth + 1, 0).getDate();
+
+  const prevStartStr = formatDateKey(new Date(prevYear, prevMonth, 1));
+  const currEndStr = formatDateKey(new Date(year, month, daysInMonth));
+  const todayStr = formatDateKey(currentDate);
+
+  const isCurrentMonth =
+    year === currentDate.getFullYear() && month === currentDate.getMonth();
+  const monthLabel = new Date(year, month, 1).toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+  });
+
+  const local = getLocalStore(userId);
+  let rangeLogs: HabitLog[] = [];
+  let rangeSessions: HabitSession[] = [];
+  let streakInfo = { currentStreak: 0, bestStreak: 0 };
+
+  try {
+    const [logsRes, sessionsRes, streakRes] = await Promise.all([
+      supabase
+        .from('habit_logs')
+        .select('*')
+        .eq('user_id', userId)
+        .eq('habit_id', habit.id)
+        .gte('date', prevStartStr)
+        .lte('date', currEndStr),
+      isChecklist
+        ? Promise.resolve({ data: [] as HabitSession[], error: null })
+        : supabase
+            .from('habit_sessions')
+            .select('*')
+            .eq('user_id', userId)
+            .eq('habit_id', habit.id)
+            .gte('date', prevStartStr)
+            .lte('date', currEndStr)
+            .order('started_at', { ascending: true }),
+      calculateHabitStreak(habit, userId, currentDate),
+    ]);
+
+    rangeLogs =
+      !logsRes.error && logsRes.data
+        ? (logsRes.data as HabitLog[])
+        : local.logs.filter(
+            (l) => l.habit_id === habit.id && l.date >= prevStartStr && l.date <= currEndStr
+          );
+
+    rangeSessions =
+      !sessionsRes.error && sessionsRes.data
+        ? (sessionsRes.data as HabitSession[])
+        : local.sessions.filter(
+            (s) => s.habit_id === habit.id && s.date >= prevStartStr && s.date <= currEndStr
+          );
+
+    streakInfo = streakRes;
+  } catch (err) {
+    console.warn('Error fetching monthly analytics, using local store:', err);
+    rangeLogs = local.logs.filter(
+      (l) => l.habit_id === habit.id && l.date >= prevStartStr && l.date <= currEndStr
+    );
+    rangeSessions = local.sessions.filter(
+      (s) => s.habit_id === habit.id && s.date >= prevStartStr && s.date <= currEndStr
+    );
+  }
+
+  const logByDate = new Map<string, HabitLog>();
+  rangeLogs.forEach((l) => logByDate.set(l.date, l));
+
+  const sessionsByDate = new Map<string, HabitSession[]>();
+  rangeSessions.forEach((s) => {
+    const arr = sessionsByDate.get(s.date) || [];
+    arr.push(s);
+    sessionsByDate.set(s.date, arr);
+  });
+
+  const baseTargetSec = isChecklist
+    ? 1
+    : Math.max(60, habit.target_duration_seconds || 3600);
+
+  // Previous month total for delta comparison
+  let prevMonthTotalSeconds = 0;
+  for (let d = 1; d <= daysInPrevMonth; d++) {
+    const pStr = formatDateKey(new Date(prevYear, prevMonth, d));
+    const pLog = logByDate.get(pStr);
+    if (isChecklist) {
+      if (pLog?.is_completed) prevMonthTotalSeconds += 1;
+    } else {
+      const pSess = sessionsByDate.get(pStr) || [];
+      const sumSess = pSess.reduce((acc, s) => acc + (s.duration_seconds || 0), 0);
+      prevMonthTotalSeconds += sumSess > 0 ? sumSess : pLog?.actual_duration_seconds || 0;
+    }
+  }
+
+  // Current month strictly 1..daysInMonth
+  const days: DayAnalyticsCell[] = [];
+  let activeDays = 0;
+  let goalHitDays = 0;
+  let totalSeconds = 0;
+  let maxDailyActual = 0;
+  const hourBuckets = new Array<number>(24).fill(0);
+  const currMonthSessions: HabitSession[] = [];
+
+  for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+    const dObj = new Date(year, month, dayNum);
+    const dStr = formatDateKey(dObj);
+    const isToday = dStr === todayStr;
+    const isFuture = dStr > todayStr;
+    const log = logByDate.get(dStr) || null;
+    const daySessions = (sessionsByDate.get(dStr) || []).sort(
+      (a, b) => new Date(a.started_at).getTime() - new Date(b.started_at).getTime()
+    );
+
+    const dayTarget = isChecklist
+      ? 1
+      : Math.max(60, log?.target_duration_seconds ?? baseTargetSec);
+
+    let actualSeconds = 0;
+    let isCompleted = false;
+
+    if (!isFuture) {
+      if (isChecklist) {
+        isCompleted = Boolean(log?.is_completed);
+        actualSeconds = isCompleted ? 1 : 0;
+      } else {
+        const sumSess = daySessions.reduce((acc, s) => acc + (s.duration_seconds || 0), 0);
+        actualSeconds = sumSess > 0 ? sumSess : log?.actual_duration_seconds || 0;
+        isCompleted = Boolean(log?.is_completed) || (dayTarget > 0 && actualSeconds >= dayTarget);
+      }
+
+      if (actualSeconds > 0) activeDays += 1;
+      if (isCompleted) goalHitDays += 1;
+      totalSeconds += actualSeconds;
+      if (actualSeconds > maxDailyActual) maxDailyActual = actualSeconds;
+
+      daySessions.forEach((s) => {
+        currMonthSessions.push(s);
+        const h = new Date(s.started_at).getHours();
+        if (h >= 0 && h < 24) {
+          hourBuckets[h] += s.duration_seconds || 0;
+        }
+      });
+    }
+
+    const completionRatio = dayTarget > 0 ? actualSeconds / dayTarget : 0;
+    const tier = computeHeatTier(completionRatio, isChecklist);
+
+    days.push({
+      dateStr: dStr,
+      dayOfMonth: dayNum,
+      date: dObj,
+      actualSeconds,
+      targetSeconds: dayTarget,
+      completionRatio,
+      isCompleted,
+      isFuture,
+      isToday,
+      tier,
+      log,
+      sessions: daySessions,
+    });
+  }
+
+  let peakFocusHourRange: string | null = null;
+  if (!isChecklist && currMonthSessions.length > 0) {
+    let bestStartHour = -1;
+    let bestWindowSum = 0;
+    for (let h = 0; h < 24; h++) {
+      const windowSum = hourBuckets[h] + hourBuckets[(h + 1) % 24];
+      if (windowSum > bestWindowSum) {
+        bestWindowSum = windowSum;
+        bestStartHour = h;
+      }
+    }
+    if (bestStartHour >= 0 && bestWindowSum > 0) {
+      peakFocusHourRange = formatHourWindow(bestStartHour);
+    }
+  }
+
+  const avgSessionSeconds =
+    !isChecklist && currMonthSessions.length > 0
+      ? Math.round(totalSeconds / currMonthSessions.length)
+      : 0;
+
+  const deltaPctVsPrevMonth =
+    prevMonthTotalSeconds > 0
+      ? Math.round(((totalSeconds - prevMonthTotalSeconds) / prevMonthTotalSeconds) * 100)
+      : null;
+
+  const chartMaxSeconds = isChecklist
+    ? 1.25
+    : Math.max(baseTargetSec * 1.2, maxDailyActual * 1.1, 3600);
+
+  return {
+    habitId: habit.id,
+    habitType: habit.type,
+    year,
+    month,
+    daysInMonth,
+    isCurrentMonth,
+    monthLabel,
+    days,
+    kpis: {
+      goalStreak: streakInfo.currentStreak,
+      bestStreak: streakInfo.bestStreak,
+      activeDays,
+      goalHitDays,
+      totalSeconds,
+      prevMonthTotalSeconds,
+      deltaPctVsPrevMonth,
+      peakFocusHourRange,
+      avgSessionSeconds,
+      totalSessionsCount: currMonthSessions.length,
+    },
+    chartMaxSeconds,
+    targetSeconds: baseTargetSec,
+  };
+}
+
+/**
+ * Fetches 7-day rolling hitlist momentum (for HabitsPage actionable preview strip)
+ */
+export async function fetchHitlistSevenDayRhythm(
+  userId: string,
+  habits: Habit[],
+  currentDate: Date
+): Promise<SevenDayRhythmPoint[]> {
+  const shortDays = ['SU', 'M', 'T', 'W', 'TH', 'F', 'S'];
+  const points: SevenDayRhythmPoint[] = [];
+  if (!userId || habits.length === 0) return points;
+
+  const todayStr = formatDateKey(currentDate);
+  const startDate = new Date(currentDate);
+  startDate.setDate(startDate.getDate() - 6);
+  const startStr = formatDateKey(startDate);
+
+  const local = getLocalStore(userId);
+  let logs: HabitLog[] = [];
+  try {
+    const { data, error } = await supabase
+      .from('habit_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .gte('date', startStr)
+      .lte('date', todayStr);
+
+    logs =
+      !error && data
+        ? (data as HabitLog[])
+        : local.logs.filter((l) => l.date >= startStr && l.date <= todayStr);
+  } catch {
+    logs = local.logs.filter((l) => l.date >= startStr && l.date <= todayStr);
+  }
+
+  const logLookup = new Map<string, HabitLog>();
+  logs.forEach((l) => logLookup.set(`${l.habit_id}_${l.date}`, l));
+
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(startDate);
+    d.setDate(startDate.getDate() + i);
+    const dStr = formatDateKey(d);
+
+    let doneCount = 0;
+    let ratioSum = 0;
+    for (const h of habits) {
+      const log = logLookup.get(`${h.id}_${dStr}`);
+      if (log?.is_completed) {
+        doneCount += 1;
+        ratioSum += 1;
+      } else if (h.type === 'DURATION' && log && (log.actual_duration_seconds || 0) > 0) {
+        const tgt = log.target_duration_seconds || h.target_duration_seconds || 3600;
+        ratioSum += Math.min(1, log.actual_duration_seconds / Math.max(60, tgt));
+      }
+    }
+
+    points.push({
+      dateStr: dStr,
+      dayShortLabel: shortDays[d.getDay()],
+      completedRatio: habits.length > 0 ? ratioSum / habits.length : 0,
+      completedCount: doneCount,
+      totalHabitsCount: habits.length,
+      isToday: dStr === todayStr,
+    });
+  }
+
+  return points;
 }
 

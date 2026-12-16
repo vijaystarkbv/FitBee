@@ -19,7 +19,7 @@ let subscriberCount = 0;
 /**
  * Dispatches a custom window event for decoupled UI component reactivity.
  */
-function dispatchSyncEvent(eventName: string, detail: any) {
+export function dispatchSyncEvent(eventName: string, detail: any = {}) {
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent(eventName, { detail }));
   }

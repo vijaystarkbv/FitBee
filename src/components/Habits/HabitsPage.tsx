@@ -12,6 +12,7 @@ import { WorkoutHistoryPage } from './WorkoutHistoryPage';
 import { WorkoutProgressPage } from './WorkoutProgressPage';
 import { ExtraWorkoutFlow } from '../Workout/ExtraWorkoutFlow';
 import { DailyHitlistPage } from './DailyHitlistPage';
+import { HitlistPreviewCard } from './hitlist/HitlistPreviewCard';
 import { fetchUserHabits, fetchHabitDataForDate } from '../../services/habitService';
 import { Habit, HabitLog, HabitSession } from '../../types/database.types';
 import { useClock } from '../../hooks/useClock';
@@ -169,16 +170,6 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   const nutritionTargetPercentage = nutritionScoreResult.overallScore;
   const isNutritionComplete = nutritionScoreResult.isCompleted;
 
-  // Daily Hitlist completed count
-  const completedHitlistCount = hitlistHabits.filter((h) => {
-    if (h.type === 'DURATION') {
-      const sessions = hitlistSessions[h.id] || [];
-      const totalSec = sessions.reduce((acc, s) => acc + s.duration_seconds, 0);
-      return h.target_duration_seconds ? totalSec >= h.target_duration_seconds : false;
-    }
-    return Boolean(hitlistLogs[h.id]?.is_completed);
-  }).length;
-
   // Horizontal swipe gesture detection for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0].clientX);
@@ -267,7 +258,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
 
   return (
     <div
-      className="fb-page-container fitbee-page-enter"
+      className="fb-page-container fitbee-page-enter habits-page-safe-pad"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -634,102 +625,18 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
             </div>
           </div>
 
-          {/* ── Your Daily Hitlist Card (Section 1) ── */}
-          <div
-            id="hitlist-entry-card"
-            className="hd-card"
-            onClick={() => setSubView('daily_hitlist')}
-            style={{
-              padding: 20,
-              cursor: 'pointer',
-              transition: 'all 180ms ease',
+          {/* ── Actionable Daily Hitlist Card ── */}
+          <HitlistPreviewCard
+            userId={profile.id}
+            currentDate={now}
+            habits={hitlistHabits}
+            logs={hitlistLogs}
+            sessions={hitlistSessions}
+            onOpenWorkspace={() => setSubView('daily_hitlist')}
+            onRefresh={() => {
+              void loadHitlistPreview();
             }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: hitlistHabits.length > 0 ? 12 : 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div
-                  style={{
-                    width: 38,
-                    height: 38,
-                    borderRadius: 10,
-                    backgroundColor: 'var(--fb-accent-soft)',
-                    border: '1px solid var(--fb-accent-soft-border)',
-                    color: 'var(--fb-accent-text)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M9 11l3 3L22 4" />
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                  </svg>
-                </div>
-                <div>
-                  <h2 className="hd-card-title" style={{ margin: 0, fontSize: 16 }}>
-                    Your Daily Hitlist
-                  </h2>
-                  <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
-                    {hitlistHabits.length === 0
-                      ? 'Create your daily checklist habits'
-                      : `${completedHitlistCount} of ${hitlistHabits.length} habits completed today`}
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                {hitlistHabits.length === 0 ? (
-                  <span
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: 999,
-                      backgroundColor: 'var(--fb-accent-soft)',
-                      color: 'var(--fb-accent-text)',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      border: '1px solid var(--fb-accent-soft-border)',
-                    }}
-                  >
-                    + Create
-                  </span>
-                ) : (
-                  <span
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: 999,
-                      backgroundColor: completedHitlistCount === hitlistHabits.length && hitlistHabits.length > 0 ? 'var(--fb-success-soft)' : 'var(--fb-surface-subtle)',
-                      border: completedHitlistCount === hitlistHabits.length && hitlistHabits.length > 0 ? '1px solid var(--fb-success-border)' : '1px solid var(--fb-border)',
-                      color: completedHitlistCount === hitlistHabits.length && hitlistHabits.length > 0 ? 'var(--fb-success-text)' : 'var(--fb-text-secondary)',
-                      fontSize: 12,
-                      fontWeight: 750,
-                    }}
-                  >
-                    {completedHitlistCount === hitlistHabits.length && hitlistHabits.length > 0
-                      ? '✓ All Done'
-                      : `${Math.round((completedHitlistCount / hitlistHabits.length) * 100)}%`}
-                  </span>
-                )}
-                <span style={{ color: 'var(--fb-text-muted)', fontSize: 16, marginLeft: 2 }}>→</span>
-              </div>
-            </div>
-
-            {/* If habits exist, show compact progress bar */}
-            {hitlistHabits.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
-                <div style={{ height: 6, backgroundColor: 'var(--fb-surface-subtle)', borderRadius: 3, overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      height: '100%',
-                      width: `${Math.min(100, Math.round((completedHitlistCount / hitlistHabits.length) * 100))}%`,
-                      backgroundColor: completedHitlistCount === hitlistHabits.length ? 'var(--fb-success)' : 'var(--fb-accent)',
-                      borderRadius: 3,
-                      transition: 'width 250ms ease',
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+          />
           </div>
 
           {/* Right column on Desktop: Today's Macronutrients Card */}

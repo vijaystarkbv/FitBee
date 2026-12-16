@@ -253,6 +253,7 @@ export interface HabitSession {
   started_at: string;
   ended_at: string;
   duration_seconds: number;
+  note?: string | null;
   created_at: string;
 }
 
@@ -267,6 +268,7 @@ export interface ActiveHabitSession {
   started_at: string;
   accumulated_seconds: number;
   last_resumed_at: string | null;
+  note?: string | null;
   created_at: string;
   updated_at: string;
 }

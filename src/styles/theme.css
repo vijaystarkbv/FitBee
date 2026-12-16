@@ -48,8 +48,22 @@
 
   --fb-danger: #C55C5C;
   --fb-danger-bg: #FDECEC;
+  --fb-danger-soft: #FDECEC;
   --fb-danger-border: #F6C5C5;
   --fb-danger-text: #9B2C2C;
+  --fb-success-soft: #E6F4EC;
+
+  /* Botanical Streak & 4-Tier Heatmap Tokens */
+  --fb-streak: #2D6A4F;
+  --fb-streak-fg: #FFFFFF;
+  --fb-streak-soft: rgba(45, 106, 79, 0.14);
+  --fb-heat-0: rgba(45, 106, 79, 0.06);
+  --fb-heat-1: rgba(116, 198, 157, 0.30);
+  --fb-heat-2: rgba(64, 145, 108, 0.34);
+  --fb-heat-3: #2D6A4F;
+  --fb-heat-4: #1B4332;
+  --fb-heat-arc: #2D6A4F;
+  --fb-overdrive-dot: #D8F3DC;
 
   --fb-info: #4278B8;
   --fb-info-bg: #EAF2FB;
@@ -192,8 +206,22 @@
 
   --fb-danger: #E58181;
   --fb-danger-bg: rgba(229, 129, 129, 0.14);
+  --fb-danger-soft: rgba(229, 129, 129, 0.14);
   --fb-danger-border: rgba(229, 129, 129, 0.34);
   --fb-danger-text: #F3A6A6;
+  --fb-success-soft: rgba(121, 210, 154, 0.16);
+
+  /* Forest Streak & 4-Tier Heatmap Tokens */
+  --fb-streak: #52B788;
+  --fb-streak-fg: #081C15;
+  --fb-streak-soft: rgba(82, 183, 136, 0.18);
+  --fb-heat-0: rgba(255, 255, 255, 0.05);
+  --fb-heat-1: rgba(82, 183, 136, 0.22);
+  --fb-heat-2: rgba(82, 183, 136, 0.38);
+  --fb-heat-3: #52B788;
+  --fb-heat-4: #74C69D;
+  --fb-heat-arc: #95D5B2;
+  --fb-overdrive-dot: #081C15;
 
   --fb-info: #78B2E6;
   --fb-info-bg: rgba(120, 178, 230, 0.14);

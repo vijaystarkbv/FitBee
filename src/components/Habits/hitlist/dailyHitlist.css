@@ -1,0 +1,424 @@
+/* Your Daily Hitlist — 2-Pane Split Command Center & 4-Tier Botanical Heatmap */
+
+.hitlist-page {
+  width: 100%;
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: 16px 16px calc(104px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  font-family: var(--fb-font);
+  color: var(--fb-text);
+}
+
+.hitlist-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.hitlist-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* HabitsPage preview mobile safe clearance */
+@media (max-width: 767px) {
+  .habits-page-safe-pad {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Desktop 2-Pane Command Center */
+.hitlist-workspace {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.hitlist-left-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.hitlist-analytics-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .hitlist-page {
+    padding: 24px 28px 44px;
+  }
+
+  .hitlist-workspace {
+    grid-template-columns: minmax(320px, 390px) minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .hitlist-left-rail {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .hitlist-workspace {
+    grid-template-columns: minmax(360px, 420px) minmax(0, 1fr);
+    gap: 24px;
+  }
+}
+
+/* KPI Row */
+.hitlist-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 1024px) {
+  .hitlist-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.hitlist-kpi-card {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: var(--fb-radius-md);
+  padding: 12px 14px;
+  box-shadow: var(--fb-shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hitlist-kpi-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fb-text-muted);
+}
+
+.hitlist-kpi-val {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--fb-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hitlist-kpi-sub {
+  font-size: 11.5px;
+  color: var(--fb-text-secondary);
+}
+
+/* Calendar + Inline Day Inspector Side-by-Side */
+.hitlist-cal-inspector-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+@media (min-width: 1060px) {
+  .hitlist-cal-inspector-grid {
+    grid-template-columns: minmax(290px, 1.02fr) minmax(290px, 0.98fr);
+    align-items: stretch;
+  }
+}
+
+/* Habit Selector Strip */
+.hitlist-habit-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.hitlist-habit-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface);
+  color: var(--fb-text-secondary);
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.hitlist-habit-tab--active {
+  background: var(--fb-accent-soft);
+  border-color: var(--fb-accent);
+  color: var(--fb-accent-text);
+}
+
+/* Focus Pacer Preset Pills */
+.hitlist-pacer-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hitlist-pacer-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface);
+  color: var(--fb-text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.hitlist-pacer-chip--active {
+  background: var(--fb-accent-soft);
+  border-color: var(--fb-accent);
+  color: var(--fb-accent-text);
+}
+
+/* 4-Tier Botanical Heatmap Calendar */
+.hitlist-cal-weekdays,
+.hitlist-cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.hitlist-day-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  max-height: 44px;
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 110ms ease, border-color 140ms ease;
+  background: transparent;
+  padding: 0;
+}
+
+.hitlist-day-cell:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--fb-border-strong);
+}
+
+.hitlist-day-cell[data-tier="0"] {
+  background: var(--fb-heat-0);
+  color: var(--fb-text-muted);
+  font-weight: 500;
+}
+
+.hitlist-day-cell[data-tier="1"] {
+  background: var(--fb-heat-1);
+  color: var(--fb-text);
+  font-weight: 600;
+}
+
+.hitlist-day-cell[data-tier="2"] {
+  background: var(--fb-heat-2);
+  color: var(--fb-text);
+  font-weight: 700;
+}
+
+.hitlist-day-cell[data-tier="3"] {
+  background: var(--fb-heat-3);
+  color: var(--fb-streak-fg);
+  font-weight: 800;
+}
+
+.hitlist-day-cell[data-tier="4"] {
+  background: var(--fb-heat-4);
+  color: var(--fb-streak-fg);
+  font-weight: 800;
+}
+
+.hitlist-day-cell--future {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.hitlist-day-cell--today {
+  border: 1.8px solid var(--fb-accent);
+}
+
+.hitlist-day-cell--selected {
+  outline: 2.5px solid var(--fb-streak);
+  outline-offset: 2px;
+}
+
+.hitlist-day-arc {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  pointer-events: none;
+}
+
+.hitlist-overdrive-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fb-overdrive-dot);
+}
+
+/* 24h Day-Strip Visual Timeline */
+.hitlist-day-strip-track {
+  position: relative;
+  height: 14px;
+  width: 100%;
+  border-radius: 7px;
+  background: var(--fb-heat-0);
+  border: 1px solid var(--fb-border);
+  overflow: hidden;
+}
+
+.hitlist-day-strip-seg {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  min-width: 3px;
+  border-radius: 3px;
+  background: var(--fb-streak);
+  opacity: 0.88;
+}
+
+.hitlist-day-strip-hours {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--fb-text-muted);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified Monthly Daily Bar Chart */
+.hitlist-barchart-stage {
+  position: relative;
+  height: 170px;
+  display: grid;
+  align-items: end;
+  gap: 3px;
+  padding-top: 14px;
+  border-bottom: 1px solid var(--fb-border);
+}
+
+.hitlist-barchart-target-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--fb-warning);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hitlist-barchart-target-label {
+  position: absolute;
+  right: 0;
+  top: -17px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--fb-warning-text);
+  background: var(--fb-warning-bg);
+  border: 1px solid var(--fb-warning-border);
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.hitlist-bar-col {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+
+.hitlist-bar-fill {
+  width: 100%;
+  min-height: 2px;
+  border-radius: 4px 4px 1px 1px;
+  transition: height 180ms ease, opacity 140ms ease;
+}
+
+.hitlist-bar-col--selected .hitlist-bar-fill {
+  outline: 2px solid var(--fb-text);
+  outline-offset: 1px;
+}
+
+/* HabitsPage 7-Day Momentum Dots */
+.hitlist-rhythm-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hitlist-rhythm-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9.5px;
+  font-weight: 750;
+  border: 1px solid var(--fb-border);
+}
+
+/* Non-blocking Discard Undo Toast */
+.hitlist-toast {
+  position: fixed;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1300;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border-strong);
+  box-shadow: var(--fb-shadow-card);
+  border-radius: 999px;
+  padding: 9px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fb-text);
+  max-width: calc(100vw - 24px);
+}
+
+@media (min-width: 768px) {
+  .hitlist-toast {
+    bottom: 24px;
+  }
+}
