@@ -518,6 +518,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                gap: 12,
                 padding: '14px 16px',
                 borderRadius: 12,
                 backgroundColor: 'var(--fb-surface-2)',
@@ -526,15 +527,15 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                 cursor: onNavigateWorkout ? 'pointer' : 'default',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M6 12h12" />
                     <path d="M4 8v8" />
                     <path d="M20 8v8" />
                   </svg>
                 </div>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <p style={{ fontSize: 15, fontWeight: 650, color: 'var(--fb-text)', margin: 0 }}>
                     {summary?.todayIsRestDay ? 'Scheduled Rest Day' : 'Workout Session'}
                   </p>
@@ -546,7 +547,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                 <div
                   style={{
                     padding: '4px 10px',
@@ -556,12 +557,13 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                     color: summary?.todayWorkoutComplete ? 'var(--fb-success-text)' : 'var(--fb-text-muted)',
                     fontSize: 12,
                     fontWeight: 700,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {summary?.todayWorkoutComplete ? '✓ Satisfied' : 'Pending'}
                 </div>
                 {onNavigateWorkout && (
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)' }}>Go →</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)', whiteSpace: 'nowrap' }}>Go →</span>
                 )}
               </div>
             </div>
@@ -581,6 +583,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
+                gap: 12,
                 padding: '14px 16px',
                 borderRadius: 12,
                 backgroundColor: 'var(--fb-surface-2)',
@@ -588,8 +591,8 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                 cursor: onNavigateMeal ? 'pointer' : 'default',
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
+                <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2" />
                     <path d="M15 2v18" />
@@ -598,7 +601,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                     <line x1="3" y1="6" x2="9" y2="6" />
                   </svg>
                 </div>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <p style={{ fontSize: 15, fontWeight: 650, color: 'var(--fb-text)', margin: 0 }}>
                     Nutrition Targets
                   </p>
@@ -609,7 +612,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                 <div
                   style={{
                     padding: '4px 10px',
@@ -619,12 +622,13 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
                     color: isNutritionComplete ? 'var(--fb-success-text)' : 'var(--fb-text-muted)',
                     fontSize: 12,
                     fontWeight: 700,
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   {isNutritionComplete ? '✓ Met' : 'Incomplete'}
                 </div>
                 {onNavigateMeal && (
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)' }}>Go →</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)', whiteSpace: 'nowrap' }}>Go →</span>
                 )}
               </div>
             </div>

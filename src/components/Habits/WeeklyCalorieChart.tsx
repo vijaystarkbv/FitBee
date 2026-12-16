@@ -28,8 +28,8 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
   // Chart coordinates
   const width = 420;
   const height = 190;
-  const paddingLeft = 46;
-  const paddingRight = 32;
+  const paddingLeft = 44;
+  const paddingRight = 22;
   const paddingTop = 26;
   const paddingBottom = 38;
 

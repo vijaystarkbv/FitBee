@@ -261,6 +261,8 @@
   cursor: pointer;
   padding: 4px 8px;
   border-radius: 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color 150ms ease;
 }
 

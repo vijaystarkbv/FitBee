@@ -744,12 +744,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
   return (
     <div
+      className="fb-page-container"
       style={{
-        maxWidth: 'var(--fb-page-max-width)',
-        margin: '0 auto',
-        padding: '20px 16px 100px',
-        fontFamily: "'Inter', sans-serif",
-        boxSizing: 'border-box',
+        paddingBottom: 100,
       }}
     >
       {/* ── Top Bar ── */}

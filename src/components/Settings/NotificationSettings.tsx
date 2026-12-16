@@ -208,12 +208,9 @@ export const NotificationSettings: React.FC<NotificationSettingsProps> = ({ prof
 
   return (
     <div
+      className="fb-page-container"
       style={{
-        maxWidth: 'var(--fb-page-max-width)',
-        margin: '0 auto',
-        padding: '20px 24px 100px',
-        fontFamily: "var(--hd-font, 'Inter', sans-serif)",
-        boxSizing: 'border-box',
+        paddingBottom: 100,
         opacity: loading ? 0.75 : 1,
         transition: 'opacity 150ms ease',
       }}
