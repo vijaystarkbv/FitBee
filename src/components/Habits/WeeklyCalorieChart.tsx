@@ -101,6 +101,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
       style={{
         position: 'relative',
         width: '100%',
+        boxSizing: 'border-box',
         backgroundColor: 'var(--fb-surface-2)',
         border: '1px solid var(--fb-border)',
         borderRadius: 16,
