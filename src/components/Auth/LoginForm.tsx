@@ -1,5 +1,6 @@
 import React, { useState, useCallback, useRef, useEffect } from 'react';
 import { supabase } from '../../services/supabaseClient';
+import { setThemePreference, getStoredThemePreference, ThemePreference } from '../../services/themeService';
 import './auth.css';
 
 interface LoginFormProps {
@@ -203,6 +204,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
     }
   };
 
+  const [themePref, setThemePref] = useState<ThemePreference>(() => getStoredThemePreference());
+  const cycleTheme = () => {
+    const order: ThemePreference[] = ['light', 'dark', 'system'];
+    const next = order[(order.indexOf(themePref) + 1) % order.length];
+    setThemePreference(next);
+    setThemePref(next);
+  };
+
   /* ── Switch view ── */
   const switchView = (next?: AuthView) => {
     setView(next || (isLogin ? 'signup' : 'login'));
@@ -241,6 +250,32 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
 
   return (
     <div className="auth-page">
+      <button
+        type="button"
+        onClick={cycleTheme}
+        title={`Theme: ${themePref === 'light' ? 'Botanical Light' : themePref === 'dark' ? 'Forest Dark' : 'System Auto'}`}
+        style={{
+          position: 'fixed',
+          top: 16,
+          right: 16,
+          zIndex: 20,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '7px 12px',
+          borderRadius: 999,
+          backgroundColor: 'var(--fb-surface)',
+          color: 'var(--fb-text-secondary)',
+          border: '1px solid var(--fb-border-strong)',
+          boxShadow: 'var(--fb-shadow-card)',
+          fontSize: 12,
+          fontWeight: 600,
+          cursor: 'pointer',
+        }}
+      >
+        <span>{themePref === 'light' ? '☀️' : themePref === 'dark' ? '🌙' : '◐'}</span>
+        <span>{themePref === 'light' ? 'Botanical' : themePref === 'dark' ? 'Forest' : 'Auto'}</span>
+      </button>
       {/* Snackbar */}
       {snackbar.visible && (
         <div className={`auth-snackbar${snackbar.fadeOut ? ' fade-out' : ''}`}>
@@ -277,9 +312,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess }) => {
               style={{
                 padding: '10px 14px',
                 borderRadius: 10,
-                backgroundColor: '#ECFDF5',
-                border: '1px solid #A7F3D0',
-                color: '#065F46',
+                backgroundColor: 'var(--fb-success-soft)',
+                border: '1px solid var(--fb-success)',
+                color: 'var(--fb-success-text)',
                 fontSize: 13,
                 fontWeight: 500,
               }}

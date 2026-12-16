@@ -75,7 +75,7 @@ export const ExerciseListScreen: React.FC<ExerciseListScreenProps> = ({
       <div className="exlib-card-grid">
         {exercises.length === 0 ? (
           <div className="exlib-card" style={{ cursor: 'default', justifyContent: 'center', textAlign: 'center', padding: '40px 20px' }}>
-            <p style={{ margin: 0, color: '#6B7280', fontSize: 15 }}>No exercises found for this selection.</p>
+            <p style={{ margin: 0, color: 'var(--fb-text-secondary)', fontSize: 15 }}>No exercises found for this selection.</p>
           </div>
         ) : (
           exercises.map((ex) => {
@@ -98,12 +98,12 @@ export const ExerciseListScreen: React.FC<ExerciseListScreenProps> = ({
                 {/* Cross-Day Warning Label */}
                 {mode === 'select' && otherDaysExercises[ex.name] && otherDaysExercises[ex.name].length > 0 && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#D97706" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--fb-warning-text)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
                       <line x1="12" y1="9" x2="12" y2="13"/>
                       <line x1="12" y1="17" x2="12.01" y2="17"/>
                     </svg>
-                    <span style={{ fontSize: 12, fontWeight: 600, color: '#D97706' }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-warning-text)' }}>
                       Already selected for {otherDaysExercises[ex.name].join(', ')}
                     </span>
                   </div>
@@ -137,7 +137,7 @@ export const ExerciseListScreen: React.FC<ExerciseListScreenProps> = ({
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12 }}>
                   {ex.primaryMuscles.length > 0 && (
                     <p className="exlib-ex-muscles" style={{ margin: 0, flex: 1 }}>
-                      <strong style={{ color: '#1F2937' }}>{ex.primaryMuscles.join(', ')}</strong>
+                      <strong style={{ color: 'var(--fb-text)' }}>{ex.primaryMuscles.join(', ')}</strong>
                       {ex.secondaryMuscles &&
                       ex.secondaryMuscles.length > 0 &&
                       ex.secondaryMuscles[0] !== 'None' &&

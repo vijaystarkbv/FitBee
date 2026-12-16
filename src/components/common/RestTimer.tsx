@@ -86,11 +86,11 @@ export const RestTimer: React.FC<RestTimerProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #E8E8E6',
+        backgroundColor: 'var(--fb-surface)',
+        border: '1px solid var(--fb-border)',
         borderRadius: 18,
         padding: '12px 16px',
-        boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
+        boxShadow: 'var(--fb-shadow-card)',
         display: 'flex',
         flexDirection: 'column',
         gap: 10,
@@ -103,17 +103,17 @@ export const RestTimer: React.FC<RestTimerProps> = ({
               width: 9,
               height: 9,
               borderRadius: '50%',
-              backgroundColor: isRunning ? '#D9773F' : '#5C8D89',
+              backgroundColor: isRunning ? 'var(--fb-streak)' : 'var(--fb-accent)',
               display: 'inline-block',
             }}
           />
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#374151' }}>Rest Timer</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text-secondary)' }}>Rest Timer</span>
         </div>
         <span
           style={{
             fontSize: 18,
             fontWeight: 800,
-            color: timeLeft === 0 ? '#16A34A' : '#1F2937',
+            color: timeLeft === 0 ? 'var(--fb-success-text)' : 'var(--fb-text)',
             fontFamily: 'monospace',
           }}
         >
@@ -125,7 +125,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
       <div
         style={{
           width: '100%',
-          backgroundColor: '#F3F4F6',
+          backgroundColor: 'var(--fb-surface-subtle)',
           height: 6,
           borderRadius: 999,
           overflow: 'hidden',
@@ -134,7 +134,7 @@ export const RestTimer: React.FC<RestTimerProps> = ({
         <div
           style={{
             height: '100%',
-            backgroundColor: '#5C8D89',
+            backgroundColor: 'var(--fb-accent)',
             borderRadius: 999,
             transition: 'width 250ms linear',
             width: `${Math.max(0, Math.min(100, progressPct))}%`,
@@ -155,9 +155,9 @@ export const RestTimer: React.FC<RestTimerProps> = ({
                 style={{
                   padding: '5px 10px',
                   borderRadius: 8,
-                  border: active ? '1px solid #5C8D89' : '1px solid #E5E7EB',
-                  backgroundColor: active ? 'rgba(92, 141, 137, 0.14)' : '#FAFAF8',
-                  color: active ? '#5C8D89' : '#4B5563',
+                  border: active ? '1px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: active ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: active ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 12,
                   fontWeight: 650,
                   cursor: 'pointer',
@@ -177,8 +177,8 @@ export const RestTimer: React.FC<RestTimerProps> = ({
               padding: '6px 14px',
               borderRadius: 10,
               border: 'none',
-              backgroundColor: isRunning ? '#FEE2E2' : '#5C8D89',
-              color: isRunning ? '#DC2626' : '#FFFFFF',
+              backgroundColor: isRunning ? 'var(--fb-danger-soft)' : 'var(--fb-accent)',
+              color: isRunning ? 'var(--fb-danger-text)' : 'var(--fb-accent-on)',
               fontSize: 12.5,
               fontWeight: 700,
               cursor: 'pointer',
@@ -192,9 +192,9 @@ export const RestTimer: React.FC<RestTimerProps> = ({
             style={{
               padding: '6px 12px',
               borderRadius: 10,
-              border: '1px solid #E5E7EB',
-              backgroundColor: '#FFFFFF',
-              color: '#4B5563',
+              border: '1px solid var(--fb-border-strong)',
+              backgroundColor: 'var(--fb-surface)',
+              color: 'var(--fb-text-secondary)',
               fontSize: 12.5,
               fontWeight: 600,
               cursor: 'pointer',

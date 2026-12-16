@@ -85,52 +85,52 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
     switch (status) {
       case 'COMPLETED':
         return {
-          bg: '#EAF5EE',
-          text: '#2D6A4F',
-          dot: '#5E9F76',
+          bg: 'var(--fb-success-soft)',
+          text: 'var(--fb-success-text)',
+          dot: 'var(--fb-success)',
           label: 'Completed planned workout',
         };
       case 'MISSED':
         return {
-          bg: '#FDEBEB',
-          text: '#A83232',
-          dot: '#C96A6A',
+          bg: 'var(--fb-danger-soft)',
+          text: 'var(--fb-danger-text)',
+          dot: 'var(--fb-danger)',
           label: 'Missed planned workout',
         };
       case 'EXTRA':
         return {
-          bg: '#EBF2FC',
-          text: '#2A5A9E',
-          dot: '#6B9FE8',
+          bg: 'var(--fb-info-soft)',
+          text: 'var(--fb-info)',
+          dot: 'var(--fb-info)',
           label: 'Extra workout',
         };
       case 'PENDING':
         return {
-          bg: '#FEF3C7',
-          text: '#92400E',
-          dot: '#F59E0B',
+          bg: 'var(--fb-warning-soft)',
+          text: 'var(--fb-warning)',
+          dot: 'var(--fb-warning)',
           label: 'Scheduled for today',
         };
       case 'UPCOMING':
         return {
-          bg: '#F0F9FF',
-          text: '#0369A1',
+          bg: 'var(--fb-info-soft)',
+          text: 'var(--fb-info)',
           dot: '#38BDF8',
           label: 'Upcoming scheduled workout',
         };
       case 'NONE':
         return {
           bg: 'transparent',
-          text: '#9CA3AF',
+          text: 'var(--fb-text-muted)',
           dot: 'transparent',
           label: 'No workout schedule',
         };
       case 'REST':
       default:
         return {
-          bg: '#F9FAFB',
-          text: '#6B7280',
-          dot: '#D1D5DB',
+          bg: 'var(--fb-surface-2)',
+          text: 'var(--fb-text-secondary)',
+          dot: 'var(--fb-border-strong)',
           label: 'Rest day',
         };
     }
@@ -138,13 +138,9 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
 
   return (
     <div
+      className="fb-card"
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 24,
         padding: '22px 20px',
-        border: '1px solid #E8E8E6',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.05)',
-        marginBottom: 24,
       }}
     >
       {/* Month Header Navigation */}
@@ -157,7 +153,7 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
           padding: '0 4px',
         }}
       >
-        <h3 style={{ fontSize: 18, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+        <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
           {monthName}
         </h3>
 
@@ -166,12 +162,12 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
             type="button"
             onClick={onPrevMonth}
             style={{
-              width: 40,
-              height: 40,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
-              border: '1px solid #E8E8E6',
-              backgroundColor: '#FAFAF8',
-              color: '#374151',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -189,17 +185,17 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
             onClick={onNextMonth}
             disabled={isNextMonthDisabled}
             style={{
-              width: 40,
-              height: 40,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
-              border: '1px solid #E8E8E6',
-              backgroundColor: '#FAFAF8',
-              color: isNextMonthDisabled ? '#9CA3AF' : '#374151',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: isNextMonthDisabled ? 'var(--fb-text-muted)' : 'var(--fb-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: isNextMonthDisabled ? 'not-allowed' : 'pointer',
-              opacity: isNextMonthDisabled ? 0.5 : 1,
+              opacity: isNextMonthDisabled ? 0.45 : 1,
               fontSize: 15,
               fontWeight: 600,
               transition: 'all 180ms ease',
@@ -226,7 +222,7 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
             }}
@@ -393,7 +389,7 @@ export const WorkoutCalendar: React.FC<WorkoutCalendarProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                       background: 'transparent',
-                      border: cell.isToday ? '2px solid #5C8D89' : 'none',
+                      border: cell.isToday ? '2px solid var(--fb-accent)' : 'none',
                       borderRadius: 22,
                       cursor: 'pointer',
                       padding: 0,

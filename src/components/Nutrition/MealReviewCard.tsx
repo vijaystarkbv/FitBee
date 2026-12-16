@@ -67,13 +67,13 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
   const numInputStyle: React.CSSProperties = {
     width: 64,
     textAlign: 'center',
-    border: '1px solid #E5E7EB',
+    border: '1px solid var(--fb-border-strong)',
     borderRadius: 8,
     padding: '4px 6px',
     fontSize: 15,
     fontWeight: 700,
-    color: '#1F2937',
-    backgroundColor: isSaved ? '#F3F4F6' : '#FFFFFF',
+    color: 'var(--fb-text)',
+    backgroundColor: isSaved ? 'var(--fb-surface-subtle)' : 'var(--fb-input-bg)',
     fontFamily: 'inherit',
   };
 
@@ -93,12 +93,12 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             disabled={isSaving}
             style={{
               background: 'none',
-              border: '1px solid #E5E7EB',
+              border: '1px solid var(--fb-border-strong)',
               borderRadius: 10,
               padding: '5px 10px',
               fontSize: 12,
               fontWeight: 600,
-              color: '#6B7280',
+              color: 'var(--fb-text-secondary)',
               cursor: isSaving ? 'not-allowed' : 'pointer',
               flexShrink: 0,
             }}
@@ -262,7 +262,7 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
       {/* Auto-sync Calories Toggle */}
       {!isSaved && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '12px 0 16px' }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: '#6B7280', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--fb-text-secondary)', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={autoSyncCalories}
@@ -279,7 +279,7 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             />
             <span>Auto-sync calories (4P + 4C + 9F)</span>
           </label>
-          <span style={{ fontSize: 11.5, color: '#9CA3AF', fontWeight: 500 }}>
+          <span style={{ fontSize: 11.5, color: 'var(--fb-text-muted)', fontWeight: 500 }}>
             Macro sum: {computeCalories(macros.protein, macros.carbs, macros.fat)} kcal
           </span>
         </div>
@@ -294,11 +294,11 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
             disabled={isSaving}
             style={{
               flex: 1,
-              height: 48,
+              height: 50,
               borderRadius: 14,
-              border: '1.5px solid #E5E7EB',
-              backgroundColor: '#FFFFFF',
-              color: '#4B5563',
+              border: '1px solid var(--fb-border-strong)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text-secondary)',
               fontSize: 14,
               fontWeight: 600,
               cursor: isSaving ? 'not-allowed' : 'pointer',

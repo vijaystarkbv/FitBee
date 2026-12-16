@@ -95,14 +95,15 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
     >
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
+          backgroundColor: 'var(--fb-surface)',
+          border: '1px solid var(--fb-border)',
+          borderRadius: 20,
           maxWidth: 480,
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
           padding: 24,
-          boxShadow: '0 20px 45px rgba(0,0,0,0.12)',
+          boxShadow: 'var(--fb-shadow-lg)',
           fontFamily: "'Inter', system-ui, sans-serif",
           animation: 'scaleIn 200ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
@@ -123,13 +124,13 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
                 fontSize: 12,
                 fontWeight: 700,
                 textTransform: 'uppercase',
-                color: '#89B0AE',
+                color: 'var(--fb-accent-text)',
                 letterSpacing: '0.05em',
               }}
             >
               Daily Nutrition Log
             </span>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '4px 0 0' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 0' }}>
               {formattedDate}
             </h2>
           </div>
@@ -138,12 +139,12 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
             type="button"
             onClick={onClose}
             style={{
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               borderRadius: '50%',
-              border: 'none',
-              backgroundColor: '#F3F4F6',
-              color: '#4B5563',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text-secondary)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -164,32 +165,32 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
             style={{
               padding: '36px 20px',
               textAlign: 'center',
-              backgroundColor: '#FAFAF8',
-              borderRadius: 20,
-              border: '1px dashed #E8E8E6',
+              backgroundColor: 'var(--fb-surface-2)',
+              borderRadius: 16,
+              border: '1px dashed var(--fb-border-strong)',
               margin: '12px 0 6px',
             }}
           >
             <div
               style={{
-                width: 52,
-                height: 52,
-                borderRadius: '50%',
-                backgroundColor: '#F3F4F6',
-                color: '#9CA3AF',
+                width: 48,
+                height: 48,
+                borderRadius: 12,
+                backgroundColor: 'var(--fb-surface-subtle)',
+                color: 'var(--fb-text-muted)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 margin: '0 auto 14px',
-                fontSize: 24,
+                fontSize: 22,
               }}
             >
               🍽️
             </div>
-            <h3 style={{ fontSize: 16, fontWeight: 650, color: '#1F2937', margin: 0 }}>
+            <h3 style={{ fontSize: 16, fontWeight: 650, color: 'var(--fb-text)', margin: 0 }}>
               No meals were logged on {formattedShortDate}
             </h3>
-            <p style={{ fontSize: 13, color: '#6B7280', margin: '6px 0 0', lineHeight: 1.5 }}>
+            <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '6px 0 0', lineHeight: 1.5 }}>
               There are no nutrition entries recorded for this day.
             </p>
           </div>
@@ -198,33 +199,33 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
             {/* Calories Card */}
             <div
               style={{
-                backgroundColor: '#FAFAF8',
-                borderRadius: 18,
+                backgroundColor: 'var(--fb-surface-2)',
+                borderRadius: 16,
                 padding: '16px 18px',
-                border: '1px solid #E8E8E6',
+                border: '1px solid var(--fb-border)',
                 marginBottom: 14,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: '#1F2937' }}>Calories</span>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#5C8D89' }}>
+                <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)' }}>Calories</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
                   {calories.toLocaleString()}
                   {calGoal > 0 ? (
-                    <span style={{ fontSize: 13, fontWeight: 500, color: '#6B7280' }}>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--fb-text-secondary)' }}>
                       {' '}/ {calGoal.toLocaleString()} kcal
                     </span>
                   ) : (
-                    <span style={{ fontSize: 13, fontWeight: 500, color: '#6B7280' }}> kcal</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--fb-text-secondary)' }}> kcal</span>
                   )}
                 </span>
               </div>
               {calGoal > 0 && (
-                <div style={{ height: 8, borderRadius: 4, backgroundColor: '#E5E7EB', overflow: 'hidden' }}>
+                <div style={{ height: 8, borderRadius: 4, backgroundColor: 'var(--fb-surface-subtle)', overflow: 'hidden' }}>
                   <div
                     style={{
                       height: '100%',
                       width: `${Math.min(100, Math.round((calories / calGoal) * 100))}%`,
-                      backgroundColor: '#5C8D89',
+                      backgroundColor: 'var(--fb-macro-cal)',
                       borderRadius: 4,
                     }}
                   />
@@ -244,17 +245,17 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
               {/* Protein */}
               <div
                 style={{
-                  backgroundColor: '#FAFAF8',
-                  borderRadius: 16,
+                  backgroundColor: 'var(--fb-surface-2)',
+                  borderRadius: 14,
                   padding: '12px 10px',
-                  border: '1px solid #E8E8E6',
+                  border: '1px solid var(--fb-border)',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280', marginBottom: 2 }}>Protein</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>{protein}g</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 2 }}>Protein</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>{protein}g</div>
                 {pGoal > 0 && (
-                  <div style={{ fontSize: 11, color: '#89B0AE', fontWeight: 600, marginTop: 2 }}>
+                  <div style={{ fontSize: 11, color: 'var(--fb-macro-protein)', fontWeight: 600, marginTop: 2 }}>
                     Goal: {pGoal}g
                   </div>
                 )}
@@ -263,17 +264,17 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
               {/* Carbs */}
               <div
                 style={{
-                  backgroundColor: '#FAFAF8',
-                  borderRadius: 16,
+                  backgroundColor: 'var(--fb-surface-2)',
+                  borderRadius: 14,
                   padding: '12px 10px',
-                  border: '1px solid #E8E8E6',
+                  border: '1px solid var(--fb-border)',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280', marginBottom: 2 }}>Carbs</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>{carbs}g</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 2 }}>Carbs</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>{carbs}g</div>
                 {cGoal > 0 && (
-                  <div style={{ fontSize: 11, color: '#D97706', fontWeight: 600, marginTop: 2 }}>
+                  <div style={{ fontSize: 11, color: 'var(--fb-macro-carbs)', fontWeight: 600, marginTop: 2 }}>
                     Goal: {cGoal}g
                   </div>
                 )}
@@ -282,17 +283,17 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
               {/* Fat */}
               <div
                 style={{
-                  backgroundColor: '#FAFAF8',
-                  borderRadius: 16,
+                  backgroundColor: 'var(--fb-surface-2)',
+                  borderRadius: 14,
                   padding: '12px 10px',
-                  border: '1px solid #E8E8E6',
+                  border: '1px solid var(--fb-border)',
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: 12, fontWeight: 600, color: '#6B7280', marginBottom: 2 }}>Fat</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>{fat}g</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 2 }}>Fat</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>{fat}g</div>
                 {fGoal > 0 && (
-                  <div style={{ fontSize: 11, color: '#C96A6A', fontWeight: 600, marginTop: 2 }}>
+                  <div style={{ fontSize: 11, color: 'var(--fb-macro-fat)', fontWeight: 600, marginTop: 2 }}>
                     Goal: {fGoal}g
                   </div>
                 )}
@@ -301,16 +302,16 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
 
             {/* Logged Meals Breakdown */}
             <div>
-              <h4 style={{ fontSize: 14, fontWeight: 700, color: '#1F2937', margin: '0 0 10px' }}>
+              <h4 style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 10px' }}>
                 Meals Logged
               </h4>
 
               {loadingMeals ? (
-                <div style={{ padding: 16, textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
+                <div style={{ padding: 16, textAlign: 'center', color: 'var(--fb-text-muted)', fontSize: 13 }}>
                   Loading logged meals...
                 </div>
               ) : meals.length === 0 ? (
-                <div style={{ padding: '12px 14px', backgroundColor: '#FAFAF8', borderRadius: 12, fontSize: 13, color: '#6B7280' }}>
+                <div style={{ padding: '12px 14px', backgroundColor: 'var(--fb-surface-2)', border: '1px solid var(--fb-border)', borderRadius: 12, fontSize: 13, color: 'var(--fb-text-secondary)' }}>
                   No meal entries breakdown stored for this log.
                 </div>
               ) : (
@@ -320,20 +321,20 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
                       key={meal.id}
                       style={{
                         padding: '12px 14px',
-                        backgroundColor: '#FAFAF8',
-                        borderRadius: 14,
-                        border: '1px solid #E8E8E6',
+                        backgroundColor: 'var(--fb-surface-2)',
+                        borderRadius: 12,
+                        border: '1px solid var(--fb-border)',
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                        <span style={{ fontSize: 14, fontWeight: 650, color: '#1F2937' }}>
+                        <span style={{ fontSize: 14, fontWeight: 650, color: 'var(--fb-text)' }}>
                           {meal.raw_text || 'Meal Entry'}
                         </span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: '#5C8D89' }}>
+                        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
                           {meal.calories} kcal
                         </span>
                       </div>
-                      <div style={{ fontSize: 12, color: '#6B7280', display: 'flex', gap: 10 }}>
+                      <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', display: 'flex', gap: 10 }}>
                         <span>P: {meal.protein}g</span>
                         <span>C: {meal.carbs}g</span>
                         <span>F: {meal.fat}g</span>
@@ -348,40 +349,40 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
 
         {/* ── Walking Activity Section ── */}
         <div style={{ marginTop: 20 }}>
-          <h4 style={{ fontSize: 14, fontWeight: 700, color: '#1F2937', margin: '0 0 10px' }}>
+          <h4 style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 10px' }}>
             Walking Activity
           </h4>
 
           {loadingWalking ? (
-            <div style={{ padding: '14px', textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
+            <div style={{ padding: '14px', textAlign: 'center', color: 'var(--fb-text-muted)', fontSize: 13 }}>
               Loading walking activity...
             </div>
           ) : walkingLog ? (
             <div
               style={{
-                backgroundColor: '#FAFAF8',
-                borderRadius: 16,
+                backgroundColor: 'var(--fb-surface-2)',
+                borderRadius: 14,
                 padding: '14px 16px',
-                border: '1px solid #E8E8E6',
+                border: '1px solid var(--fb-border)',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 600 }}>Steps</span>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>
+                <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)', fontWeight: 600 }}>Steps</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>
                   {formatNumber(walkingLog.steps)}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 600 }}>Distance</span>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>
+                <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)', fontWeight: 600 }}>Distance</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>
                   {useImperial
                     ? `${Number((walkingLog.distance_km * 0.621371).toFixed(2))} mi`
                     : `${walkingLog.distance_km} km`}
                 </span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 13, color: '#6B7280', fontWeight: 600 }}>Estimated calories burned</span>
-                <span style={{ fontSize: 15, fontWeight: 700, color: '#5C8D89' }}>
+                <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)', fontWeight: 600 }}>Estimated calories burned</span>
+                <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
                   ~{walkingLog.calories_burned} kcal
                 </span>
               </div>
@@ -390,11 +391,11 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
             <div
               style={{
                 padding: '12px 14px',
-                backgroundColor: '#FAFAF8',
+                backgroundColor: 'var(--fb-surface-2)',
                 borderRadius: 12,
                 fontSize: 13,
-                color: '#6B7280',
-                border: '1px solid #E8E8E6',
+                color: 'var(--fb-text-secondary)',
+                border: '1px solid var(--fb-border)',
               }}
             >
               No walking activity logged.
@@ -409,11 +410,11 @@ export const NutritionDayDetailModal: React.FC<NutritionDayDetailModalProps> = (
             onClick={onClose}
             style={{
               width: '100%',
-              height: 48,
-              borderRadius: 18,
-              backgroundColor: '#F3F4F6',
-              color: '#374151',
-              border: 'none',
+              height: 46,
+              borderRadius: 14,
+              backgroundColor: 'var(--fb-surface-subtle)',
+              color: 'var(--fb-text)',
+              border: '1px solid var(--fb-border)',
               fontFamily: 'inherit',
               fontSize: 14,
               fontWeight: 650,

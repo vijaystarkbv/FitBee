@@ -68,12 +68,11 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
-        padding: '20px 16px',
-        border: '1px solid #E8E8E6',
+        backgroundColor: 'var(--fb-surface-subtle)',
+        borderRadius: 16,
+        padding: '18px 16px',
+        border: '1px solid var(--fb-border)',
         marginTop: 16,
-        boxShadow: '0 8px 24px rgba(0,0,0,0.04)',
         animation: 'fadeInUp 250ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}
     >
@@ -87,7 +86,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
           padding: '0 4px',
         }}
       >
-        <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+        <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
           {monthName}
         </h3>
 
@@ -96,12 +95,12 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
             type="button"
             onClick={handlePrevMonth}
             style={{
-              width: 32,
-              height: 32,
-              borderRadius: '50%',
-              border: 'none',
-              backgroundColor: '#F3F4F6',
-              color: '#374151',
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface)',
+              color: 'var(--fb-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -118,17 +117,17 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
             onClick={handleNextMonth}
             disabled={isCurrentOrFutureMonth}
             style={{
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              border: 'none',
-              backgroundColor: '#F3F4F6',
-              color: isCurrentOrFutureMonth ? '#9CA3AF' : '#374151',
+              width: 36,
+              height: 36,
+              borderRadius: 10,
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface)',
+              color: isCurrentOrFutureMonth ? 'var(--fb-text-muted)' : 'var(--fb-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: isCurrentOrFutureMonth ? 'not-allowed' : 'pointer',
-              opacity: isCurrentOrFutureMonth ? 0.5 : 1,
+              opacity: isCurrentOrFutureMonth ? 0.45 : 1,
               fontSize: 14,
               fontWeight: 600,
             }}
@@ -154,7 +153,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               textTransform: 'uppercase',
             }}
           >
@@ -295,14 +294,15 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
                             width: 32,
                             height: 32,
                             borderRadius: '50%',
-                            backgroundColor: cell.isToday ? 'rgba(92, 141, 137, 0.12)' : 'transparent',
-                            color: cell.isFuture ? '#D1D5DB' : cell.isToday ? '#5C8D89' : '#4B5563',
+                            backgroundColor: cell.isToday ? 'var(--fb-accent-soft)' : 'transparent',
+                            color: cell.isFuture ? 'var(--fb-text-muted)' : cell.isToday ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                            opacity: cell.isFuture ? 0.45 : 1,
                             fontSize: 13,
                             fontWeight: cell.isToday ? 750 : 500,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            border: cell.isToday ? '1.8px solid #5C8D89' : 'none',
+                            border: cell.isToday ? '1.8px solid var(--fb-accent)' : 'none',
                           }}
                         >
                           {cell.dayNum}
@@ -484,10 +484,10 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
           gap: 12,
           marginTop: 18,
           paddingTop: 14,
-          borderTop: '1px solid #E8E8E6',
+          borderTop: '1px solid var(--fb-border)',
           fontSize: 11,
           fontWeight: 600,
-          color: '#4B5563',
+          color: 'var(--fb-text-secondary)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
@@ -503,7 +503,7 @@ export const StreakCalendar: React.FC<StreakCalendarProps> = ({ streakMap = {} }
           <span>Frozen day</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#D1D5DB', display: 'inline-block' }} />
+          <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--fb-border-strong)', display: 'inline-block' }} />
           <span>Incomplete</span>
         </div>
       </div>

@@ -96,12 +96,13 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
     >
       <div
         style={{
-          backgroundColor: '#FFFFFF',
+          backgroundColor: 'var(--fb-surface)',
+          border: '1px solid var(--fb-border)',
           borderRadius: 24,
           padding: '28px 24px',
           maxWidth: 380,
           width: '100%',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.15)',
+          boxShadow: 'var(--fb-shadow-modal)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -118,8 +119,8 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                 width: 52,
                 height: 52,
                 borderRadius: '50%',
-                backgroundColor: '#FEE2E2',
-                color: '#EF4444',
+                backgroundColor: 'var(--fb-danger-soft)',
+                color: 'var(--fb-danger-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -132,7 +133,7 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
               </svg>
             </div>
 
-            <h2 id="delete-template-modal-title" style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
+            <h2 id="delete-template-modal-title" style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 8px' }}>
               Delete Routine?
             </h2>
             <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 24px', lineHeight: 1.5 }}>
@@ -148,13 +149,13 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   width: '100%',
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#EF4444',
+                  backgroundColor: 'var(--fb-danger)',
                   color: '#FFFFFF',
                   fontSize: 15,
                   fontWeight: 650,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)',
+                  boxShadow: '0 4px 12px rgba(220, 38, 38, 0.25)',
                 }}
               >
                 Yes, delete routine &amp; logs
@@ -168,8 +169,8 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   width: '100%',
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#F3F4F6',
-                  color: '#374151',
+                  backgroundColor: 'var(--fb-surface-subtle)',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 15,
                   fontWeight: 650,
                   border: 'none',
@@ -208,8 +209,8 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                 width: 52,
                 height: 52,
                 borderRadius: '50%',
-                backgroundColor: '#FEE2E2',
-                color: '#EF4444',
+                backgroundColor: 'var(--fb-danger-soft)',
+                color: 'var(--fb-danger-text)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -223,7 +224,7 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
               </svg>
             </div>
 
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 8px' }}>
               Delete All Template Data & Logs
             </h2>
             <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 24px', lineHeight: 1.5 }}>
@@ -240,8 +241,8 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   flex: 1,
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#F3F4F6',
-                  color: '#374151',
+                  backgroundColor: 'var(--fb-surface-subtle)',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 15,
                   fontWeight: 650,
                   border: 'none',
@@ -260,13 +261,13 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   flex: 1,
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#EF4444',
+                  backgroundColor: 'var(--fb-danger)',
                   color: '#FFFFFF',
                   fontSize: 15,
                   fontWeight: 650,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)',
+                  boxShadow: '0 4px 12px rgba(220, 38, 38, 0.25)',
                 }}
               >
                 {loading ? 'Deleting...' : 'OK'}
@@ -283,8 +284,8 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                 width: 52,
                 height: 52,
                 borderRadius: '50%',
-                backgroundColor: '#EFF6FF',
-                color: '#3B82F6',
+                backgroundColor: 'var(--fb-info-soft)',
+                color: 'var(--fb-info)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -298,7 +299,7 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
               </svg>
             </div>
 
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 8px' }}>
               Delete Template Only
             </h2>
             <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 24px', lineHeight: 1.5 }}>
@@ -315,8 +316,8 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   flex: 1,
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#F3F4F6',
-                  color: '#374151',
+                  backgroundColor: 'var(--fb-surface-subtle)',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 15,
                   fontWeight: 650,
                   border: 'none',
@@ -335,13 +336,13 @@ export const DeleteTemplateModal: React.FC<DeleteTemplateModalProps> = ({
                   flex: 1,
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#EF4444',
+                  backgroundColor: 'var(--fb-danger)',
                   color: '#FFFFFF',
                   fontSize: 15,
                   fontWeight: 650,
                   border: 'none',
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(239, 68, 68, 0.25)',
+                  boxShadow: '0 4px 12px rgba(220, 38, 38, 0.25)',
                 }}
               >
                 {loading ? 'Deleting...' : 'OK'}

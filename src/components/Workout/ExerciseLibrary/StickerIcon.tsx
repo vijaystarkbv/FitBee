@@ -49,7 +49,7 @@ export const StickerIcon: React.FC<StickerIconProps> = ({ stickerKey, size = 64 
 
   // Fallback SVG in case image fails to load
   return (
-    <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke="#466761" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="12" r="9" />
       <path d="M12 8v8M8 12h8" />
     </svg>

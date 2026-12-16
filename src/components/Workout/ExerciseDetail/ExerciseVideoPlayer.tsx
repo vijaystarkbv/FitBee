@@ -302,7 +302,7 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
                 aria-label="Seek video timeline"
                 style={{
                   flex: 1,
-                  accentColor: '#5C8D89',
+                  accentColor: 'var(--fb-accent)',
                   cursor: 'pointer',
                   height: '4px',
                 }}
@@ -333,7 +333,7 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
             </svg>
             <h3 style={{ color: '#FFFFFF', fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Unable to Load Video</h3>
             <p style={{ fontSize: '13px', color: '#A0A0AA', maxWidth: '320px', marginBottom: '16px' }}>
-              The video for <strong style={{ color: '#5C8D89' }}>{exerciseName}</strong> failed to load. Check your connection and try again.
+              The video for <strong style={{ color: 'var(--fb-accent)' }}>{exerciseName}</strong> failed to load. Check your connection and try again.
             </p>
             <button
               type="button"
@@ -361,13 +361,13 @@ export const ExerciseVideoPlayer: React.FC<ExerciseVideoPlayerProps> = ({
               textAlign: 'center',
             }}
           >
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#5C8D89" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '12px' }}>
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: '12px' }}>
               <polygon points="23 7 16 12 23 17 23 7" />
               <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
             </svg>
             <h3 style={{ color: '#FFFFFF', fontSize: '18px', fontWeight: 600, marginBottom: '6px' }}>Video Demonstration Coming Soon</h3>
             <p style={{ fontSize: '13px', color: '#A0A0AA', maxWidth: '320px' }}>
-              High-definition demonstration video for <strong style={{ color: '#5C8D89' }}>{exerciseName}</strong> will be available soon.
+              High-definition demonstration video for <strong style={{ color: 'var(--fb-accent)' }}>{exerciseName}</strong> will be available soon.
             </p>
           </div>
         )}

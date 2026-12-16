@@ -71,13 +71,10 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
 
   return (
     <div
+      className="fb-card"
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 24,
         padding: '22px 20px',
-        border: '1px solid #E8E8E6',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.05)',
-        marginBottom: 24,
+        marginBottom: 0,
       }}
     >
       {/* Month Header Navigation */}
@@ -90,7 +87,7 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
           padding: '0 4px',
         }}
       >
-        <h3 style={{ fontSize: 18, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+        <h3 style={{ fontSize: 18, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
           {monthName}
         </h3>
 
@@ -99,12 +96,12 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
             type="button"
             onClick={onPrevMonth}
             style={{
-              width: 40,
-              height: 40,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
-              border: '1px solid #E8E8E6',
-              backgroundColor: '#FAFAF8',
-              color: '#374151',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -122,13 +119,13 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
             onClick={onNextMonth}
             disabled={isNextMonthDisabled}
             style={{
-              width: 40,
-              height: 40,
+              width: 38,
+              height: 38,
               borderRadius: '50%',
-              border: '1px solid #E8E8E6',
-              backgroundColor: '#FAFAF8',
-              color: isNextMonthDisabled ? '#9CA3AF' : '#374151',
-              opacity: isNextMonthDisabled ? 0.5 : 1,
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: isNextMonthDisabled ? 'var(--fb-text-muted)' : 'var(--fb-text)',
+              opacity: isNextMonthDisabled ? 0.45 : 1,
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -159,7 +156,7 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               textTransform: 'uppercase',
               letterSpacing: '0.04em',
             }}
@@ -337,9 +334,9 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
                             width: 32,
                             height: 32,
                             borderRadius: '50%',
-                            backgroundColor: '#FAFAF8',
-                            border: cell.isToday ? '2px solid #5C8D89' : '1px solid #E5E7EB',
-                            color: cell.isToday ? '#5C8D89' : '#6B7280',
+                            backgroundColor: 'var(--fb-surface-2)',
+                            border: cell.isToday ? '2px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                            color: cell.isToday ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                             fontSize: 13,
                             fontWeight: cell.isToday ? 700 : 500,
                             cursor: 'pointer',
@@ -427,7 +424,7 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
         style={{
           marginTop: 20,
           paddingTop: 16,
-          borderTop: '1px solid #E8E8E6',
+          borderTop: '1px solid var(--fb-border)',
           display: 'grid',
           gridTemplateColumns: 'repeat(2, 1fr)',
           gap: 10,
@@ -439,11 +436,11 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
               width: 12,
               height: 12,
               borderRadius: '50%',
-              backgroundColor: '#5E9F76',
+              backgroundColor: 'var(--fb-success)',
               display: 'inline-block',
             }}
           />
-          <span style={{ fontSize: 12, color: '#4B5563', fontWeight: 500 }}>
+          <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontWeight: 500 }}>
             Hit most targets
           </span>
         </div>
@@ -458,7 +455,7 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
               display: 'inline-block',
             }}
           />
-          <span style={{ fontSize: 12, color: '#4B5563', fontWeight: 500 }}>
+          <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontWeight: 500 }}>
             Partially hit targets
           </span>
         </div>
@@ -469,11 +466,11 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
               width: 12,
               height: 12,
               borderRadius: '50%',
-              backgroundColor: '#C96A6A',
+              backgroundColor: 'var(--fb-danger)',
               display: 'inline-block',
             }}
           />
-          <span style={{ fontSize: 12, color: '#4B5563', fontWeight: 500 }}>
+          <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontWeight: 500 }}>
             Significantly missed
           </span>
         </div>
@@ -484,12 +481,12 @@ export const NutritionCalendar: React.FC<NutritionCalendarProps> = ({
               width: 12,
               height: 12,
               borderRadius: '50%',
-              backgroundColor: '#D1D5DB',
-              border: '1px solid #E5E7EB',
+              backgroundColor: 'var(--fb-surface-2)',
+              border: '1px solid var(--fb-border-strong)',
               display: 'inline-block',
             }}
           />
-          <span style={{ fontSize: 12, color: '#4B5563', fontWeight: 500 }}>
+          <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontWeight: 500 }}>
             No log
           </span>
         </div>

@@ -59,7 +59,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(17, 24, 39, 0.45)',
+        backgroundColor: 'var(--fb-overlay)',
         backdropFilter: 'blur(5px)',
         WebkitBackdropFilter: 'blur(5px)',
         zIndex,

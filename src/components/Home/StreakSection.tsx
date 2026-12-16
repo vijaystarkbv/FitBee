@@ -74,7 +74,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
   if (loading) {
     return (
       <div className="hd-streak-section">
-        <div className="hd-card" style={{ padding: 24, textAlign: 'center', color: '#9CA3AF' }}>
+        <div className="hd-card" style={{ padding: 24, textAlign: 'center', color: 'var(--fb-text-muted)' }}>
           Loading streak progress...
         </div>
       </div>
@@ -84,7 +84,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
   if (!summary) {
     return (
       <div className="hd-streak-section">
-        <div className="hd-card" style={{ padding: 24, textAlign: 'center', color: '#B91C1C' }}>
+        <div className="hd-card" style={{ padding: 24, textAlign: 'center', color: 'var(--fb-danger-text)' }}>
           <p style={{ margin: '0 0 10px', fontSize: 13 }}>{loadError || 'Could not load streak progress.'}</p>
           <button
             type="button"
@@ -95,9 +95,9 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
             style={{
               padding: '6px 14px',
               borderRadius: 8,
-              border: '1px solid #FCA5A5',
-              background: '#FEF2F2',
-              color: '#991B1B',
+              border: '1px solid var(--fb-danger-border)',
+              background: 'var(--fb-danger-bg)',
+              color: 'var(--fb-danger-text)',
               fontSize: 12,
               fontWeight: 600,
               cursor: 'pointer',
@@ -138,41 +138,61 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          marginBottom: 16,
+          marginBottom: 18,
         }}
       >
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: 22 }}>🔥</span>
-            <h2 className="hd-card-title" style={{ margin: 0 }}>
-              {summary.currentStreak} {summary.currentStreak === 1 ? 'Day' : 'Days'} Streak
-            </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 10,
+                backgroundColor: summary.currentStreak > 0 ? 'rgba(217, 119, 63, 0.14)' : 'var(--fb-surface-subtle)',
+                color: summary.currentStreak > 0 ? '#D9773F' : 'var(--fb-text-muted)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+              aria-hidden="true"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z" />
+              </svg>
+            </div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <h2 className="hd-card-title" style={{ margin: 0 }}>
+                  {summary.currentStreak} {summary.currentStreak === 1 ? 'Day' : 'Days'} Streak
+                </h2>
 
-            {/* Freeze Counter Badge if user has available freezes */}
-            {summary.freezeCount > 0 && (
-              <span
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  backgroundColor: '#EFF6FF',
-                  border: '1px solid #BFDBFE',
-                  color: '#2563EB',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: '2px 8px',
-                  borderRadius: 12,
-                }}
-                title="Earned streak freeze available"
-              >
-                <span>❄️</span>
-                <span>{summary.freezeCount}</span>
-              </span>
-            )}
+                {/* Freeze Counter Badge if user has available freezes */}
+                {summary.freezeCount > 0 && (
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      backgroundColor: 'var(--fb-info-bg)',
+                      border: '1px solid var(--fb-info-border)',
+                      color: 'var(--fb-info-text)',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: 10,
+                    }}
+                    title="Earned streak freeze available"
+                  >
+                    <span>❄️</span>
+                    <span>{summary.freezeCount}</span>
+                  </span>
+                )}
+              </div>
+              <p className="hd-card-subtitle" style={{ margin: '2px 0 0' }}>
+                Workout + Nutrition target consistency
+              </p>
+            </div>
           </div>
-          <p className="hd-card-subtitle" style={{ margin: '2px 0 0', paddingLeft: 30 }}>
-            Workout + Nutrition target consistency
-          </p>
         </div>
 
         {/* Calendar History Toggle Icon Button */}
@@ -180,18 +200,17 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
           type="button"
           onClick={() => setShowCalendar((prev) => !prev)}
           style={{
-            width: 44,
-            height: 44,
-            borderRadius: 14,
-            backgroundColor: showCalendar ? '#5C8D89' : '#F3F4F6',
-            color: showCalendar ? '#FFFFFF' : '#4B5563',
-            border: 'none',
+            width: 40,
+            height: 40,
+            borderRadius: 12,
+            backgroundColor: showCalendar ? 'var(--fb-accent)' : 'var(--fb-surface-subtle)',
+            color: showCalendar ? 'var(--fb-accent-on)' : 'var(--fb-text-secondary)',
+            border: '1px solid var(--fb-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            transition: 'all 200ms cubic-bezier(0.4, 0, 0.2, 1)',
-            boxShadow: showCalendar ? '0 4px 12px rgba(92, 141, 137, 0.25)' : 'none',
+            transition: 'all 180ms ease',
           }}
           aria-label="Toggle streak calendar history"
         >
@@ -215,8 +234,8 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
       >
         {summary.weeklyDays.map((day) => {
           // Determine styling based on daily status
-          let badgeBg = '#F3F4F6';
-          let badgeColor = '#4B5563';
+          let badgeBg = 'var(--fb-surface-subtle)';
+          let badgeColor = 'var(--fb-text-secondary)';
           let badgeShadow = 'none';
 
           if (day.status === 'FROZEN') {
@@ -232,10 +251,10 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
             badgeColor = '#451A03';
             badgeShadow = '0 3px 10px rgba(232, 166, 106, 0.22)';
           } else if (day.isToday) {
-            badgeBg = 'rgba(92, 141, 137, 0.12)';
-            badgeColor = '#5C8D89';
+            badgeBg = 'var(--fb-accent-soft)';
+            badgeColor = 'var(--fb-accent-text)';
           } else if (day.isFuture) {
-            badgeColor = '#D1D5DB';
+            badgeColor = 'var(--fb-text-muted)';
           }
 
           return (
@@ -246,6 +265,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
                 flexDirection: 'column',
                 alignItems: 'center',
                 gap: 6,
+                opacity: day.isFuture && !day.isStreak ? 0.55 : 1,
               }}
             >
               {/* Day Badge */}
@@ -253,7 +273,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: 14,
+                  borderRadius: 12,
                   background: badgeBg,
                   color: badgeColor,
                   fontSize: day.isStreak ? 15 : 13,
@@ -261,7 +281,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  border: day.isToday ? '2px solid #5C8D89' : '1px solid transparent',
+                  border: day.isToday ? '1.8px solid var(--fb-accent)' : '1px solid var(--fb-border)',
                   transition: 'all 200ms ease',
                   animation: day.isStreak ? 'streakCheckBounce 280ms cubic-bezier(0.16, 1, 0.3, 1)' : 'none',
                   boxShadow: badgeShadow,
@@ -285,7 +305,7 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
                 style={{
                   fontSize: 10,
                   fontWeight: day.isToday ? 750 : 500,
-                  color: day.isToday ? '#5C8D89' : '#9CA3AF',
+                  color: day.isToday ? 'var(--fb-accent-text)' : 'var(--fb-text-muted)',
                   textTransform: 'uppercase',
                 }}
               >
@@ -296,9 +316,52 @@ export const StreakSection: React.FC<StreakSectionProps> = ({ profile }) => {
         })}
       </div>
 
+      {/* Consistency Breakdown Strip inside Streak Card */}
+      <div
+        style={{
+          marginTop: 18,
+          paddingTop: 14,
+          borderTop: '1px solid var(--fb-border)',
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+          gap: 10,
+        }}
+      >
+        <div className="fb-subtile" style={{ padding: '10px 12px' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-muted)' }}>Today's Workout</div>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: summary.todayWorkoutComplete ? 'var(--fb-success-text)' : 'var(--fb-text)',
+              marginTop: 2,
+            }}
+          >
+            {summary.todayWorkoutComplete
+              ? summary.todayIsRestDay
+                ? '✓ Rest Day'
+                : '✓ Completed'
+              : 'Pending'}
+          </div>
+        </div>
+        <div className="fb-subtile" style={{ padding: '10px 12px' }}>
+          <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-muted)' }}>Nutrition Target</div>
+          <div
+            style={{
+              fontSize: 13,
+              fontWeight: 700,
+              color: summary.todayNutritionComplete ? 'var(--fb-success-text)' : 'var(--fb-text)',
+              marginTop: 2,
+            }}
+          >
+            {summary.todayNutritionComplete ? '✓ On Track' : `${summary.todayNutritionScore || 0}% score`}
+          </div>
+        </div>
+      </div>
+
       {/* ── Sliding Calendar History View ── */}
       {showCalendar && (
-        <ErrorBoundary fallback={<div style={{ padding: 16, textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>Unable to display calendar history.</div>}>
+        <ErrorBoundary fallback={<div style={{ padding: 16, textAlign: 'center', color: 'var(--fb-text-muted)', fontSize: 13 }}>Unable to display calendar history.</div>}>
           <StreakCalendar streakMap={summary.streakMap || {}} />
         </ErrorBoundary>
       )}

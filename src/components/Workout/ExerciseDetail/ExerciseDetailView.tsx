@@ -45,14 +45,14 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({ exercise
 
   const renderDifficultyBadge = (difficulty: string) => {
     const diffLower = difficulty.toLowerCase();
-    
+
     // Theme-harmonized SVG Star Coin Icon Colors:
     // Beginner: #5C8D89 (Theme Primary Accent Teal)
     // Intermediate: #E67E22 (Theme Warm Orange)
     // Advanced: #D32F2F (Theme Coral Red)
-    let iconColor = '#5C8D89';
-    if (diffLower === 'intermediate') iconColor = '#E67E22';
-    if (diffLower === 'advanced') iconColor = '#D32F2F';
+    let iconColor = 'var(--fb-accent)';
+    if (diffLower === 'intermediate') iconColor = 'var(--fb-warning)';
+    if (diffLower === 'advanced') iconColor = 'var(--fb-danger)';
 
     return (
       <span className={`fitbee-diff-badge ${diffLower}`}>
@@ -87,76 +87,82 @@ export const ExerciseDetailView: React.FC<ExerciseDetailViewProps> = ({ exercise
           </button>
         </div>
 
-        {/* SECTION 1: Cloudflare R2 MP4 Video Player & Target Muscle Legend */}
-        <ExerciseVideoPlayer
-          exerciseName={detail.name}
-          primaryMuscles={detail.primaryMuscles}
-          secondaryMuscles={detail.secondaryMuscles}
-          animationUrl={dbAnimationUrl}
-        />
+        {/* Desktop 2-column layout (3D player + meta left, info cards right) */}
+        <div className="fitbee-exdetail-layout">
+          <div className="fitbee-exdetail-media-col">
+            {/* SECTION 1: Cloudflare R2 MP4 Video Player & Target Muscle Legend */}
+            <ExerciseVideoPlayer
+              exerciseName={detail.name}
+              primaryMuscles={detail.primaryMuscles}
+              secondaryMuscles={detail.secondaryMuscles}
+              animationUrl={dbAnimationUrl}
+            />
 
-        {/* SECTION 2: Exercise Information Cards */}
-        {/* Title & Difficulty Card */}
-        <div className="fitbee-card fitbee-header-card">
-          <h1 className="fitbee-ex-title">{detail.name}</h1>
-          {renderDifficultyBadge(detail.difficulty)}
-        </div>
-
-        {/* How to Perform Card */}
-        <div className="fitbee-card">
-          <h2 className="fitbee-card-heading">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5C8D89" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 11 12 14 22 4" />
-              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-            </svg>
-            How to Perform
-          </h2>
-          <ol className="fitbee-steps-list">
-            {detail.howToPerform.map((step: string, idx: number) => (
-              <li key={idx} className="fitbee-step-item">
-                <span className="fitbee-step-num">{idx + 1}</span>
-                <p className="fitbee-step-text">{step}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Need, Equipment & Category Cards */}
-        <div className="fitbee-card">
-          <div className="fitbee-meta-grid">
-            <div className="fitbee-meta-box">
-              <span className="fitbee-meta-label">Need</span>
-              <span className="fitbee-meta-value">{detail.location}</span>
-            </div>
-            <div className="fitbee-meta-box">
-              <span className="fitbee-meta-label">Equipment</span>
-              <span className="fitbee-meta-value">{detail.equipment}</span>
-            </div>
-            <div className="fitbee-meta-box">
-              <span className="fitbee-meta-label">Category</span>
-              <span className="fitbee-meta-value">{detail.category || 'Mobility'}</span>
+            {/* Need, Equipment & Category Cards */}
+            <div className="fitbee-card">
+              <div className="fitbee-meta-grid">
+                <div className="fitbee-meta-box">
+                  <span className="fitbee-meta-label">Need</span>
+                  <span className="fitbee-meta-value">{detail.location}</span>
+                </div>
+                <div className="fitbee-meta-box">
+                  <span className="fitbee-meta-label">Equipment</span>
+                  <span className="fitbee-meta-value">{detail.equipment}</span>
+                </div>
+                <div className="fitbee-meta-box">
+                  <span className="fitbee-meta-label">Category</span>
+                  <span className="fitbee-meta-value">{detail.category || 'Mobility'}</span>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Tips Card */}
-        <div className="fitbee-card">
-          <h2 className="fitbee-card-heading">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5C8D89" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="16" x2="12" y2="12" />
-              <line x1="12" y1="8" x2="12.01" y2="8" />
-            </svg>
-            Tips
-          </h2>
-          <ul className="fitbee-tips-list">
-            {detail.tips.map((tip: string, idx: number) => (
-              <li key={idx} className="fitbee-tip-item">
-                <span className="fitbee-tip-bullet">•</span>
-                <span>{tip}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="fitbee-exdetail-info-col">
+            {/* Title & Difficulty Card */}
+            <div className="fitbee-card fitbee-header-card">
+              <h1 className="fitbee-ex-title">{detail.name}</h1>
+              {renderDifficultyBadge(detail.difficulty)}
+            </div>
+
+            {/* How to Perform Card */}
+            <div className="fitbee-card">
+              <h2 className="fitbee-card-heading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="9 11 12 14 22 4" />
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                </svg>
+                How to Perform
+              </h2>
+              <ol className="fitbee-steps-list">
+                {detail.howToPerform.map((step: string, idx: number) => (
+                  <li key={idx} className="fitbee-step-item">
+                    <span className="fitbee-step-num">{idx + 1}</span>
+                    <p className="fitbee-step-text">{step}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {/* Tips Card */}
+            <div className="fitbee-card">
+              <h2 className="fitbee-card-heading">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                Tips
+              </h2>
+              <ul className="fitbee-tips-list">
+                {detail.tips.map((tip: string, idx: number) => (
+                  <li key={idx} className="fitbee-tip-item">
+                    <span className="fitbee-tip-bullet">•</span>
+                    <span>{tip}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     </div>

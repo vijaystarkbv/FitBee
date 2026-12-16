@@ -1,41 +1,20 @@
 /* ───────────────────────────────────────────────
-   FitBee — Home Dashboard & Bottom Nav Styles
+   FitBee — Home Dashboard, Bottom Nav & Bento Grid Styles
+   Botanical (Light) + Forest (Dark)
    ─────────────────────────────────────────────── */
 
-:root {
-  --hd-bg: #FAFAF8;
-  --hd-card-bg: #FFFFFF;
-  --hd-primary: #5C8D89;
-  --hd-primary-hover: #4A7A76;
-  --hd-text: #1F2937;
-  --hd-text-secondary: #6B7280;
-  --hd-text-tertiary: #9CA3AF;
-  --hd-divider: #E8E8E6;
-  --hd-ring-progress: #5B9CFF;
-  --hd-ring-track: #F0F0EE;
-  --hd-success: #5E9F76;
-  --hd-font: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --hd-card-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
-  --hd-transition: 200ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* ── Page layout ── */
-.hd-page {
-  min-height: 100vh;
-  background: var(--hd-bg);
-  font-family: var(--hd-font);
-  padding-bottom: 90px; /* room for bottom nav */
-  position: relative;
-}
-
-/* ── Top bar ── */
+/* ── Top bar (shown on mobile; sidebar replaces on >= 768px) ── */
 .hd-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 24px 0;
-  max-width: 520px;
-  margin: 0 auto;
+  padding: 6px 0 18px;
+}
+
+@media (min-width: 768px) {
+  .hd-topbar {
+    display: none;
+  }
 }
 
 .hd-logo {
@@ -48,188 +27,434 @@
   width: 36px;
   height: 36px;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--hd-primary), #89B0AE);
+  background: linear-gradient(135deg, var(--fb-accent), var(--fb-accent-hover));
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 14px rgba(92, 141, 137, 0.18);
+  box-shadow: var(--fb-shadow-glow);
 }
 
 .hd-logo-icon svg {
   width: 18px;
   height: 18px;
-  color: #FFFFFF;
+  color: var(--fb-accent-on);
 }
 
 .hd-logo-text {
   font-size: 20px;
-  font-weight: 700;
-  color: var(--hd-text);
-  letter-spacing: -0.3px;
+  font-weight: 800;
+  color: var(--fb-text);
+  letter-spacing: -0.03em;
 }
 
-.hd-topbar-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: #F3F4F6;
-  border: none;
+.hd-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hd-topbar-avatar,
+.hd-topbar-theme-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  color: var(--fb-text-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  outline: none;
-  transition: background-color var(--hd-transition);
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
 
-.hd-topbar-avatar:focus:not(:focus-visible) {
-  outline: none;
-  box-shadow: none;
+.hd-topbar-avatar:hover,
+.hd-topbar-theme-btn:hover {
+  background: var(--fb-surface-hover);
+  color: var(--fb-text);
 }
 
-.hd-topbar-avatar:focus-visible {
-  outline: 2px solid var(--hd-primary);
-  outline-offset: 2px;
-}
-
-.hd-topbar-avatar:hover {
-  background: #E8E8E6;
-}
-
-.hd-topbar-avatar svg {
+.hd-topbar-avatar svg,
+.hd-topbar-theme-btn svg {
   width: 18px;
   height: 18px;
-  color: var(--hd-text-secondary);
 }
 
-/* ── Greeting ── */
-.hd-greeting-section {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 28px 24px 0;
-  animation: hdFadeUp 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+/* ── Desktop & Mobile Header Strip ── */
+.hd-header-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+  animation: hdFadeUp 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.hd-greeting {
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--hd-text-secondary);
-  margin: 0;
+.hd-greeting-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fb-accent-text);
+  background-color: var(--fb-accent-soft);
+  border: 1px solid var(--fb-accent-soft-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  margin-bottom: 8px;
 }
 
 .hd-greeting-name {
-  font-size: 24px;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--fb-text);
+  margin: 0;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.hd-header-cta-row {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .hd-header-cta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+.hd-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  background-color: var(--fb-accent);
+  color: var(--fb-accent-on);
+  font-family: var(--fb-font);
+  font-size: 13.5px;
   font-weight: 700;
-  color: var(--hd-text);
-  margin: 4px 0 0;
-  letter-spacing: -0.4px;
+  cursor: pointer;
+  box-shadow: var(--fb-shadow-glow);
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
-@keyframes hdFadeUp {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+.hd-btn-primary:hover {
+  background-color: var(--fb-accent-hover);
 }
 
-/* ── Onboarding banner ── */
+.hd-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--fb-border);
+  background-color: var(--fb-surface);
+  color: var(--fb-text);
+  font-family: var(--fb-font);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.hd-btn-secondary:hover {
+  background-color: var(--fb-surface-hover);
+  border-color: var(--fb-border-strong);
+}
+
+/* ── Banners ── */
 .hd-onboarding-banner {
-  max-width: 520px;
-  margin: 20px auto 0;
-  padding: 0 24px;
-  animation: hdFadeUp 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 80ms;
+  margin-bottom: 16px;
+  animation: hdFadeUp 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hd-onboarding-banner button {
   width: 100%;
-  padding: 16px 20px;
-  border: 1.5px dashed var(--hd-primary);
-  border-radius: 20px;
-  background: rgba(92, 141, 137, 0.04);
-  color: var(--hd-primary);
+  padding: 14px 18px;
+  border: 1.5px dashed var(--fb-accent);
+  border-radius: 16px;
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
   font-size: 14px;
   font-weight: 600;
-  font-family: var(--hd-font);
+  font-family: var(--fb-font);
   cursor: pointer;
-  transition: background-color var(--hd-transition), border-color var(--hd-transition);
-  text-align: center;
+  transition: background-color 160ms ease;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .hd-onboarding-banner button:hover {
-  background: rgba(92, 141, 137, 0.08);
+  background: var(--fb-surface-hover);
 }
 
-/* ── Main nutrition card ── */
-.hd-nutrition-card {
-  max-width: 520px;
-  margin: 24px auto 0;
-  padding: 0 24px;
-  animation: hdSlideUp 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 120ms;
+.hd-checkin-banner {
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  background: var(--fb-surface);
+  border: 1.5px solid var(--fb-accent);
+  border-radius: 18px;
+  box-shadow: var(--fb-shadow-card);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
 }
 
-/* ── Streak section container (matches width & padding of hd-nutrition-card) ── */
+/* ── Main cards & Dashboard Grid Children ── */
+.hd-nutrition-card,
 .hd-streak-section {
-  max-width: 520px;
-  margin: 20px auto 0;
-  padding: 0 24px;
-  animation: hdSlideUp 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 160ms;
-}
-
-/* NOTE: Opacity-only animations prevent creating a transform containing block that traps position: fixed modals */
-@keyframes hdSlideUp {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+  width: 100%;
+  animation: hdFadeUp 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hd-card {
-  background: var(--hd-card-bg);
-  border-radius: 24px;
-  box-shadow: var(--hd-card-shadow);
-  padding: 28px 24px;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: var(--fb-radius-lg);
+  box-shadow: var(--fb-shadow-card);
+  padding: 22px;
+}
+
+.hd-card-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .hd-card-title {
   font-size: 16px;
-  font-weight: 600;
-  color: var(--hd-text);
-  margin: 0 0 4px;
+  font-weight: 700;
+  color: var(--fb-text);
+  margin: 0;
+  letter-spacing: -0.015em;
 }
 
 .hd-card-subtitle {
   font-size: 13px;
   font-weight: 400;
-  color: var(--hd-text-tertiary);
-  margin: 0 0 24px;
+  color: var(--fb-text-secondary);
+  margin: 3px 0 0;
 }
 
-/* ── Progress rings grid ── */
+.hd-link-btn {
+  background: none;
+  border: none;
+  font-family: var(--fb-font);
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--fb-accent-text);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background-color 150ms ease;
+}
+
+.hd-link-btn:hover {
+  background-color: var(--fb-accent-soft);
+}
+
+/* ── Nutrition Hero Layout (Calorie Ring + Macro Tiles) ── */
+.hd-nutrition-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (min-width: 560px) {
+  .hd-nutrition-hero {
+    flex-direction: row;
+    align-items: center;
+    gap: 24px;
+  }
+}
+
+.hd-hero-ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 6px;
+}
+
+.hd-remaining-pill {
+  margin-top: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-macros-column {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hd-macro-tile {
+  background-color: var(--fb-surface-subtle);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px 10px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hd-macro-pct {
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-macro-name {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--fb-text-secondary);
+}
+
+.hd-macro-val {
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--fb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-macro-goal {
+  font-size: 11px;
+  color: var(--fb-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-macro-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--fb-ring-track);
+  overflow: hidden;
+}
+
+.hd-macro-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 350ms ease;
+}
+
+.hd-walking-strip {
+  margin-top: 16px;
+  padding: 13px 16px;
+  width: 100%;
+  background-color: var(--fb-surface-subtle);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.hd-walking-strip[data-interactive='true']:hover {
+  background-color: var(--fb-surface-hover);
+  border-color: var(--fb-border-strong);
+}
+
+/* ── Today's Meals Quick Row on Home ── */
+.hd-meals-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .hd-meals-mini-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.hd-meal-mini-tile {
+  background-color: var(--fb-surface-subtle);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.hd-meal-mini-tile:hover {
+  background-color: var(--fb-surface-hover);
+  border-color: var(--fb-border-strong);
+}
+
+.hd-meal-add-tile {
+  background-color: transparent;
+  border: 1.5px dashed var(--fb-border-strong);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--fb-accent-text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 78px;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.hd-meal-add-tile:hover {
+  background-color: var(--fb-accent-soft);
+  border-color: var(--fb-accent);
+}
+
+/* ── Progress ring ── */
 .hd-rings-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 24px;
+  gap: 20px;
 }
 
 .hd-ring-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .hd-ring-svg-container {
   position: relative;
-  width: 100px;
-  height: 100px;
 }
 
 .hd-ring-svg {
@@ -240,25 +465,25 @@
 
 .hd-ring-track {
   fill: none;
-  stroke: var(--hd-ring-track);
-  stroke-width: 7;
+  stroke: var(--fb-ring-track);
+  stroke-width: 8;
   stroke-linecap: round;
 }
 
 .hd-ring-progress {
   fill: none;
-  stroke: var(--hd-ring-progress);
-  stroke-width: 7;
+  stroke: var(--fb-accent);
+  stroke-width: 8;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hd-ring-overflow {
   fill: none;
-  stroke: #D9773F;
-  stroke-width: 7;
+  stroke: var(--fb-warning);
+  stroke-width: 8;
   stroke-linecap: round;
-  transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .hd-ring-center {
@@ -271,113 +496,49 @@
 }
 
 .hd-ring-value {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--hd-text);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--fb-text);
   line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 
 .hd-ring-goal {
-  font-size: 10px;
-  font-weight: 400;
-  color: var(--hd-text-tertiary);
-  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--fb-text-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 
 .hd-ring-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--hd-text-secondary);
-  text-align: center;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--fb-text-secondary);
 }
 
 .hd-ring-unit {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
-  color: var(--hd-text-tertiary);
+  color: var(--fb-text-muted);
 }
 
-/* ── Create plan card ── */
-.hd-plan-card {
-  max-width: 520px;
-  margin: 20px auto 0;
-  padding: 0 24px;
-  animation: hdSlideUp 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: 200ms;
-}
-
-.hd-plan-card-inner {
-  background: var(--hd-card-bg);
-  border-radius: 20px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-  padding: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.hd-plan-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--hd-text);
-  margin: 0 0 4px;
-}
-
-.hd-plan-subtitle {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--hd-text-tertiary);
-  margin: 0;
-}
-
-.hd-plan-btn {
-  padding: 10px 20px;
-  border: none;
-  border-radius: 14px;
-  background: var(--hd-primary);
-  color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 600;
-  font-family: var(--hd-font);
-  cursor: pointer;
-  transition: background-color var(--hd-transition), transform var(--hd-transition);
-  white-space: nowrap;
-}
-
-.hd-plan-btn:hover {
-  background: var(--hd-primary-hover);
-  transform: translateY(-1px);
-}
-
-.hd-plan-btn:active {
-  transform: scale(0.97);
-}
-
-/* ── Bottom navigation (full-width on mobile, centered 520px dock on desktop) ── */
+/* ── Bottom navigation (Mobile only; hidden on >= 768px where DesktopSidebar mounts) ── */
 .hd-bottom-nav {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 100;
-  background: var(--hd-card-bg);
-  border-top: 1px solid var(--hd-divider);
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.04);
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--fb-surface);
+  border-top: 1px solid var(--fb-border);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   .hd-bottom-nav {
-    max-width: 520px;
-    left: 50%;
-    right: auto;
-    width: calc(100% - 32px);
-    transform: translateX(-50%);
-    bottom: 14px;
-    border: 1px solid var(--hd-divider);
-    border-radius: 24px;
-    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
-    padding: 8px 16px;
+    display: none;
   }
 }
 
@@ -396,47 +557,31 @@
   gap: 4px;
   background: none;
   border: none;
-  font-family: var(--hd-font);
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--hd-text-tertiary);
+  font-family: var(--fb-font);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--fb-text-muted);
   cursor: pointer;
   padding: 6px 12px;
   border-radius: 12px;
-  transition: color var(--hd-transition), background-color var(--hd-transition);
-  min-width: 60px;
+  transition: color 160ms ease, background-color 160ms ease;
+  min-width: 58px;
   -webkit-tap-highlight-color: transparent;
-  outline: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 .hd-nav-item:hover {
-  color: var(--hd-text-secondary);
+  color: var(--fb-text-secondary);
 }
 
 .hd-nav-item.active {
-  color: var(--hd-primary);
-}
-
-.hd-nav-item:focus:not(:focus-visible) {
-  outline: none;
-  box-shadow: none;
-  background-color: transparent;
-}
-
-.hd-nav-item:focus-visible {
-  outline: 2px solid var(--hd-primary);
-  outline-offset: 2px;
+  color: var(--fb-accent-text);
 }
 
 .hd-nav-item svg {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
 }
 
-/* Center FAB-style Log Meal button */
 .hd-nav-fab {
   display: flex;
   flex-direction: column;
@@ -444,46 +589,31 @@
   gap: 4px;
   background: none;
   border: none;
-  font-family: var(--hd-font);
-  font-size: 10px;
-  font-weight: 600;
-  color: var(--hd-primary);
+  font-family: var(--fb-font);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--fb-accent-text);
   cursor: pointer;
   padding: 0;
   -webkit-tap-highlight-color: transparent;
-  outline: none;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-
-.hd-nav-fab:focus:not(:focus-visible) {
-  outline: none;
-  box-shadow: none;
-}
-
-.hd-nav-fab:focus-visible {
-  outline: 2px solid var(--hd-primary);
-  outline-offset: 2px;
 }
 
 .hd-nav-fab-circle {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--hd-primary);
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--fb-accent);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 20px rgba(92, 141, 137, 0.3);
-  transition: transform var(--hd-transition), box-shadow var(--hd-transition), background-color var(--hd-transition);
-  margin-top: -14px;
+  box-shadow: var(--fb-shadow-glow);
+  transition: transform 160ms ease, background-color 160ms ease;
+  margin-top: -12px;
 }
 
 .hd-nav-fab-circle:hover {
-  background: var(--hd-primary-hover);
-  transform: scale(1.06);
-  box-shadow: 0 8px 28px rgba(92, 141, 137, 0.35);
+  background: var(--fb-accent-hover);
+  transform: scale(1.05);
 }
 
 .hd-nav-fab-circle:active {
@@ -491,89 +621,53 @@
 }
 
 .hd-nav-fab-circle svg {
-  width: 24px;
-  height: 24px;
-  color: #FFFFFF;
-}
-
-/* ── Placeholder pages ── */
-.hd-placeholder-page {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 60px 24px;
-  text-align: center;
-  animation: hdFadeUp 400ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.hd-placeholder-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: #F3F4F6;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 auto 20px;
-}
-
-.hd-placeholder-icon svg {
-  width: 28px;
-  height: 28px;
-  color: var(--hd-text-tertiary);
-}
-
-.hd-placeholder-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--hd-text);
-  margin: 0 0 8px;
-}
-
-.hd-placeholder-subtitle {
-  font-size: 14px;
-  font-weight: 400;
-  color: var(--hd-text-secondary);
-  margin: 0;
-  line-height: 1.6;
+  width: 22px;
+  height: 22px;
+  color: var(--fb-accent-on);
 }
 
 /* ── Settings page items ── */
-.hd-settings-list {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 24px;
+.hd-settings-back-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-family: var(--fb-font);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fb-text-secondary);
+  padding: 0;
+  margin-bottom: 14px;
+  transition: color 150ms ease;
+}
+
+.hd-settings-back-btn:hover {
+  color: var(--fb-text);
 }
 
 .hd-settings-item {
   width: 100%;
   background: transparent;
   border: none;
-  border-bottom: 1px solid var(--hd-divider);
+  border-bottom: 1px solid var(--fb-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 8px;
-  margin: 0 -8px;
+  padding: 15px 10px;
+  margin: 0 -10px;
   border-radius: 12px;
   cursor: pointer;
   text-align: left;
   font-family: inherit;
   -webkit-tap-highlight-color: transparent;
-  outline: none;
-  transition: background-color var(--hd-transition);
-}
-
-.hd-settings-item:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.hd-settings-item:focus-visible {
-  outline: 2px solid var(--hd-primary);
-  outline-offset: 2px;
+  transition: background-color 160ms ease;
 }
 
 .hd-settings-item:hover {
-  background-color: #F9FAFB;
+  background-color: var(--fb-surface-hover);
 }
 
 .hd-settings-item-left {
@@ -583,72 +677,52 @@
 }
 
 .hd-settings-item-label {
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--hd-text);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--fb-text);
+  margin: 0;
 }
 
 .hd-settings-item-desc {
   font-size: 12px;
   font-weight: 400;
-  color: var(--hd-text-secondary);
-  margin-top: 2px;
+  color: var(--fb-text-secondary);
+  margin: 2px 0 0;
 }
 
 .hd-settings-item svg {
   width: 20px;
   height: 20px;
-  color: var(--hd-text-tertiary);
+  color: var(--fb-text-muted);
+  flex-shrink: 0;
 }
 
 /* ── Sign out ── */
 .hd-signout-btn {
   width: 100%;
-  padding: 14px;
-  border: 1.5px solid #E8D5D5;
-  border-radius: 16px;
-  background: transparent;
+  padding: 13px;
+  border: 1px solid var(--fb-danger-border);
+  border-radius: 14px;
+  background: var(--fb-danger-bg);
   font-size: 14px;
-  font-weight: 600;
-  font-family: var(--hd-font);
-  color: #C96A6A;
+  font-weight: 650;
+  font-family: var(--fb-font);
+  color: var(--fb-danger-text);
   cursor: pointer;
-  margin-top: 24px;
-  -webkit-tap-highlight-color: transparent;
-  outline: none;
-  transition: background-color var(--hd-transition);
-}
-
-.hd-signout-btn:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.hd-signout-btn:focus-visible {
-  outline: 2px solid #C96A6A;
-  outline-offset: 2px;
+  margin-top: 16px;
+  transition: opacity 160ms ease;
 }
 
 .hd-signout-btn:hover {
-  background: rgba(201, 106, 106, 0.05);
+  opacity: 0.9;
 }
 
-/* ── Responsive ── */
-@media (max-width: 480px) {
-  .hd-rings-grid {
-    gap: 18px;
-  }
-
-  .hd-ring-svg-container {
-    width: 85px;
-    height: 85px;
-  }
-
-  .hd-ring-value {
-    font-size: 14px;
-  }
+/* ── Animation Keyframes ── */
+@keyframes hdFadeUp {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-/* ── Animation Keyframes (DESIGN_THEME.md) ── */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -696,54 +770,17 @@
   flex-shrink: 0;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
 /* ── Interactive Card Micro-interactions ── */
 .fitbee-card-interactive {
   transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 200ms cubic-bezier(0.4, 0, 0.2, 1), border-color 200ms ease;
-  will-change: transform, box-shadow;
 }
 
 .fitbee-card-interactive:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.07);
+  border-color: var(--fb-border-strong);
 }
 
-.fitbee-card-interactive:active {
-  transform: scale(0.98);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-}
-
-/* ── Button Interaction System ── */
-.fitbee-btn {
-  font-family: var(--hd-font);
-  border-radius: 16px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: transform 180ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 180ms cubic-bezier(0.4, 0, 0.2, 1), background-color 180ms ease, border-color 180ms ease;
-  user-select: none;
-}
-
-.fitbee-btn:hover {
-  transform: translateY(-1px);
-}
-
-.fitbee-btn:active {
-  transform: scale(0.98);
-}
-
-.fitbee-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(92, 141, 137, 0.22);
-}
-
-/* ── Icon Button Polish ── */
+/* ── Icon Button & Form Inputs ── */
 .fitbee-icon-btn {
   background: transparent;
   border: none;
@@ -752,48 +789,39 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--fb-text-secondary);
   transition: background-color 180ms ease, transform 180ms ease, color 180ms ease;
 }
 
 .fitbee-icon-btn:hover {
-  background-color: #F3F4F6;
-  transform: scale(1.05);
+  background-color: var(--fb-surface-hover);
+  color: var(--fb-text);
 }
 
-.fitbee-icon-btn:active {
-  transform: scale(0.94);
-}
-
-.fitbee-icon-btn:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(92, 141, 137, 0.25);
-}
-
-/* ── Form Inputs Polish ── */
 .fitbee-input {
-  border-radius: 16px;
-  border: 1px solid var(--hd-divider);
-  background-color: #FFFFFF;
-  color: var(--hd-text);
-  font-family: var(--hd-font);
+  border-radius: 14px;
+  border: 1px solid var(--fb-border);
+  background-color: var(--fb-input-bg);
+  color: var(--fb-text);
+  font-family: var(--fb-font);
   transition: border-color 180ms ease, box-shadow 180ms ease;
   outline: none;
 }
 
 .fitbee-input:focus {
-  border-color: var(--hd-primary);
-  box-shadow: 0 0 0 3px rgba(92, 141, 137, 0.15);
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 3px var(--fb-accent-soft);
 }
 
 /* ── Shared Monthly History Empty States ── */
 .fitbee-empty-month-state {
-  background-color: #FFFFFF;
-  border-radius: 24px;
-  padding: 36px 24px;
+  background-color: var(--fb-surface);
+  border-radius: 18px;
+  padding: 32px 24px;
   text-align: center;
-  border: 1px solid #E8E8E6;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.04);
-  color: #6B7280;
+  border: 1px solid var(--fb-border);
+  box-shadow: var(--fb-shadow-sm);
+  color: var(--fb-text-secondary);
   font-size: 14px;
   font-weight: 500;
   animation: fadeIn 250ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -803,19 +831,18 @@
 .fitbee-remaining-weeks-empty {
   padding: 14px 18px;
   text-align: center;
-  color: #9CA3AF;
+  color: var(--fb-text-muted);
   font-size: 13px;
   font-weight: 500;
-  background-color: #FAFAF8;
-  border-radius: 16px;
-  border: 1px dashed #E8E8E6;
+  background-color: var(--fb-surface-subtle);
+  border-radius: 14px;
+  border: 1px dashed var(--fb-border);
   animation: fadeIn 200ms ease;
   margin-top: 4px;
 }
 
-/* ── Tab Content Entrance Animation ── */
 .fitbee-tab-content {
-  animation: fitbeeTabEntrance 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fitbeeTabEntrance 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* ── Workout Progress & Analysis: Grouped Vertical Bar Charts ── */
@@ -831,7 +858,6 @@
   }
 }
 
-/* ── Accessibility: Reduced Motion Support ── */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -842,4 +868,3 @@
     scroll-behavior: auto !important;
   }
 }
-

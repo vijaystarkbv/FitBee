@@ -49,31 +49,31 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
     <PortalModal labelledBy="streak-freeze-title" onClose={submitting ? undefined : handleDecline}>
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
+          backgroundColor: 'var(--fb-surface)',
+          borderRadius: 20,
           padding: '28px 24px',
           maxWidth: 400,
           width: '100%',
           maxHeight: '90dvh',
           overflowY: 'auto',
-          boxShadow: '0 24px 48px rgba(0, 0, 0, 0.14)',
-          border: '1px solid #E8E8E6',
+          boxShadow: 'var(--fb-shadow-card)',
+          border: '1px solid var(--fb-border)',
           textAlign: 'center',
           animation: 'scaleIn 220ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <div
           style={{
-            width: 64,
-            height: 64,
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, #DBEAFE, #93C5FD)',
-            color: '#2563EB',
+            width: 60,
+            height: 60,
+            borderRadius: 18,
+            background: 'var(--fb-info-bg)',
+            border: '1px solid var(--fb-info-border)',
+            color: 'var(--fb-info)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto 18px',
-            boxShadow: '0 6px 18px rgba(59, 130, 246, 0.25)',
             fontSize: 28,
           }}
         >
@@ -85,7 +85,7 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           style={{
             fontSize: 20,
             fontWeight: 750,
-            color: '#1F2937',
+            color: 'var(--fb-text)',
             margin: '0 0 10px',
             letterSpacing: '-0.01em',
           }}
@@ -97,12 +97,12 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           style={{
             fontSize: 14,
             lineHeight: 1.55,
-            color: '#4B5563',
+            color: 'var(--fb-text-secondary)',
             margin: '0 0 18px',
           }}
         >
           You missed activities on <strong>{formattedDate}</strong>, but you have{' '}
-          <strong style={{ color: '#3B72C4' }}>
+          <strong style={{ color: 'var(--fb-info-text)' }}>
             {freezeCount} streak {freezeCount === 1 ? 'freeze' : 'freezes'}
           </strong>{' '}
           available. Using one will protect your progress and preserve your current streak.
@@ -110,10 +110,10 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
 
         <div
           style={{
-            backgroundColor: '#F0F6FF',
-            borderRadius: 16,
+            backgroundColor: 'var(--fb-info-bg)',
+            borderRadius: 14,
             padding: '12px 16px',
-            border: '1px solid #BFDBFE',
+            border: '1px solid var(--fb-info-border)',
             marginBottom: 24,
             display: 'flex',
             alignItems: 'center',
@@ -121,14 +121,14 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 20 }}>🧊</span>
-            <span style={{ fontSize: 13, fontWeight: 650, color: '#2B5BA8' }}>
+            <span style={{ fontSize: 18 }}>🧊</span>
+            <span style={{ fontSize: 13, fontWeight: 650, color: 'var(--fb-info-text)' }}>
               Streak Freeze Available
             </span>
           </div>
           <span
             style={{
-              backgroundColor: '#6B9FE8',
+              backgroundColor: 'var(--fb-info)',
               color: '#FFFFFF',
               fontSize: 12,
               fontWeight: 700,
@@ -176,9 +176,9 @@ export const StreakFreezeModal: React.FC<StreakFreezeModalProps> = ({
               width: '100%',
               minHeight: 44,
               borderRadius: 14,
-              border: '1px solid #E5E7EB',
-              backgroundColor: '#FFFFFF',
-              color: '#6B7280',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-subtle)',
+              color: 'var(--fb-text-secondary)',
               fontSize: 14,
               fontWeight: 600,
               cursor: submitting ? 'not-allowed' : 'pointer',

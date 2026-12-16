@@ -80,10 +80,10 @@ export const HabitFourWeekChart: React.FC<HabitFourWeekChartProps> = ({
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginTop: 14 }}>
       {/* Section Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h3 style={{ fontSize: 15, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+        <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
           Weekly Progress
         </h3>
-        <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
           {habit.type === 'DURATION' ? 'Actual Duration' : 'Completion Rate'}
         </span>
       </div>
@@ -193,17 +193,17 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
     <div
       className="fitbee-card-interactive"
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
+        backgroundColor: 'var(--fb-surface)',
+        borderRadius: 16,
         padding: '16px 16px 14px',
-        border: '1px solid #E8E8E6',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
+        border: '1px solid var(--fb-border)',
+        boxShadow: 'var(--fb-shadow-sm)',
       }}
     >
       {/* Week Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#1F2937' }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text)' }}>
             Week {week.weekIndex}
           </span>
           {week.isCurrentWeek && (
@@ -211,9 +211,9 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
               style={{
                 fontSize: 10,
                 fontWeight: 700,
-                color: '#5C8D89',
-                backgroundColor: 'rgba(92, 141, 137, 0.08)',
-                border: '1px solid rgba(92, 141, 137, 0.2)',
+                color: 'var(--fb-accent-text)',
+                backgroundColor: 'var(--fb-accent-soft)',
+                border: '1px solid var(--fb-accent-soft-border)',
                 borderRadius: 6,
                 padding: '1px 5px',
               }}
@@ -223,10 +223,10 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11, fontWeight: 600, color: '#5C8D89', backgroundColor: '#F4F8F7', padding: '2px 6px', borderRadius: 6 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-accent-text)', backgroundColor: 'var(--fb-accent-soft)', padding: '2px 6px', borderRadius: 6 }}>
             {week.loggedCount} {week.loggedCount === 1 ? 'day' : 'days'} logged
           </span>
-          <span style={{ fontSize: 12, fontWeight: 500, color: '#6B7280' }}>
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--fb-text-secondary)' }}>
             {week.weekLabel}
           </span>
         </div>
@@ -235,11 +235,11 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
       {/* Interactive Tooltip Banner */}
       <div style={{ height: 20, marginBottom: 2 }}>
         {hoveredPoint ? (
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#5C8D89' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
             {hoveredPoint.fullDayName}: {formatDuration(hoveredPoint.seconds)}
           </span>
         ) : (
-          <span style={{ fontSize: 11, color: '#9CA3AF' }}>
+          <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
             Hover points to see daily duration
           </span>
         )}
@@ -253,8 +253,8 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
         >
           <defs>
             <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#5C8D89" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#5C8D89" stopOpacity="0.0" />
+              <stop offset="0%" stopColor="var(--fb-accent)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--fb-accent)" stopOpacity="0.0" />
             </linearGradient>
           </defs>
 
@@ -264,7 +264,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
             y1={paddingTop}
             x2={width - paddingRight}
             y2={paddingTop}
-            stroke="#F3F4F6"
+            stroke="var(--fb-chart-grid)"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -272,7 +272,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
             x={paddingLeft - 8}
             y={paddingTop + 4}
             textAnchor="end"
-            fill="#9CA3AF"
+            fill="var(--fb-text-muted)"
             fontSize="10"
             fontWeight="600"
           >
@@ -285,7 +285,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
             y1={getY(midAxisHours)}
             x2={width - paddingRight}
             y2={getY(midAxisHours)}
-            stroke="#F3F4F6"
+            stroke="var(--fb-chart-grid)"
             strokeWidth="1"
             strokeDasharray="3 3"
           />
@@ -293,7 +293,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
             x={paddingLeft - 8}
             y={getY(midAxisHours) + 4}
             textAnchor="end"
-            fill="#9CA3AF"
+            fill="var(--fb-text-muted)"
             fontSize="10"
             fontWeight="600"
           >
@@ -306,7 +306,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
             y1={chartBottom}
             x2={width - paddingRight}
             y2={chartBottom}
-            stroke="#E5E7EB"
+            stroke="var(--fb-border-strong)"
             strokeWidth="1"
           />
 
@@ -318,7 +318,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
             <path
               d={pathD}
               fill="none"
-              stroke="#5C8D89"
+              stroke="var(--fb-accent)"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -337,7 +337,7 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
                   x={x}
                   y={height - 10}
                   textAnchor="middle"
-                  fill={d.isToday ? '#5C8D89' : '#9CA3AF'}
+                  fill={d.isToday ? 'var(--fb-accent-text)' : 'var(--fb-text-muted)'}
                   fontSize="11"
                   fontWeight={d.isToday ? '800' : '600'}
                 >
@@ -355,8 +355,8 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
                       cx={x}
                       cy={y}
                       r={isHovered ? 5.5 : 4}
-                      fill={d.hours > 0 ? '#5C8D89' : '#E5E7EB'}
-                      stroke="#FFFFFF"
+                      fill={d.hours > 0 ? 'var(--fb-accent)' : 'var(--fb-border-strong)'}
+                      stroke="var(--fb-surface)"
                       strokeWidth="2"
                     />
                   </g>
@@ -374,14 +374,14 @@ const DurationWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =>
           alignItems: 'center',
           justifyContent: 'space-between',
           paddingTop: 10,
-          borderTop: '1px solid #F3F4F6',
+          borderTop: '1px solid var(--fb-border)',
           marginTop: 6,
         }}
       >
-        <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
           Total Time
         </span>
-        <span style={{ fontSize: 13, fontWeight: 800, color: '#5C8D89' }}>
+        <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--fb-accent-text)' }}>
           {formattedWeekTotal}
         </span>
       </div>
@@ -397,17 +397,17 @@ const ChecklistWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =
     <div
       className="fitbee-card-interactive"
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
+        backgroundColor: 'var(--fb-surface)',
+        borderRadius: 16,
         padding: '16px 16px 14px',
-        border: '1px solid #E8E8E6',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.04)',
+        border: '1px solid var(--fb-border)',
+        boxShadow: 'var(--fb-shadow-sm)',
       }}
     >
       {/* Week Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#1F2937' }}>
+          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text)' }}>
             Week {week.weekIndex}
           </span>
           {week.isCurrentWeek && (
@@ -415,9 +415,9 @@ const ChecklistWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =
               style={{
                 fontSize: 10,
                 fontWeight: 700,
-                color: '#5C8D89',
-                backgroundColor: 'rgba(92, 141, 137, 0.08)',
-                border: '1px solid rgba(92, 141, 137, 0.2)',
+                color: 'var(--fb-accent-text)',
+                backgroundColor: 'var(--fb-accent-soft)',
+                border: '1px solid var(--fb-accent-soft-border)',
                 borderRadius: 6,
                 padding: '1px 5px',
               }}
@@ -427,10 +427,10 @@ const ChecklistWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 11, fontWeight: 600, color: '#5C8D89', backgroundColor: '#F4F8F7', padding: '2px 6px', borderRadius: 6 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-accent-text)', backgroundColor: 'var(--fb-accent-soft)', padding: '2px 6px', borderRadius: 6 }}>
             {week.loggedCount} {week.loggedCount === 1 ? 'day' : 'days'} logged
           </span>
-          <span style={{ fontSize: 12, fontWeight: 500, color: '#6B7280' }}>
+          <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--fb-text-secondary)' }}>
             {week.weekLabel}
           </span>
         </div>
@@ -440,9 +440,9 @@ const ChecklistWeekCard: React.FC<{ week: HabitMonthWeeklyData }> = ({ week }) =
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 6, marginTop: 8 }}>
         {week.days.map((d) => {
           const isDone = d.isCompleted;
-          const bg = isDone ? '#EAF5EE' : d.isFuture ? '#FAFAF8' : '#F3F4F6';
-          const border = isDone ? '#A7F3D0' : d.isToday ? '#5C8D89' : '#E5E7EB';
-          const textColor = isDone ? '#2D6A4F' : d.isToday ? '#5C8D89' : '#6B7280';
+          const bg = isDone ? 'var(--fb-success-soft)' : d.isFuture ? 'var(--fb-surface-2)' : 'var(--fb-surface-subtle)';
+          const border = isDone ? 'var(--fb-success-border)' : d.isToday ? 'var(--fb-accent)' : 'var(--fb-border)';
+          const textColor = isDone ? 'var(--fb-success-text)' : d.isToday ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)';
 
           return (
             <div

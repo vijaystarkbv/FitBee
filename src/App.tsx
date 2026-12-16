@@ -4,6 +4,8 @@ import { LoginForm } from './components/Auth/LoginForm';
 import { OnboardingWizard } from './components/Onboarding/OnboardingWizard';
 import { HomeDashboard } from './components/Home/HomeDashboard';
 import { BottomNav, NavTab } from './components/Home/BottomNav';
+import { DesktopSidebar } from './components/Home/DesktopSidebar';
+import { useTheme, ThemePreference } from './services/themeService';
 import { MealLogPage } from './components/Nutrition/MealLogPage';
 import { WorkoutPage } from './components/Workout/WorkoutPage';
 import { HabitsPage } from './components/Habits/HabitsPage';
@@ -63,6 +65,7 @@ function buildHashUrl(tab: NavTab, settingsSub: 'main' | 'profile' | 'notificati
 }
 
 export const App: React.FC = () => {
+  const { preference: themePreference, setTheme: setThemePreference } = useTheme();
   const { todayKey } = useClock();
   const prevDateKeyRef = useRef<string>(todayKey);
 
@@ -412,7 +415,7 @@ export const App: React.FC = () => {
     return (
       <div style={{
         minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: '#FAFAF8', color: '#5C8D89', fontFamily: "'Inter', sans-serif", fontWeight: 600,
+        background: 'var(--fb-bg)', color: 'var(--fb-accent)', fontFamily: "var(--fb-font)", fontWeight: 600,
       }}>
         Loading FitBee...
       </div>
@@ -441,27 +444,42 @@ export const App: React.FC = () => {
   /* ── 3. Main Application ── */
   return (
     <ErrorBoundary>
-      <div className="hd-page">
-      <main key={activeTab} className="fitbee-tab-content">
-        {/* Home Dashboard */}
-        {activeTab === 'home' && profile && (
-          <HomeDashboard
-            profile={profile}
-            todayNutrition={todayNutrition}
-            onResumeOnboarding={!profile.onboarding_completed ? handleResumeOnboarding : undefined}
-            onNavigateSettings={() => {
-              if (!profile.onboarding_completed) {
-                handleResumeOnboarding();
-              } else {
-                navigateTo('settings', 'profile', { returnTab: 'home' });
-              }
-            }}
-            onNavigateWalking={() => {
-              setWorkoutInitialShortcut('walking');
-              navigateTo('workout', 'main');
-            }}
-          />
-        )}
+      <div className="fb-app-shell">
+        <DesktopSidebar
+          activeTab={activeTab}
+          onSelectTab={handleBottomNavSelect}
+          displayName={profile.display_name || 'FitBee User'}
+          email={session.user.email || ''}
+          onOpenProfile={() => {
+            if (!profile.onboarding_completed) {
+              handleResumeOnboarding();
+            } else {
+              navigateTo('settings', 'profile', { returnTab: activeTab });
+            }
+          }}
+        />
+        <main key={activeTab} className="fb-main-content fitbee-tab-content">
+          {/* Home Dashboard */}
+          {activeTab === 'home' && profile && (
+            <HomeDashboard
+              profile={profile}
+              todayNutrition={todayNutrition}
+              todayMeals={todayMeals}
+              onResumeOnboarding={!profile.onboarding_completed ? handleResumeOnboarding : undefined}
+              onNavigateSettings={() => {
+                if (!profile.onboarding_completed) {
+                  handleResumeOnboarding();
+                } else {
+                  navigateTo('settings', 'profile', { returnTab: 'home' });
+                }
+              }}
+              onNavigateWalking={() => {
+                setWorkoutInitialShortcut('walking');
+                navigateTo('workout', 'main');
+              }}
+              onNavigateMeal={() => navigateTo('meal', 'main')}
+            />
+          )}
 
         {/* Log Meal Page */}
         {activeTab === 'meal' && profile && (
@@ -526,16 +544,11 @@ export const App: React.FC = () => {
               onBack={() => navigateTo('settings', 'main')}
             />
           ) : (
-          <div style={{ maxWidth: 520, margin: '0 auto', padding: '20px 24px 100px' }}>
+          <div className="fb-page-container">
             <button
               type="button"
               onClick={() => navigateTo('home', 'main')}
-              style={{
-                background: 'none', border: 'none', cursor: 'pointer',
-                display: 'flex', alignItems: 'center', gap: 6, minHeight: 40,
-                fontFamily: "'Inter', sans-serif", fontSize: 14, fontWeight: 500,
-                color: '#6B7280', padding: 0, marginBottom: 20,
-              }}
+              className="hd-settings-back-btn"
             >
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -543,105 +556,163 @@ export const App: React.FC = () => {
               Back
             </button>
 
-            <h2 style={{
-              fontSize: 22, fontWeight: 700, color: '#1F2937',
-              fontFamily: "'Inter', sans-serif", margin: '0 0 24px',
-            }}>
-              Settings
-            </h2>
-
-            {/* Profile summary */}
-            <div className="hd-card" style={{ marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <div style={{
-                  width: 48, height: 48, borderRadius: '50%', background: '#F3F4F6',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: 20, fontWeight: 600, color: '#5C8D89',
-                }}>
-                  {(profile.display_name || 'U')[0].toUpperCase()}
-                </div>
-                <div>
-                  <p style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#1F2937' }}>
-                    {profile.display_name || 'FitBee User'}
-                  </p>
-                  <p style={{ margin: '2px 0 0', fontSize: 12, color: '#9CA3AF' }}>
-                    {session.user.email}
-                  </p>
-                </div>
-              </div>
+            <div style={{ marginBottom: 22 }}>
+              <h1 className="fb-section-heading">Settings</h1>
+              <p className="fb-section-subtitle">Manage your theme, profile metrics, notifications, and account.</p>
             </div>
 
-            {/* Settings items (accessible native buttons) */}
-            <div className="hd-card">
-              <button
-                type="button"
-                className="hd-settings-item"
-                onClick={() => {
-                  if (!profile.onboarding_completed) {
-                    handleResumeOnboarding();
-                  } else {
-                    navigateTo('settings', 'profile', { returnTab: 'settings' });
-                  }
-                }}
-              >
-                <div className="hd-settings-item-left">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C8D89" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                  <div>
-                    <p className="hd-settings-item-label">Profile & Nutrition Targets</p>
-                    <p className="hd-settings-item-desc">
-                      {profile.onboarding_completed ? 'Update weight, customize targets & stats' : 'Tap to complete your profile'}
-                    </p>
+            <div className="fb-two-col-grid">
+              {/* Left Column: Profile Summary + Theme Selector */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div className="hd-card" style={{ padding: '20px 22px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+                    <div
+                      style={{
+                        width: 50,
+                        height: 50,
+                        borderRadius: 16,
+                        background: 'var(--fb-accent-soft)',
+                        border: '1px solid var(--fb-accent-soft-border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: 20,
+                        fontWeight: 700,
+                        color: 'var(--fb-accent-text)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {(profile.display_name || 'U')[0].toUpperCase()}
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--fb-text)' }}>
+                        {profile.display_name || 'FitBee User'}
+                      </p>
+                      <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--fb-text-muted)', wordBreak: 'break-all' }}>
+                        {session.user.email}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
 
-              <button
-                type="button"
-                className="hd-settings-item"
-                onClick={() => navigateTo('settings', 'notifications')}
-              >
-                <div className="hd-settings-item-left">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C8D89" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                  </svg>
-                  <div>
-                    <p className="hd-settings-item-label">Notifications</p>
-                    <p className="hd-settings-item-desc">Reminders for habits, food & workouts</p>
-                  </div>
-                </div>
-                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9 18l6-6-6-6" />
-                </svg>
-              </button>
+                {/* Appearance Theme Preference Card */}
+                <div className="hd-card" style={{ padding: '20px 22px' }}>
+                  <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 4px' }}>
+                    Appearance
+                  </h2>
+                  <p style={{ fontSize: 12.5, color: 'var(--fb-text-secondary)', margin: '0 0 14px' }}>
+                    Switch between Botanical (Light), Forest (Dark), or match your device.
+                  </p>
 
-              <div className="hd-settings-item" style={{ borderBottom: 'none', cursor: 'default', opacity: 0.5 }} aria-disabled="true">
-                <div className="hd-settings-item-left">
-                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C8D89" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                  </svg>
-                  <div>
-                    <p className="hd-settings-item-label">Privacy & Data</p>
-                    <p className="hd-settings-item-desc">Export & data controls coming soon</p>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }} role="radiogroup" aria-label="Theme preference">
+                    {([
+                      { id: 'light', title: 'Botanical', sub: 'Light' },
+                      { id: 'dark', title: 'Forest', sub: 'Dark' },
+                      { id: 'system', title: 'System', sub: 'Auto' },
+                    ] as { id: ThemePreference; title: string; sub: string }[]).map((opt) => {
+                      const active = themePreference === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setThemePreference(opt.id)}
+                          style={{
+                            padding: '12px 8px',
+                            borderRadius: 12,
+                            border: active ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                            backgroundColor: active ? 'var(--fb-accent-soft)' : 'var(--fb-surface-subtle)',
+                            color: active ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                            cursor: 'pointer',
+                            textAlign: 'center',
+                            fontFamily: 'inherit',
+                            transition: 'all 150ms ease',
+                          }}
+                        >
+                          <div style={{ fontSize: 13, fontWeight: 700 }}>{opt.title}</div>
+                          <div style={{ fontSize: 11, opacity: 0.85, marginTop: 2 }}>{opt.sub}</div>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Sign Out */}
-            <button
-              type="button"
-              className="hd-signout-btn"
-              onClick={() => supabase.auth.signOut()}
-            >
-              Sign Out
-            </button>
+              {/* Right Column: Settings Navigation & Sign Out */}
+              <div>
+                <div className="hd-card" style={{ padding: '8px 22px' }}>
+                  <button
+                    type="button"
+                    className="hd-settings-item"
+                    onClick={() => {
+                      if (!profile.onboarding_completed) {
+                        handleResumeOnboarding();
+                      } else {
+                        navigateTo('settings', 'profile', { returnTab: 'settings' });
+                      }
+                    }}
+                  >
+                    <div className="hd-settings-item-left">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                      <div>
+                        <p className="hd-settings-item-label">Profile & Nutrition Targets</p>
+                        <p className="hd-settings-item-desc">
+                          {profile.onboarding_completed ? 'Update weight, customize targets & stats' : 'Tap to complete your profile'}
+                        </p>
+                      </div>
+                    </div>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="hd-settings-item"
+                    onClick={() => navigateTo('settings', 'notifications')}
+                  >
+                    <div className="hd-settings-item-left">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                      </svg>
+                      <div>
+                        <p className="hd-settings-item-label">Notifications</p>
+                        <p className="hd-settings-item-desc">Reminders for habits, food & workouts</p>
+                      </div>
+                    </div>
+                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+
+                  <div className="hd-settings-item" style={{ borderBottom: 'none', cursor: 'default', opacity: 0.5 }} aria-disabled="true">
+                    <div className="hd-settings-item-left">
+                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--fb-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                      <div>
+                        <p className="hd-settings-item-label">Privacy & Data</p>
+                        <p className="hd-settings-item-desc">Export & data controls coming soon</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sign Out */}
+                <button
+                  type="button"
+                  className="hd-signout-btn"
+                  onClick={() => supabase.auth.signOut()}
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
           </div>
           )
         )}

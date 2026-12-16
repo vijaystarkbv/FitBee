@@ -75,15 +75,15 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
     <PortalModal isOpen={isOpen} onClose={onClose} ariaLabel="Create Daily Habit" zIndex={1250} align="center">
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
+          backgroundColor: 'var(--fb-surface)',
+          borderRadius: 20,
           padding: '24px 22px',
           maxWidth: 440,
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 24px 48px rgba(0, 0, 0, 0.12)',
-          border: '1px solid #E8E8E6',
+          boxShadow: 'var(--fb-shadow-lg)',
+          border: '1px solid var(--fb-border)',
           position: 'relative',
           fontFamily: "'Inter', sans-serif",
           boxSizing: 'border-box',
@@ -93,7 +93,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
       >
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
             Create Daily Habit
           </h2>
           <button
@@ -103,7 +103,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
               background: 'none',
               border: 'none',
               fontSize: 24,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               cursor: 'pointer',
               padding: 4,
               lineHeight: 1,
@@ -116,9 +116,9 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
         {errorMsg && (
           <div
             style={{
-              backgroundColor: '#FEE2E2',
-              border: '1px solid #FCA5A5',
-              color: '#B91C1C',
+              backgroundColor: 'var(--fb-danger-soft)',
+              border: '1px solid var(--fb-danger-border)',
+              color: 'var(--fb-danger-text)',
               padding: '8px 12px',
               borderRadius: 12,
               fontSize: 13,
@@ -132,7 +132,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Habit Name */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
               Habit name
             </label>
             <input
@@ -147,9 +147,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 boxSizing: 'border-box',
                 padding: '10px 14px',
                 borderRadius: 12,
-                border: '1.5px solid #D1D5DB',
+                backgroundColor: 'var(--fb-input-bg)',
+                border: '1.5px solid var(--fb-border-strong)',
                 fontSize: 15,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 outline: 'none',
                 fontFamily: 'inherit',
                 transition: 'border-color 150ms ease',
@@ -163,10 +164,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 type="button"
                 onClick={() => handleSelectSuggestion('Study', 'DURATION')}
                 style={{
-                  background: name === 'Study' ? 'rgba(92, 141, 137, 0.12)' : '#F3F4F6',
-                  color: name === 'Study' ? '#5C8D89' : '#4B5563',
-                  border: name === 'Study' ? '1.5px solid #5C8D89' : '1px solid #E5E7EB',
-                  borderRadius: 16,
+                  background: name === 'Study' ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: name === 'Study' ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                  border: name === 'Study' ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  borderRadius: 999,
                   padding: '5px 12px',
                   fontSize: 12,
                   fontWeight: 650,
@@ -180,10 +181,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 type="button"
                 onClick={() => handleSelectSuggestion('Meditation', 'DURATION')}
                 style={{
-                  background: name === 'Meditation' ? 'rgba(92, 141, 137, 0.12)' : '#F3F4F6',
-                  color: name === 'Meditation' ? '#5C8D89' : '#4B5563',
-                  border: name === 'Meditation' ? '1.5px solid #5C8D89' : '1px solid #E5E7EB',
-                  borderRadius: 16,
+                  background: name === 'Meditation' ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: name === 'Meditation' ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                  border: name === 'Meditation' ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  borderRadius: 999,
                   padding: '5px 12px',
                   fontSize: 12,
                   fontWeight: 650,
@@ -197,10 +198,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 type="button"
                 onClick={() => handleSelectSuggestion('Read', 'CHECKLIST')}
                 style={{
-                  background: name === 'Read' ? 'rgba(92, 141, 137, 0.12)' : '#F3F4F6',
-                  color: name === 'Read' ? '#5C8D89' : '#4B5563',
-                  border: name === 'Read' ? '1.5px solid #5C8D89' : '1px solid #E5E7EB',
-                  borderRadius: 16,
+                  background: name === 'Read' ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: name === 'Read' ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                  border: name === 'Read' ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  borderRadius: 999,
                   padding: '5px 12px',
                   fontSize: 12,
                   fontWeight: 650,
@@ -215,7 +216,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
 
           {/* Tracking Mode */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
               How do you want to track this?
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -226,10 +227,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 style={{
                   flex: 1,
                   padding: '12px 10px',
-                  borderRadius: 14,
-                  border: type === 'DURATION' ? '2px solid #5C8D89' : '1.5px solid #E5E7EB',
-                  backgroundColor: type === 'DURATION' ? 'rgba(92, 141, 137, 0.08)' : '#FAFAF8',
-                  color: type === 'DURATION' ? '#3B6B67' : '#4B5563',
+                  borderRadius: 12,
+                  border: type === 'DURATION' ? '2px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: type === 'DURATION' ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: type === 'DURATION' ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -241,7 +242,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 }}
               >
                 <span>⏱️ Keep timer</span>
-                <span style={{ fontSize: 11, fontWeight: 400, color: '#6B7280' }}>Timed duration goal</span>
+                <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--fb-text-muted)' }}>Timed duration goal</span>
               </button>
 
               <button
@@ -251,10 +252,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 style={{
                   flex: 1,
                   padding: '12px 10px',
-                  borderRadius: 14,
-                  border: type === 'CHECKLIST' ? '2px solid #5C8D89' : '1.5px solid #E5E7EB',
-                  backgroundColor: type === 'CHECKLIST' ? 'rgba(92, 141, 137, 0.08)' : '#FAFAF8',
-                  color: type === 'CHECKLIST' ? '#3B6B67' : '#4B5563',
+                  borderRadius: 12,
+                  border: type === 'CHECKLIST' ? '2px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: type === 'CHECKLIST' ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: type === 'CHECKLIST' ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 13,
                   fontWeight: 700,
                   cursor: 'pointer',
@@ -266,15 +267,15 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 }}
               >
                 <span>✓ Checklist task</span>
-                <span style={{ fontSize: 11, fontWeight: 400, color: '#6B7280' }}>Simple binary check</span>
+                <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--fb-text-muted)' }}>Simple binary check</span>
               </button>
             </div>
           </div>
 
           {/* Daily Duration Target (if Timed) */}
           {type === 'DURATION' && (
-            <div style={{ backgroundColor: '#FAFAF8', padding: '12px 14px', borderRadius: 14, border: '1px solid #E5E7EB' }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <div style={{ backgroundColor: 'var(--fb-surface-2)', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--fb-border)' }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
                 How long do you want to do this each day?
               </label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -289,13 +290,15 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                       width: 54,
                       padding: '8px 8px',
                       borderRadius: 10,
-                      border: '1.5px solid #D1D5DB',
+                      backgroundColor: 'var(--fb-input-bg)',
+                      border: '1.5px solid var(--fb-border-strong)',
+                      color: 'var(--fb-text)',
                       fontSize: 15,
                       fontWeight: 650,
                       textAlign: 'center',
                     }}
                   />
-                  <span style={{ fontSize: 13, color: '#4B5563' }}>hours</span>
+                  <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)' }}>hours</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -310,16 +313,18 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                       width: 54,
                       padding: '8px 8px',
                       borderRadius: 10,
-                      border: '1.5px solid #D1D5DB',
+                      backgroundColor: 'var(--fb-input-bg)',
+                      border: '1.5px solid var(--fb-border-strong)',
+                      color: 'var(--fb-text)',
                       fontSize: 15,
                       fontWeight: 650,
                       textAlign: 'center',
                     }}
                   />
-                  <span style={{ fontSize: 13, color: '#4B5563' }}>mins</span>
+                  <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)' }}>mins</span>
                 </div>
               </div>
-              <p style={{ fontSize: 11, color: '#6B7280', margin: '8px 0 0' }}>
+              <p style={{ fontSize: 11, color: 'var(--fb-text-muted)', margin: '8px 0 0' }}>
                 Accumulate your target through unlimited sessions each day.
               </p>
             </div>
@@ -327,7 +332,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
 
           {/* Notification Preference */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
               Do you want notifications for this habit?
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -337,10 +342,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 style={{
                   flex: 1,
                   padding: '9px',
-                  borderRadius: 12,
-                  border: notificationsEnabled ? '1.5px solid #5C8D89' : '1px solid #D1D5DB',
-                  backgroundColor: notificationsEnabled ? 'rgba(92, 141, 137, 0.08)' : '#FFFFFF',
-                  color: notificationsEnabled ? '#3B6B67' : '#4B5563',
+                  borderRadius: 10,
+                  border: notificationsEnabled ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: notificationsEnabled ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: notificationsEnabled ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 13,
                   fontWeight: 650,
                   cursor: 'pointer',
@@ -355,10 +360,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 style={{
                   flex: 1,
                   padding: '9px',
-                  borderRadius: 12,
-                  border: !notificationsEnabled ? '1.5px solid #5C8D89' : '1px solid #D1D5DB',
-                  backgroundColor: !notificationsEnabled ? 'rgba(92, 141, 137, 0.08)' : '#FFFFFF',
-                  color: !notificationsEnabled ? '#3B6B67' : '#4B5563',
+                  borderRadius: 10,
+                  border: !notificationsEnabled ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: !notificationsEnabled ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: !notificationsEnabled ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 13,
                   fontWeight: 650,
                   cursor: 'pointer',
@@ -371,7 +376,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
 
             {notificationsEnabled && (
               <div style={{ marginTop: 10 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#4B5563', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 4 }}>
                   Preferred reminder hour (optional)
                 </label>
                 <select
@@ -381,9 +386,9 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: 10,
-                    border: '1px solid #D1D5DB',
-                    backgroundColor: '#FFFFFF',
-                    color: '#1F2937',
+                    border: '1px solid var(--fb-border-strong)',
+                    backgroundColor: 'var(--fb-input-bg)',
+                    color: 'var(--fb-text)',
                     fontSize: 13,
                     fontWeight: 500,
                   }}
@@ -407,10 +412,10 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
               style={{
                 flex: 1,
                 padding: '12px',
-                borderRadius: 14,
-                border: '1.5px solid #E5E7EB',
-                backgroundColor: '#FFFFFF',
-                color: '#4B5563',
+                borderRadius: 12,
+                border: '1px solid var(--fb-border-strong)',
+                backgroundColor: 'var(--fb-surface-2)',
+                color: 'var(--fb-text-secondary)',
                 fontSize: 14,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -425,14 +430,14 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
               style={{
                 flex: 1.5,
                 padding: '12px',
-                borderRadius: 14,
+                borderRadius: 12,
                 border: 'none',
-                backgroundColor: '#5C8D89',
-                color: '#FFFFFF',
+                backgroundColor: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 fontSize: 14,
                 fontWeight: 700,
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+                boxShadow: 'var(--fb-shadow-sm)',
                 transition: 'all 150ms ease',
               }}
             >

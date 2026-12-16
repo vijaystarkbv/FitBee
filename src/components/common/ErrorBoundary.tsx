@@ -45,21 +45,21 @@ export class ErrorBoundary extends Component<Props, State> {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: '#FAFAF8',
+            backgroundColor: 'var(--fb-bg)',
             padding: 24,
             fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
           }}
         >
           <div
             style={{
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--fb-surface)',
               borderRadius: 24,
               padding: '32px 28px',
               maxWidth: 440,
               width: '100%',
               textAlign: 'center',
-              boxShadow: '0 10px 30px rgba(0, 0, 0, 0.06)',
-              border: '1px solid #E8E8E6',
+              boxShadow: 'var(--fb-shadow-modal)',
+              border: '1px solid var(--fb-border)',
             }}
           >
             <div
@@ -67,8 +67,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 width: 56,
                 height: 56,
                 borderRadius: '50%',
-                backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                color: '#EF4444',
+                backgroundColor: 'var(--fb-danger-soft)',
+                color: 'var(--fb-danger-text)',
                 fontSize: 26,
                 display: 'flex',
                 alignItems: 'center',
@@ -83,7 +83,7 @@ export class ErrorBoundary extends Component<Props, State> {
               style={{
                 fontSize: 18,
                 fontWeight: 700,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 margin: '0 0 8px',
               }}
             >
@@ -93,7 +93,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <p
               style={{
                 fontSize: 13,
-                color: '#6B7280',
+                color: 'var(--fb-text-secondary)',
                 margin: '0 0 24px',
                 lineHeight: 1.5,
               }}
@@ -109,9 +109,9 @@ export class ErrorBoundary extends Component<Props, State> {
                   flex: 1,
                   padding: '12px 16px',
                   borderRadius: 14,
-                  border: '1px solid #E5E7EB',
-                  backgroundColor: '#F3F4F6',
-                  color: '#374151',
+                  border: '1px solid var(--fb-border-strong)',
+                  backgroundColor: 'var(--fb-surface-2)',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -128,12 +128,12 @@ export class ErrorBoundary extends Component<Props, State> {
                   padding: '12px 16px',
                   borderRadius: 14,
                   border: 'none',
-                  backgroundColor: '#5C8D89',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--fb-accent)',
+                  color: 'var(--fb-accent-on)',
                   fontSize: 14,
                   fontWeight: 600,
                   cursor: 'pointer',
-                  boxShadow: '0 4px 12px rgba(92, 141, 137, 0.3)',
+                  boxShadow: 'var(--fb-shadow-accent)',
                 }}
               >
                 Reload Page

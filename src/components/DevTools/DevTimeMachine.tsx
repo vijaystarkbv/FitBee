@@ -46,14 +46,14 @@ export const DevTimeMachine: React.FC = () => {
           type="button"
           onClick={() => setIsExpanded(true)}
           style={{
-            backgroundColor: isSimulated ? '#5C8D89' : '#1F2937',
-            color: '#FFFFFF',
+            backgroundColor: isSimulated ? 'var(--fb-accent)' : 'var(--fb-surface)',
+            color: isSimulated ? 'var(--fb-accent-on)' : 'var(--fb-text)',
             borderRadius: 30,
             padding: '10px 18px',
             fontSize: 13,
             fontWeight: 650,
-            border: 'none',
-            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.2)',
+            border: '1px solid var(--fb-border-strong)',
+            boxShadow: 'var(--fb-shadow-modal)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -66,7 +66,7 @@ export const DevTimeMachine: React.FC = () => {
           {isSimulated && (
             <span
               style={{
-                backgroundColor: '#F59E0B',
+                backgroundColor: 'var(--fb-warning)',
                 color: '#FFFFFF',
                 fontSize: 10,
                 fontWeight: 700,
@@ -83,12 +83,12 @@ export const DevTimeMachine: React.FC = () => {
         /* Expanded Control Panel */
         <div
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--fb-surface)',
             borderRadius: 24,
             width: 320,
             padding: 20,
-            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.22)',
-            border: '1px solid #E5E7EB',
+            boxShadow: 'var(--fb-shadow-modal)',
+            border: '1px solid var(--fb-border)',
             animation: 'fadeInUp 200ms ease-out',
           }}
         >
@@ -100,12 +100,12 @@ export const DevTimeMachine: React.FC = () => {
               justifyContent: 'space-between',
               marginBottom: 14,
               paddingBottom: 10,
-              borderBottom: '1px solid #F3F4F6',
+              borderBottom: '1px solid var(--fb-border)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ fontSize: 18 }}>🧪</span>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>
+              <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>
                 Time Machine
               </span>
             </div>
@@ -117,8 +117,8 @@ export const DevTimeMachine: React.FC = () => {
                   fontWeight: 700,
                   padding: '3px 8px',
                   borderRadius: 12,
-                  backgroundColor: isSimulated ? 'rgba(92, 141, 137, 0.15)' : '#F3F4F6',
-                  color: isSimulated ? '#5C8D89' : '#6B7280',
+                  backgroundColor: isSimulated ? 'var(--fb-accent-soft)' : 'var(--fb-surface-subtle)',
+                  color: isSimulated ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                 }}
               >
                 {isSimulated ? 'SIMULATED' : 'REAL TIME'}
@@ -130,7 +130,7 @@ export const DevTimeMachine: React.FC = () => {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#9CA3AF',
+                  color: 'var(--fb-text-muted)',
                   fontSize: 18,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -146,18 +146,18 @@ export const DevTimeMachine: React.FC = () => {
           {/* Current Date Display */}
           <div
             style={{
-              backgroundColor: '#FAFAF8',
+              backgroundColor: 'var(--fb-surface-2)',
               borderRadius: 16,
               padding: '12px 16px',
               textAlign: 'center',
               marginBottom: 14,
-              border: '1px solid #F3F4F6',
+              border: '1px solid var(--fb-border)',
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+            <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
               Current App Date
             </div>
-            <div style={{ fontSize: 16, fontWeight: 750, color: '#1F2937', marginTop: 2 }}>
+            <div style={{ fontSize: 16, fontWeight: 750, color: 'var(--fb-text)', marginTop: 2 }}>
               {formattedDate}
             </div>
           </div>
@@ -198,7 +198,7 @@ export const DevTimeMachine: React.FC = () => {
           <div style={{ marginBottom: 14 }}>
             <label
               htmlFor="simulated-date-input"
-              style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#6B7280', marginBottom: 4 }}
+              style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 4 }}
             >
               Jump to specific date
             </label>
@@ -211,11 +211,11 @@ export const DevTimeMachine: React.FC = () => {
                 width: '100%',
                 padding: '8px 12px',
                 borderRadius: 12,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
                 fontSize: 13,
                 fontFamily: 'inherit',
-                color: '#1F2937',
-                backgroundColor: '#FFFFFF',
+                color: 'var(--fb-text)',
+                backgroundColor: 'var(--fb-surface-2)',
                 boxSizing: 'border-box',
               }}
             />
@@ -230,8 +230,8 @@ export const DevTimeMachine: React.FC = () => {
               width: '100%',
               padding: '10px 0',
               borderRadius: 14,
-              backgroundColor: isSimulated ? '#EF4444' : '#F3F4F6',
-              color: isSimulated ? '#FFFFFF' : '#9CA3AF',
+              backgroundColor: isSimulated ? 'var(--fb-danger)' : 'var(--fb-surface-subtle)',
+              color: isSimulated ? '#FFFFFF' : 'var(--fb-text-muted)',
               fontSize: 13,
               fontWeight: 650,
               border: 'none',
@@ -250,11 +250,11 @@ export const DevTimeMachine: React.FC = () => {
 const btnStyle: React.CSSProperties = {
   padding: '8px 10px',
   borderRadius: 12,
-  backgroundColor: '#F3F4F6',
-  color: '#374151',
+  backgroundColor: 'var(--fb-surface-subtle)',
+  color: 'var(--fb-text)',
   fontSize: 12,
   fontWeight: 600,
-  border: 'none',
+  border: '1px solid var(--fb-border)',
   cursor: 'pointer',
   transition: 'background-color 150ms ease',
 };

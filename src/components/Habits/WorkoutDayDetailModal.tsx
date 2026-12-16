@@ -75,25 +75,25 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         if (isPartiallyCompleted && completedCount && totalCount) {
           return {
             label: `Completed (${completedCount}/${totalCount} - Partially Done)`,
-            color: '#2D6A4F',
-            bg: '#EAF5EE',
-            border: '#B7E4C7',
+            color: 'var(--fb-success-text)',
+            bg: 'var(--fb-success-soft)',
+            border: 'var(--fb-success-border)',
           };
         }
-        return { label: 'Completed Workout', color: '#2D6A4F', bg: '#EAF5EE', border: '#B7E4C7' };
+        return { label: 'Completed Workout', color: 'var(--fb-success-text)', bg: 'var(--fb-success-soft)', border: 'var(--fb-success-border)' };
       case 'EXTRA':
-        return { label: 'Extra Workout', color: '#2A5A9E', bg: '#EBF2FC', border: '#BFDBFE' };
+        return { label: 'Extra Workout', color: 'var(--fb-info)', bg: 'var(--fb-info-soft)', border: 'var(--fb-info-border)' };
       case 'PENDING':
-        return { label: 'Pending Today', color: '#92400E', bg: '#FEF3C7', border: '#FDE68A' };
+        return { label: 'Pending Today', color: 'var(--fb-warning)', bg: 'var(--fb-warning-soft)', border: 'var(--fb-warning-border)' };
       case 'UPCOMING':
-        return { label: 'Upcoming Scheduled', color: '#0369A1', bg: '#F0F9FF', border: '#BAE6FD' };
+        return { label: 'Upcoming Scheduled', color: 'var(--fb-info)', bg: 'var(--fb-info-soft)', border: 'var(--fb-info-border)' };
       case 'MISSED':
-        return { label: 'Missed Workout', color: '#A83232', bg: '#FDEBEB', border: '#FECACA' };
+        return { label: 'Missed Workout', color: 'var(--fb-danger-text)', bg: 'var(--fb-danger-soft)', border: 'var(--fb-danger-border)' };
       case 'NONE':
-        return { label: 'No Schedule', color: '#6B7280', bg: '#F9FAFB', border: '#E5E7EB' };
+        return { label: 'No Schedule', color: 'var(--fb-text-secondary)', bg: 'var(--fb-surface-2)', border: 'var(--fb-border)' };
       case 'REST':
       default:
-        return { label: 'Rest Day', color: '#4B5563', bg: '#F3F4F6', border: '#E5E7EB' };
+        return { label: 'Rest Day', color: 'var(--fb-text-secondary)', bg: 'var(--fb-surface-subtle)', border: 'var(--fb-border)' };
     }
   };
 
@@ -118,13 +118,13 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
     >
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
+          backgroundColor: 'var(--fb-surface)',
+          borderRadius: 20,
           padding: '26px 22px',
           width: '100%',
           maxWidth: 420,
-          border: '1px solid #E8E8E6',
-          boxShadow: '0 20px 40px rgba(0, 0, 0, 0.12)',
+          border: '1px solid var(--fb-border)',
+          boxShadow: 'var(--fb-shadow-lg)',
           maxHeight: '85vh',
           overflowY: 'auto',
           animation: 'slideUp 220ms cubic-bezier(0.4, 0, 0.2, 1)',
@@ -134,10 +134,10 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         {/* Header: Date + Status Badge + Close */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12 }}>
           <div>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#6B7280' }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
               {formattedDate}
             </span>
-            <h2 id="workout-day-modal-title" style={{ fontSize: 20, fontWeight: 750, color: '#1F2937', margin: '2px 0 0' }}>
+            <h2 id="workout-day-modal-title" style={{ fontSize: 20, fontWeight: 750, color: 'var(--fb-text)', margin: '2px 0 0' }}>
               {workoutTitle}
             </h2>
           </div>
@@ -149,9 +149,9 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
               width: 34,
               height: 34,
               borderRadius: '50%',
-              backgroundColor: '#F3F4F6',
-              border: 'none',
-              color: '#6B7280',
+              backgroundColor: 'var(--fb-surface-2)',
+              border: '1px solid var(--fb-border)',
+              color: 'var(--fb-text-secondary)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -171,7 +171,7 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
             style={{
               display: 'inline-block',
               padding: '4px 10px',
-              borderRadius: 10,
+              borderRadius: 999,
               fontSize: 12,
               fontWeight: 700,
               color: badge.color,
@@ -189,13 +189,13 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
             {exerciseList.length === 0 ? (
               <div
                 style={{
-                  backgroundColor: '#FAFAF8',
-                  borderRadius: 16,
+                  backgroundColor: 'var(--fb-surface-2)',
+                  borderRadius: 14,
                   padding: '20px 16px',
                   textAlign: 'center',
-                  color: '#6B7280',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 13,
-                  border: '1px dashed #E8E8E6',
+                  border: '1px dashed var(--fb-border-strong)',
                 }}
               >
                 Workout marked completed, but no individual sets were recorded.
@@ -212,20 +212,20 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                     <div
                       key={i}
                       style={{
-                        backgroundColor: '#FAFAF8',
-                        borderRadius: 16,
+                        backgroundColor: 'var(--fb-surface-2)',
+                        borderRadius: 14,
                         padding: '14px 16px',
-                        border: '1px solid #E8E8E6',
+                        border: '1px solid var(--fb-border)',
                       }}
                     >
-                      <h4 style={{ fontSize: 14, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+                      <h4 style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
                         {ex.name}
                       </h4>
 
                       <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
                         {isTimer ? (
                           <>
-                            <span style={{ fontSize: 11.5, color: '#6B7280', marginRight: 2 }}>
+                            <span style={{ fontSize: 11.5, color: 'var(--fb-text-secondary)', marginRight: 2 }}>
                               {ex.sets.length} sets
                             </span>
                             {ex.sets.map((s, sIdx) => (
@@ -233,11 +233,11 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                                 key={sIdx}
                                 style={{
                                   padding: '2px 7px',
-                                  backgroundColor: '#EDEFEF',
+                                  backgroundColor: 'var(--fb-surface-subtle)',
                                   borderRadius: 4,
                                   fontSize: 11.5,
                                   fontWeight: 600,
-                                  color: '#374151',
+                                  color: 'var(--fb-text)',
                                   lineHeight: 1.3,
                                 }}
                               >
@@ -252,11 +252,11 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                                 key={sIdx}
                                 style={{
                                   padding: '2px 7px',
-                                  backgroundColor: '#EDEFEF',
+                                  backgroundColor: 'var(--fb-surface-subtle)',
                                   borderRadius: 4,
                                   fontSize: 11.5,
                                   fontWeight: 600,
-                                  color: '#374151',
+                                  color: 'var(--fb-text)',
                                   lineHeight: 1.3,
                                 }}
                               >
@@ -266,7 +266,7 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                           </>
                         ) : (
                           <>
-                            <span style={{ fontSize: 11.5, color: '#6B7280', marginRight: 2 }}>
+                            <span style={{ fontSize: 11.5, color: 'var(--fb-text-secondary)', marginRight: 2 }}>
                               {ex.sets.length} sets
                             </span>
                             {ex.sets.map((s, sIdx) => (
@@ -274,18 +274,18 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
                                 key={sIdx}
                                 style={{
                                   padding: '2px 7px',
-                                  backgroundColor: '#EDEFEF',
+                                  backgroundColor: 'var(--fb-surface-subtle)',
                                   borderRadius: 4,
                                   fontSize: 11.5,
                                   fontWeight: 600,
-                                  color: '#374151',
+                                  color: 'var(--fb-text)',
                                   lineHeight: 1.3,
                                 }}
                               >
                                 {s.reps ?? '-'}
                               </span>
                             ))}
-                            <span style={{ fontSize: 11.5, color: '#6B7280', marginLeft: 2 }}>reps</span>
+                            <span style={{ fontSize: 11.5, color: 'var(--fb-text-secondary)', marginLeft: 2 }}>reps</span>
                           </>
                         )}
                       </div>
@@ -300,17 +300,17 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         {isPending && (
           <div
             style={{
-              backgroundColor: '#FEF3C7',
-              borderRadius: 16,
+              backgroundColor: 'var(--fb-warning-soft)',
+              borderRadius: 14,
               padding: '20px 16px',
               textAlign: 'center',
-              border: '1px solid #FDE68A',
+              border: '1px solid var(--fb-warning-border)',
             }}
           >
-            <p style={{ fontSize: 14, fontWeight: 600, color: '#92400E', margin: 0 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--fb-warning)', margin: 0 }}>
               Workout scheduled for today.
             </p>
-            <p style={{ fontSize: 12, color: '#78350F', margin: '4px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '4px 0 0' }}>
               Head to the Workout tab and log your sets before the day ends!
             </p>
           </div>
@@ -319,17 +319,17 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         {isUpcoming && (
           <div
             style={{
-              backgroundColor: '#F0F9FF',
-              borderRadius: 16,
+              backgroundColor: 'var(--fb-info-soft)',
+              borderRadius: 14,
               padding: '20px 16px',
               textAlign: 'center',
-              border: '1px solid #BAE6FD',
+              border: '1px solid var(--fb-info-border)',
             }}
           >
-            <p style={{ fontSize: 14, fontWeight: 600, color: '#0369A1', margin: 0 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--fb-info)', margin: 0 }}>
               Upcoming planned workout.
             </p>
-            <p style={{ fontSize: 12, color: '#0C4A6E', margin: '4px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '4px 0 0' }}>
               Scheduled on your routine for this day.
             </p>
           </div>
@@ -338,17 +338,17 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         {isMissed && (
           <div
             style={{
-              backgroundColor: '#FDEBEB',
-              borderRadius: 16,
+              backgroundColor: 'var(--fb-danger-soft)',
+              borderRadius: 14,
               padding: '20px 16px',
               textAlign: 'center',
-              border: '1px solid #FECACA',
+              border: '1px solid var(--fb-danger-border)',
             }}
           >
-            <p style={{ fontSize: 14, fontWeight: 600, color: '#A83232', margin: 0 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--fb-danger-text)', margin: 0 }}>
               Workout not completed.
             </p>
-            <p style={{ fontSize: 12, color: '#6B7280', margin: '4px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '4px 0 0' }}>
               This was a planned routine day that was missed.
             </p>
           </div>
@@ -357,17 +357,17 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         {isRest && (
           <div
             style={{
-              backgroundColor: '#FAFAF8',
-              borderRadius: 16,
+              backgroundColor: 'var(--fb-surface-2)',
+              borderRadius: 14,
               padding: '20px 16px',
               textAlign: 'center',
-              border: '1px dashed #E8E8E6',
+              border: '1px dashed var(--fb-border-strong)',
             }}
           >
-            <p style={{ fontSize: 14, fontWeight: 600, color: '#4B5563', margin: 0 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--fb-text)', margin: 0 }}>
               No workout was scheduled.
             </p>
-            <p style={{ fontSize: 12, color: '#9CA3AF', margin: '4px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--fb-text-muted)', margin: '4px 0 0' }}>
               Scheduled recovery day.
             </p>
           </div>
@@ -376,17 +376,17 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
         {status === 'NONE' && (
           <div
             style={{
-              backgroundColor: '#FAFAF8',
-              borderRadius: 16,
+              backgroundColor: 'var(--fb-surface-2)',
+              borderRadius: 14,
               padding: '20px 16px',
               textAlign: 'center',
-              border: '1px dashed #E8E8E6',
+              border: '1px dashed var(--fb-border-strong)',
             }}
           >
-            <p style={{ fontSize: 14, fontWeight: 600, color: '#4B5563', margin: 0 }}>
+            <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--fb-text)', margin: 0 }}>
               No workout template was active.
             </p>
-            <p style={{ fontSize: 12, color: '#9CA3AF', margin: '4px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--fb-text-muted)', margin: '4px 0 0' }}>
               This date was prior to creating or scheduling your workout routine.
             </p>
           </div>
@@ -399,9 +399,9 @@ export const WorkoutDayDetailModal: React.FC<WorkoutDayDetailModalProps> = ({
           style={{
             width: '100%',
             height: 46,
-            borderRadius: 16,
-            backgroundColor: '#1F2937',
-            color: '#FFFFFF',
+            borderRadius: 14,
+            backgroundColor: 'var(--fb-accent)',
+            color: 'var(--fb-accent-on)',
             border: 'none',
             fontFamily: 'inherit',
             fontSize: 14,

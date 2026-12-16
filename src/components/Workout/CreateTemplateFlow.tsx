@@ -537,27 +537,29 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
   }
 
   return (
-    <div className="exlib-container" style={{ padding: '24px 20px' }}>
+    <div className="fb-page-container" style={{ paddingBottom: 40 }}>
       {step !== 'build' && (
-        <button
-          className="workout-back-btn"
-          onClick={() => {
-            if (step === 'days') setStep('name');
-            else onBack();
-          }}
-          style={{ marginBottom: 32 }}
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-          <span>Back</span>
-        </button>
+        <div style={{ maxWidth: 560, margin: '0 auto' }}>
+          <button
+            className="workout-back-btn"
+            onClick={() => {
+              if (step === 'days') setStep('name');
+              else onBack();
+            }}
+            style={{ marginBottom: 28 }}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+            <span>Back</span>
+          </button>
+        </div>
       )}
 
       {step === 'name' && (
-        <div style={{ animation: 'fadeInUp 0.3s ease-out' }}>
-          <h1 style={{ fontSize: 28, fontWeight: 700, color: '#1F2937', marginBottom: 12 }}>Name your routine</h1>
-          <p style={{ fontSize: 16, color: '#6B7280', marginBottom: 32 }}>Give your new workout template a memorable name.</p>
+        <div style={{ maxWidth: 560, margin: '0 auto', animation: 'fadeInUp 0.3s ease-out' }}>
+          <h1 style={{ fontSize: 28, fontWeight: 700, color: 'var(--fb-text)', marginBottom: 12 }}>Name your routine</h1>
+          <p style={{ fontSize: 16, color: 'var(--fb-text-secondary)', marginBottom: 32 }}>Give your new workout template a memorable name.</p>
           
           <input
             type="text"
@@ -568,19 +570,22 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
               width: '100%',
               height: 54,
               borderRadius: 16,
-              border: '1.5px solid #E5E7EB',
+              border: '1.5px solid var(--fb-border-strong)',
+              backgroundColor: 'var(--fb-surface)',
+              color: 'var(--fb-text)',
               padding: '0 16px',
               fontSize: 16,
               marginBottom: 32,
               outline: 'none',
+              boxSizing: 'border-box',
               transition: 'all 0.2s',
             }}
             onFocus={(e) => {
-              e.target.style.borderColor = '#5C8D89';
-              e.target.style.boxShadow = '0 0 0 4px rgba(92,141,137,0.15)';
+              e.target.style.borderColor = 'var(--fb-accent)';
+              e.target.style.boxShadow = '0 0 0 4px var(--fb-accent-glow)';
             }}
             onBlur={(e) => {
-              e.target.style.borderColor = '#E5E7EB';
+              e.target.style.borderColor = 'var(--fb-border-strong)';
               e.target.style.boxShadow = 'none';
             }}
             autoFocus
@@ -593,8 +598,8 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
               width: '100%',
               height: 54,
               borderRadius: 18,
-              backgroundColor: templateName.trim() ? '#5C8D89' : '#D1D5DB',
-              color: '#FFF',
+              backgroundColor: templateName.trim() ? 'var(--fb-accent)' : 'var(--fb-surface-subtle)',
+              color: templateName.trim() ? 'var(--fb-accent-on)' : 'var(--fb-text-muted)',
               fontSize: 16,
               fontWeight: 600,
               border: 'none',
@@ -608,18 +613,18 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
       )}
 
       {step === 'days' && (
-        <div style={{ animation: 'fadeInUp 0.3s ease-out' }}>
-          <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1F2937', margin: '0 0 6px', letterSpacing: '-0.02em' }}>Select your workout days</h1>
-          <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 28px' }}>Choose the days you usually train.</p>
+        <div style={{ maxWidth: 560, margin: '0 auto', animation: 'fadeInUp 0.3s ease-out' }}>
+          <h1 style={{ fontSize: 26, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 6px', letterSpacing: '-0.02em' }}>Select your workout days</h1>
+          <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: '0 0 28px' }}>Choose the days you usually train.</p>
           
           {/* Days Selection Card Container */}
           <div 
             style={{ 
-              backgroundColor: '#FFFFFF', 
+              backgroundColor: 'var(--fb-surface)', 
               borderRadius: 24, 
               padding: '24px 20px', 
-              border: '1px solid #E8E8E6', 
-              boxShadow: '0 8px 32px rgba(0, 0, 0, 0.04)',
+              border: '1px solid var(--fb-border)', 
+              boxShadow: 'var(--fb-shadow-card)',
               marginBottom: 32 
             }}
           >
@@ -640,8 +645,8 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       flex: 1,
                       height: 52,
                       borderRadius: 14,
-                      border: `1.5px solid ${isSelected ? '#5C8D89' : '#E8E8E6'}`,
-                      backgroundColor: isSelected ? 'rgba(92, 141, 137, 0.12)' : '#FFFFFF',
+                      border: `1.5px solid ${isSelected ? 'var(--fb-accent)' : 'var(--fb-border)'}`,
+                      backgroundColor: isSelected ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -649,10 +654,10 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       cursor: 'pointer',
                       transition: 'all 200ms cubic-bezier(0.4, 0, 0.2, 1)',
                       transform: isSelected ? 'scale(1.04)' : 'scale(1)',
-                      boxShadow: isSelected ? '0 4px 14px rgba(92, 141, 137, 0.2)' : 'none',
+                      boxShadow: isSelected ? '0 4px 14px var(--fb-accent-glow)' : 'none',
                     }}
                   >
-                    <span style={{ fontSize: 13, fontWeight: 650, color: isSelected ? '#5C8D89' : '#4B5563' }}>
+                    <span style={{ fontSize: 13, fontWeight: 650, color: isSelected ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)' }}>
                       {day.label}
                     </span>
                   </button>
@@ -668,13 +673,13 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
               width: '100%',
               height: 54,
               borderRadius: 18,
-              backgroundColor: (isSaving || selectedDays.length === 0) ? '#D1D5DB' : '#5C8D89',
-              color: '#FFF',
+              backgroundColor: (isSaving || selectedDays.length === 0) ? 'var(--fb-surface-subtle)' : 'var(--fb-accent)',
+              color: (isSaving || selectedDays.length === 0) ? 'var(--fb-text-muted)' : 'var(--fb-accent-on)',
               fontSize: 16,
               fontWeight: 600,
               border: 'none',
               cursor: (isSaving || selectedDays.length === 0) ? 'not-allowed' : 'pointer',
-              boxShadow: (isSaving || selectedDays.length === 0) ? 'none' : '0 4px 14px rgba(92, 141, 137, 0.3)',
+              boxShadow: (isSaving || selectedDays.length === 0) ? 'none' : 'var(--fb-shadow-accent)',
               transition: 'all 200ms ease',
             }}
           >
@@ -705,12 +710,12 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
 
             return (
               <>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, gap: 12, flexWrap: 'wrap' }}>
                   <div>
-                    <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1F2937', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
+                    <h1 style={{ fontSize: 26, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 4px', letterSpacing: '-0.02em' }}>
                       {dayDisplayName}
                     </h1>
-                    <p style={{ fontSize: 14, color: '#6B7280', margin: 0 }}>
+                    <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: 0 }}>
                       {currentDayExercises.length} {currentDayExercises.length === 1 ? 'exercise' : 'exercises'} configured
                     </p>
                   </div>
@@ -718,8 +723,8 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                   <button
                     onClick={() => setAddingToDayId(selectedDayForEdit.id)}
                     style={{
-                      backgroundColor: '#5C8D89',
-                      color: '#FFFFFF',
+                      backgroundColor: 'var(--fb-accent)',
+                      color: 'var(--fb-accent-on)',
                       border: 'none',
                       borderRadius: 20,
                       padding: '9px 18px',
@@ -729,7 +734,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       display: 'flex',
                       alignItems: 'center',
                       gap: 6,
-                      boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
+                      boxShadow: 'var(--fb-shadow-accent)',
                       transition: 'transform 150ms ease, box-shadow 150ms ease',
                     }}
                     onMouseEnter={(e) => {
@@ -748,26 +753,26 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                 </div>
 
                 <div style={{ marginBottom: 12 }}>
-                  <span style={{ fontSize: 13, fontWeight: 650, color: '#4B5563', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  <span style={{ fontSize: 13, fontWeight: 650, color: 'var(--fb-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                     Existing Exercises
                   </span>
                 </div>
 
                 {/* Exercises List for Selected Day */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 32 }}>
+                <div className={currentDayExercises.length > 0 ? 'fb-cards-auto-grid' : undefined} style={{ marginBottom: 32 }}>
                   {currentDayExercises.length === 0 ? (
                     <div
                       style={{
-                        backgroundColor: '#FFFFFF',
+                        backgroundColor: 'var(--fb-surface)',
                         borderRadius: 24,
                         padding: '44px 24px',
-                        border: '1px solid #E8E8E6',
+                        border: '1px solid var(--fb-border)',
                         textAlign: 'center',
-                        color: '#6B7280',
-                        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.04)',
+                        color: 'var(--fb-text-secondary)',
+                        boxShadow: 'var(--fb-shadow-card)',
                       }}
                     >
-                      <div style={{ width: 54, height: 54, borderRadius: '50%', backgroundColor: 'rgba(92, 141, 137, 0.1)', color: '#5C8D89', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
+                      <div style={{ width: 54, height: 54, borderRadius: '50%', backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                           <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
                           <line x1="16" y1="2" x2="16" y2="6" />
@@ -775,24 +780,24 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                           <line x1="3" y1="10" x2="21" y2="10" />
                         </svg>
                       </div>
-                      <h3 style={{ fontSize: 17, fontWeight: 650, color: '#1F2937', margin: '0 0 6px' }}>
+                      <h3 style={{ fontSize: 17, fontWeight: 650, color: 'var(--fb-text)', margin: '0 0 6px' }}>
                         No exercises for {dayDisplayName} yet
                       </h3>
-                      <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 20px', maxWidth: 300, marginLeft: 'auto', marginRight: 'auto' }}>
+                      <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: '0 0 20px', maxWidth: 300, marginLeft: 'auto', marginRight: 'auto' }}>
                         Add exercises from the Exercise Library to build your routine for this day.
                       </p>
                       <button
                         onClick={() => setAddingToDayId(selectedDayForEdit.id)}
                         style={{
-                          backgroundColor: '#5C8D89',
-                          color: '#FFFFFF',
+                          backgroundColor: 'var(--fb-accent)',
+                          color: 'var(--fb-accent-on)',
                           border: 'none',
                           borderRadius: 16,
                           padding: '10px 22px',
                           fontWeight: 650,
                           fontSize: 14,
                           cursor: 'pointer',
-                          boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+                          boxShadow: 'var(--fb-shadow-accent)',
                         }}
                       >
                         + Add Exercises
@@ -817,11 +822,11 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                         <div
                           key={exItem.id}
                           style={{
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--fb-surface)',
                             borderRadius: 20,
                             padding: '16px 18px',
-                            border: '1px solid #E8E8E6',
-                            boxShadow: '0 4px 20px rgba(0, 0, 0, 0.03)',
+                            border: '1px solid var(--fb-border)',
+                            boxShadow: 'var(--fb-shadow-card)',
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 12,
@@ -829,14 +834,14 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                         >
                           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <h4 style={{ fontSize: 16, fontWeight: 650, color: '#1F2937', margin: '0 0 6px' }}>
+                              <h4 style={{ fontSize: 16, fontWeight: 650, color: 'var(--fb-text)', margin: '0 0 6px' }}>
                                 {exName}
                               </h4>
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: 12, fontWeight: 500, color: '#5C8D89', backgroundColor: 'rgba(92, 141, 137, 0.1)', padding: '2px 8px', borderRadius: 8 }}>
+                                <span style={{ fontSize: 12, fontWeight: 500, color: 'var(--fb-accent-text)', backgroundColor: 'var(--fb-accent-soft)', padding: '2px 8px', borderRadius: 8 }}>
                                   {pMuscle}
                                 </span>
-                                <span style={{ fontSize: 12, color: '#6B7280' }}>
+                                <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>
                                   {equip}
                                 </span>
                               </div>
@@ -854,9 +859,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   width: 30,
                                   height: 30,
                                   borderRadius: 8,
-                                  border: '1px solid #E5E7EB',
-                                  backgroundColor: exIdx === 0 ? '#F9FAFB' : '#FFFFFF',
-                                  color: exIdx === 0 ? '#D1D5DB' : '#4B5563',
+                                  border: '1px solid var(--fb-border-strong)',
+                                  backgroundColor: exIdx === 0 ? 'var(--fb-surface-subtle)' : 'var(--fb-surface-2)',
+                                  color: exIdx === 0 ? 'var(--fb-text-muted)' : 'var(--fb-text-secondary)',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -877,9 +882,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   width: 30,
                                   height: 30,
                                   borderRadius: 8,
-                                  border: '1px solid #E5E7EB',
-                                  backgroundColor: exIdx === sortedArr.length - 1 ? '#F9FAFB' : '#FFFFFF',
-                                  color: exIdx === sortedArr.length - 1 ? '#D1D5DB' : '#4B5563',
+                                  border: '1px solid var(--fb-border-strong)',
+                                  backgroundColor: exIdx === sortedArr.length - 1 ? 'var(--fb-surface-subtle)' : 'var(--fb-surface-2)',
+                                  color: exIdx === sortedArr.length - 1 ? 'var(--fb-text-muted)' : 'var(--fb-text-secondary)',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -900,8 +905,8 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   height: 34,
                                   borderRadius: '50%',
                                   border: 'none',
-                                  backgroundColor: '#FEF2F2',
-                                  color: '#EF4444',
+                                  backgroundColor: 'var(--fb-danger-soft)',
+                                  color: 'var(--fb-danger-text)',
                                   display: 'flex',
                                   alignItems: 'center',
                                   justifyContent: 'center',
@@ -925,12 +930,12 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                               justifyContent: 'space-between',
                               gap: 10,
                               paddingTop: 10,
-                              borderTop: '1px solid #F3F4F6',
+                              borderTop: '1px solid var(--fb-border)',
                               flexWrap: 'wrap',
                             }}
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>Sets</span>
+                              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>Sets</span>
                               <button
                                 type="button"
                                 onClick={() =>
@@ -943,16 +948,16 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   width: 28,
                                   height: 28,
                                   borderRadius: 8,
-                                  border: '1px solid #E5E7EB',
-                                  backgroundColor: '#FAFAF8',
-                                  color: '#374151',
+                                  border: '1px solid var(--fb-border-strong)',
+                                  backgroundColor: 'var(--fb-surface-2)',
+                                  color: 'var(--fb-text)',
                                   fontWeight: 700,
                                   cursor: 'pointer',
                                 }}
                               >
                                 -
                               </button>
-                              <span style={{ minWidth: 20, textAlign: 'center', fontSize: 13.5, fontWeight: 700, color: '#1F2937' }}>
+                              <span style={{ minWidth: 20, textAlign: 'center', fontSize: 13.5, fontWeight: 700, color: 'var(--fb-text)' }}>
                                 {setsCount}
                               </span>
                               <button
@@ -967,9 +972,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   width: 28,
                                   height: 28,
                                   borderRadius: 8,
-                                  border: '1px solid #E5E7EB',
-                                  backgroundColor: '#FAFAF8',
-                                  color: '#374151',
+                                  border: '1px solid var(--fb-border-strong)',
+                                  backgroundColor: 'var(--fb-surface-2)',
+                                  color: 'var(--fb-text)',
                                   fontWeight: 700,
                                   cursor: 'pointer',
                                 }}
@@ -979,7 +984,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                             </div>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>
+                              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
                                 {isTimer ? 'Seconds' : 'Reps'}
                               </span>
                               <button
@@ -998,16 +1003,16 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   width: 28,
                                   height: 28,
                                   borderRadius: 8,
-                                  border: '1px solid #E5E7EB',
-                                  backgroundColor: '#FAFAF8',
-                                  color: '#374151',
+                                  border: '1px solid var(--fb-border-strong)',
+                                  backgroundColor: 'var(--fb-surface-2)',
+                                  color: 'var(--fb-text)',
                                   fontWeight: 700,
                                   cursor: 'pointer',
                                 }}
                               >
                                 -
                               </button>
-                              <span style={{ minWidth: 28, textAlign: 'center', fontSize: 13.5, fontWeight: 700, color: '#1F2937' }}>
+                              <span style={{ minWidth: 28, textAlign: 'center', fontSize: 13.5, fontWeight: 700, color: 'var(--fb-text)' }}>
                                 {isTimer ? `${repsOrSec}s` : repsOrSec}
                               </span>
                               <button
@@ -1026,9 +1031,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                                   width: 28,
                                   height: 28,
                                   borderRadius: 8,
-                                  border: '1px solid #E5E7EB',
-                                  backgroundColor: '#FAFAF8',
-                                  color: '#374151',
+                                  border: '1px solid var(--fb-border-strong)',
+                                  backgroundColor: 'var(--fb-surface-2)',
+                                  color: 'var(--fb-text)',
                                   fontWeight: 700,
                                   cursor: 'pointer',
                                 }}
@@ -1068,8 +1073,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                     style={{
                       fontSize: 18,
                       fontWeight: 700,
-                      color: '#1F2937',
-                      border: '1.5px solid #5C8D89',
+                      color: 'var(--fb-text)',
+                      backgroundColor: 'var(--fb-surface)',
+                      border: '1.5px solid var(--fb-accent)',
                       borderRadius: 10,
                       padding: '4px 10px',
                       outline: 'none',
@@ -1082,8 +1088,8 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                     onClick={handleSaveTemplateName}
                     disabled={isSavingName}
                     style={{
-                      backgroundColor: '#5C8D89',
-                      color: '#FFF',
+                      backgroundColor: 'var(--fb-accent)',
+                      color: 'var(--fb-accent-on)',
                       border: 'none',
                       borderRadius: 8,
                       padding: '6px 12px',
@@ -1101,7 +1107,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: '#6B7280',
+                      color: 'var(--fb-text-secondary)',
                       fontSize: 13,
                       cursor: 'pointer',
                     }}
@@ -1111,7 +1117,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '0 0 2px' }}>
-                  <h1 style={{ fontSize: 24, fontWeight: 700, color: '#1F2937', margin: 0 }}>{templateName}</h1>
+                  <h1 style={{ fontSize: 24, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>{templateName}</h1>
                   <button
                     type="button"
                     onClick={() => {
@@ -1124,7 +1130,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       border: 'none',
                       padding: 4,
                       cursor: 'pointer',
-                      color: '#6B7280',
+                      color: 'var(--fb-text-secondary)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1138,20 +1144,20 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                   </button>
                 </div>
               )}
-              <p style={{ fontSize: 14, color: '#6B7280', margin: 0 }}>Click a day to view or edit exercises.</p>
+              <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: 0 }}>Click a day to view or edit exercises.</p>
             </div>
             <button 
               onClick={onComplete}
               style={{
-                backgroundColor: '#5C8D89',
-                color: '#FFF',
+                backgroundColor: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 border: 'none',
                 borderRadius: 20,
                 padding: '8px 22px',
                 fontWeight: 650,
                 fontSize: 14,
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
+                boxShadow: 'var(--fb-shadow-accent)',
               }}
             >
               Finish
@@ -1160,7 +1166,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
 
           {/* Subheader with Add/Remove Days Button */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <span style={{ fontSize: 13, fontWeight: 650, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: 13, fontWeight: 650, color: 'var(--fb-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Scheduled Days ({days.length})
             </span>
 
@@ -1171,9 +1177,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                 setShowDaySelectorModal(true);
               }}
               style={{
-                backgroundColor: '#FFFFFF',
-                border: '1.5px solid #5C8D89',
-                color: '#5C8D89',
+                backgroundColor: 'var(--fb-surface)',
+                border: '1.5px solid var(--fb-accent)',
+                color: 'var(--fb-accent-text)',
                 borderRadius: 16,
                 padding: '6px 14px',
                 fontSize: 13,
@@ -1194,7 +1200,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
           </div>
 
           {/* Individual Day Cards (Sorted Mon–Sun without mutating state) */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div className="fb-cards-auto-grid">
             {[...days]
               .sort((a, b) => {
                 const order = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
@@ -1214,11 +1220,11 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                   tabIndex={0}
                   onClick={() => setSelectedDayForEdit(day)}
                   style={{ 
-                    backgroundColor: '#FFFFFF', 
+                    backgroundColor: 'var(--fb-surface)', 
                     borderRadius: 22, 
                     padding: '18px 22px', 
-                    border: '1px solid #E8E8E6',
-                    boxShadow: '0 6px 24px rgba(0, 0, 0, 0.03)',
+                    border: '1px solid var(--fb-border)',
+                    boxShadow: 'var(--fb-shadow-card)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -1227,20 +1233,20 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                     transition: 'all 180ms ease',
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = '#5C8D89';
+                    e.currentTarget.style.borderColor = 'var(--fb-accent)';
                     e.currentTarget.style.transform = 'translateY(-1px)';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = '#E8E8E6';
+                    e.currentTarget.style.borderColor = 'var(--fb-border)';
                     e.currentTarget.style.transform = 'none';
                   }}
                 >
                   {/* Left: Day Name & Exercise Count */}
                   <div>
-                    <h3 style={{ fontSize: 17, fontWeight: 650, color: '#1F2937', margin: '0 0 4px' }}>
+                    <h3 style={{ fontSize: 17, fontWeight: 650, color: 'var(--fb-text)', margin: '0 0 4px' }}>
                       {day.day_name}
                     </h3>
-                    <p style={{ fontSize: 13, color: isAssigned ? '#5C8D89' : '#9CA3AF', fontWeight: isAssigned ? 550 : 400, margin: 0 }}>
+                    <p style={{ fontSize: 13, color: isAssigned ? 'var(--fb-accent-text)' : 'var(--fb-text-muted)', fontWeight: isAssigned ? 550 : 400, margin: 0 }}>
                       {dayExercises.length} {dayExercises.length === 1 ? 'Exercise' : 'Exercises'}
                     </p>
                   </div>
@@ -1248,11 +1254,11 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                   {/* Right: Badge & Chevron */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     {isAssigned && (
-                      <span style={{ fontSize: 12, backgroundColor: 'rgba(34, 197, 94, 0.1)', color: '#16A34A', fontWeight: 600, padding: '3px 9px', borderRadius: 10 }}>
+                      <span style={{ fontSize: 12, backgroundColor: 'var(--fb-success-soft)', color: 'var(--fb-success-text)', fontWeight: 600, padding: '3px 9px', borderRadius: 10 }}>
                         Configured
                       </span>
                     )}
-                    <div style={{ color: '#9CA3AF' }}>
+                    <div style={{ color: 'var(--fb-text-muted)' }}>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M9 18l6-6-6-6" />
                       </svg>
@@ -1273,7 +1279,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
               style={{
                 position: 'fixed',
                 inset: 0,
-                backgroundColor: 'rgba(17, 24, 39, 0.45)',
+                backgroundColor: 'var(--fb-backdrop)',
                 backdropFilter: 'blur(5px)',
                 WebkitBackdropFilter: 'blur(5px)',
                 zIndex: 1250,
@@ -1286,20 +1292,20 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
               <div
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--fb-surface)',
                   borderRadius: 24,
                   padding: '28px 24px',
                   maxWidth: 440,
                   width: '100%',
-                  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.15)',
-                  border: '1px solid #E8E8E6',
+                  boxShadow: 'var(--fb-shadow-modal)',
+                  border: '1px solid var(--fb-border)',
                   animation: 'scaleUp 200ms ease-out',
                 }}
               >
-                <h2 id="day-selector-modal-title" style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 6px' }}>
+                <h2 id="day-selector-modal-title" style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 6px' }}>
                   Add / Remove Days
                 </h2>
-                <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 24px', lineHeight: 1.4 }}>
+                <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: '0 0 24px', lineHeight: 1.4 }}>
                   Select the weekdays you want in your routine. Existing exercises on retained days will remain intact.
                 </p>
 
@@ -1325,8 +1331,8 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                           flex: 1,
                           height: 52,
                           borderRadius: 14,
-                          border: `1.5px solid ${isSelected ? '#5C8D89' : '#E8E8E6'}`,
-                          backgroundColor: isSelected ? 'rgba(92, 141, 137, 0.12)' : '#FFFFFF',
+                          border: `1.5px solid ${isSelected ? 'var(--fb-accent)' : 'var(--fb-border)'}`,
+                          backgroundColor: isSelected ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
@@ -1336,7 +1342,7 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                           transform: isSelected ? 'scale(1.04)' : 'scale(1)',
                         }}
                       >
-                        <span style={{ fontSize: 12, fontWeight: 700, color: isSelected ? '#5C8D89' : '#4B5563' }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: isSelected ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)' }}>
                           {day.label}
                         </span>
                       </button>
@@ -1352,9 +1358,9 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       flex: 1,
                       height: 48,
                       borderRadius: 16,
-                      border: '1.5px solid #E5E7EB',
-                      backgroundColor: '#FFFFFF',
-                      color: '#4B5563',
+                      border: '1.5px solid var(--fb-border-strong)',
+                      backgroundColor: 'var(--fb-surface-2)',
+                      color: 'var(--fb-text-secondary)',
                       fontSize: 15,
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -1371,12 +1377,12 @@ export const CreateTemplateFlow: React.FC<CreateTemplateFlowProps> = ({ onBack, 
                       height: 48,
                       borderRadius: 16,
                       border: 'none',
-                      backgroundColor: '#5C8D89',
-                      color: '#FFFFFF',
+                      backgroundColor: 'var(--fb-accent)',
+                      color: 'var(--fb-accent-on)',
                       fontSize: 15,
                       fontWeight: 650,
                       cursor: isSavingDays ? 'not-allowed' : 'pointer',
-                      boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
+                      boxShadow: 'var(--fb-shadow-accent)',
                     }}
                   >
                     {isSavingDays ? 'Saving...' : 'Save Days'}

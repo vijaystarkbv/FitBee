@@ -186,8 +186,9 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
         <div
           className="workout-entry-icon"
           style={{
-            backgroundColor: '#E6F4F1',
-            color: '#5C8D89',
+            backgroundColor: 'var(--fb-accent-soft)',
+            border: '1px solid var(--fb-accent-soft-border)',
+            color: 'var(--fb-accent-text)',
             flexShrink: 0,
           }}
         >
@@ -221,7 +222,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#5C8D89',
+                  color: 'var(--fb-accent-text)',
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -240,7 +241,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
       </div>
 
       {loading ? (
-        <div style={{ padding: '16px 0', textAlign: 'center', color: '#9CA3AF', fontSize: 13 }}>
+        <div style={{ padding: '16px 0', textAlign: 'center', color: 'var(--fb-text-muted)', fontSize: 13 }}>
           Loading activity...
         </div>
       ) : log && !isEditing ? (
@@ -251,36 +252,36 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
               gap: 8,
-              backgroundColor: '#FAFAF8',
+              backgroundColor: 'var(--fb-surface-2)',
               padding: '12px 14px',
-              borderRadius: 16,
-              border: '1px solid #E8E8E6',
+              borderRadius: 14,
+              border: '1px solid var(--fb-border)',
               textAlign: 'center',
             }}
           >
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
                 Steps {log.input_mode === 'steps' ? '(Logged)' : '(Estimated)'}
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', marginTop: 2 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', marginTop: 2 }}>
                 {formatNumber(log.steps)}
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
                 Distance {log.input_mode === 'distance' ? '(Logged)' : '(Estimated)'}
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', marginTop: 2 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', marginTop: 2 }}>
                 {useImperial ? `${Number((log.distance_km * KM_TO_MILES).toFixed(2))} mi` : `${log.distance_km} km`}
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: '#6B7280' }}>
+              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
                 Estimated Burned
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: '#5C8D89', marginTop: 2 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-accent-text)', marginTop: 2 }}>
                 ~{log.calories_burned} kcal
               </div>
             </div>
@@ -293,7 +294,8 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
           <div
             style={{
               display: 'flex',
-              backgroundColor: '#F3F4F6',
+              backgroundColor: 'var(--fb-surface-subtle)',
+              border: '1px solid var(--fb-border)',
               borderRadius: 12,
               padding: 3,
               marginBottom: 14,
@@ -305,10 +307,10 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
               style={{
                 flex: 1,
                 padding: '8px 12px',
-                borderRadius: 10,
+                borderRadius: 9,
                 border: 'none',
-                backgroundColor: inputMode === 'steps' ? '#5C8D89' : 'transparent',
-                color: inputMode === 'steps' ? '#FFFFFF' : '#4B5563',
+                backgroundColor: inputMode === 'steps' ? 'var(--fb-accent)' : 'transparent',
+                color: inputMode === 'steps' ? 'var(--fb-accent-on)' : 'var(--fb-text-secondary)',
                 fontSize: 13,
                 fontWeight: 650,
                 cursor: 'pointer',
@@ -323,10 +325,10 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
               style={{
                 flex: 1,
                 padding: '8px 12px',
-                borderRadius: 10,
+                borderRadius: 9,
                 border: 'none',
-                backgroundColor: inputMode === 'distance' ? '#5C8D89' : 'transparent',
-                color: inputMode === 'distance' ? '#FFFFFF' : '#4B5563',
+                backgroundColor: inputMode === 'distance' ? 'var(--fb-accent)' : 'transparent',
+                color: inputMode === 'distance' ? 'var(--fb-accent-on)' : 'var(--fb-text-secondary)',
                 fontSize: 13,
                 fontWeight: 650,
                 cursor: 'pointer',
@@ -340,7 +342,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
           {/* Form Input Field */}
           {inputMode === 'steps' ? (
             <div>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--fb-text)', marginBottom: 6 }}>
                 Steps walked
               </label>
               <input
@@ -353,13 +355,13 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
                 style={{
                   width: '100%',
                   height: 46,
-                  borderRadius: 14,
-                  border: '1.5px solid #E5E7EB',
+                  borderRadius: 12,
+                  border: '1.5px solid var(--fb-border-strong)',
                   padding: '0 14px',
                   fontSize: 15,
                   fontFamily: 'inherit',
-                  color: '#1F2937',
-                  backgroundColor: '#FFFFFF',
+                  color: 'var(--fb-text)',
+                  backgroundColor: 'var(--fb-input-bg)',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
@@ -367,7 +369,7 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
             </div>
           ) : (
             <div>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--fb-text)', marginBottom: 6 }}>
                 Distance walked ({useImperial ? 'miles' : 'km'})
               </label>
               <input
@@ -380,13 +382,13 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
                 style={{
                   width: '100%',
                   height: 46,
-                  borderRadius: 14,
-                  border: '1.5px solid #E5E7EB',
+                  borderRadius: 12,
+                  border: '1.5px solid var(--fb-border-strong)',
                   padding: '0 14px',
                   fontSize: 15,
                   fontFamily: 'inherit',
-                  color: '#1F2937',
-                  backgroundColor: '#FFFFFF',
+                  color: 'var(--fb-text)',
+                  backgroundColor: 'var(--fb-input-bg)',
                   outline: 'none',
                   boxSizing: 'border-box',
                 }}
@@ -400,35 +402,35 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
               style={{
                 marginTop: 12,
                 padding: '10px 14px',
-                backgroundColor: '#FAFAF8',
+                backgroundColor: 'var(--fb-surface-2)',
                 borderRadius: 12,
-                border: '1px solid #E8E8E6',
+                border: '1px solid var(--fb-border)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 fontSize: 12,
-                color: '#4B5563',
+                color: 'var(--fb-text-secondary)',
               }}
             >
               <span>
                 {inputMode === 'steps' ? (
                   <>
-                    Estimated distance: <strong>~{displayDerivedDistance} {useImperial ? 'mi' : 'km'}</strong>
+                    Estimated distance: <strong style={{ color: 'var(--fb-text)' }}>~{displayDerivedDistance} {useImperial ? 'mi' : 'km'}</strong>
                   </>
                 ) : (
                   <>
-                    Estimated steps: <strong>~{formatNumber(derivedSteps)}</strong>
+                    Estimated steps: <strong style={{ color: 'var(--fb-text)' }}>~{formatNumber(derivedSteps)}</strong>
                   </>
                 )}
               </span>
               <span>
-                Estimated energy burned: <strong style={{ color: '#5C8D89' }}>~{estimatedCalories} kcal</strong>
+                Estimated energy burned: <strong style={{ color: 'var(--fb-accent-text)' }}>~{estimatedCalories} kcal</strong>
               </span>
             </div>
           )}
 
           {errorMessage && (
-            <div style={{ marginTop: 8, fontSize: 12, color: '#C96A6A', fontWeight: 500 }}>
+            <div style={{ marginTop: 8, fontSize: 12, color: 'var(--fb-danger-text)', fontWeight: 500 }}>
               {errorMessage}
             </div>
           )}
@@ -442,9 +444,9 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
               style={{
                 flex: 1,
                 height: 44,
-                borderRadius: 14,
-                backgroundColor: '#5C8D89',
-                color: '#FFFFFF',
+                borderRadius: 12,
+                backgroundColor: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 border: 'none',
                 fontFamily: 'inherit',
                 fontSize: 14,
@@ -464,10 +466,10 @@ export const DailyWalkingCard: React.FC<DailyWalkingCardProps> = ({ profile, use
                 style={{
                   padding: '0 16px',
                   height: 44,
-                  borderRadius: 14,
-                  backgroundColor: '#F3F4F6',
-                  color: '#4B5563',
-                  border: 'none',
+                  borderRadius: 12,
+                  backgroundColor: 'var(--fb-surface-subtle)',
+                  border: '1px solid var(--fb-border)',
+                  color: 'var(--fb-text-secondary)',
                   fontFamily: 'inherit',
                   fontSize: 13,
                   fontWeight: 600,

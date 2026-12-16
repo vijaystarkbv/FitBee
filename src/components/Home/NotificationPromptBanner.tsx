@@ -84,65 +84,63 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
   return (
     <div
       style={{
-        maxWidth: 520,
-        margin: '14px auto 0',
-        padding: '0 24px',
+        width: '100%',
+        margin: '0 0 18px',
         boxSizing: 'border-box',
         animation: 'hdFadeUp 350ms cubic-bezier(0.16, 1, 0.3, 1) both',
-        fontFamily: "var(--hd-font, 'Inter', sans-serif)",
+        fontFamily: 'var(--fb-font)',
       }}
     >
       <div
         style={{
-          background: '#FFFFFF',
-          border: '1px solid #E8E8E6',
+          background: 'var(--fb-surface)',
+          border: '1px solid var(--fb-border)',
           borderRadius: 16,
-          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.03)',
-          padding: '12px 16px',
+          boxShadow: 'var(--fb-shadow-sm)',
+          padding: '14px 18px',
         }}
       >
         {success ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#166534', padding: '4px 0' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--fb-success-text)', padding: '4px 0' }}>
             <div
               style={{
                 width: 28,
                 height: 28,
                 borderRadius: 8,
-                background: '#DCFCE7',
+                background: 'var(--fb-success-bg)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexShrink: 0,
               }}
             >
-              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16A34A" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fb-success)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="20 6 9 17 4 12" />
               </svg>
             </div>
             <div>
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 600 }}>
-                Reminders enabled on this device! 🐝
+              <p style={{ margin: 0, fontSize: 13, fontWeight: 650 }}>
+                Reminders enabled on this device!
               </p>
-              <p style={{ margin: '2px 0 0', fontSize: 11.5, color: '#15803D' }}>
-                FitBee will gently keep your habits and goals on track.
+              <p style={{ margin: '2px 0 0', fontSize: 11.5, color: 'var(--fb-text-secondary)' }}>
+                FitBee will keep your habits and goals on track.
               </p>
             </div>
           </div>
         ) : (
-          <div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, flex: '1 1 260px' }}>
               <div
                 style={{
-                  width: 30,
-                  height: 30,
-                  borderRadius: 8,
-                  background: 'rgba(92, 141, 137, 0.12)',
+                  width: 34,
+                  height: 34,
+                  borderRadius: 10,
+                  background: 'var(--fb-accent-soft)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#5C8D89',
+                  color: 'var(--fb-accent-text)',
                   flexShrink: 0,
-                  marginTop: 1,
                 }}
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -151,11 +149,11 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                 </svg>
               </div>
               <div style={{ flex: 1 }}>
-                <h4 style={{ margin: 0, fontSize: 13.5, fontWeight: 650, color: '#1F2937' }}>
+                <h4 style={{ margin: 0, fontSize: 13.5, fontWeight: 650, color: 'var(--fb-text)' }}>
                   Stay consistent with reminders
                 </h4>
-                <p style={{ margin: '2px 0 0', fontSize: 12, color: '#6B7280', lineHeight: 1.35 }}>
-                  Get gentle, intelligent check-ins for your habits, workouts, and nutrition throughout your day.
+                <p style={{ margin: '2px 0 0', fontSize: 12, color: 'var(--fb-text-secondary)', lineHeight: 1.35 }}>
+                  Get gentle check-ins for your habits, workouts, and nutrition throughout your day.
                 </p>
               </div>
             </div>
@@ -166,7 +164,6 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                 alignItems: 'center',
                 justifyContent: 'flex-end',
                 gap: 8,
-                marginTop: 10,
               }}
             >
               <button
@@ -175,13 +172,13 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#6B7280',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 12.5,
-                  fontWeight: 500,
+                  fontWeight: 600,
                   minHeight: 40,
                   padding: '8px 14px',
                   cursor: 'pointer',
-                  borderRadius: 8,
+                  borderRadius: 10,
                   WebkitTapHighlightColor: 'transparent',
                 }}
               >
@@ -192,17 +189,17 @@ export const NotificationPromptBanner: React.FC<NotificationPromptBannerProps> =
                 onClick={handleEnable}
                 disabled={loading}
                 style={{
-                  backgroundColor: '#5C8D89',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--fb-accent)',
+                  color: 'var(--fb-accent-on)',
                   border: 'none',
                   fontSize: 12.5,
-                  fontWeight: 600,
+                  fontWeight: 700,
                   minHeight: 40,
                   padding: '8px 16px',
                   borderRadius: 10,
                   cursor: loading ? 'not-allowed' : 'pointer',
                   opacity: loading ? 0.7 : 1,
-                  boxShadow: '0 2px 6px rgba(92, 141, 137, 0.25)',
+                  boxShadow: 'var(--fb-shadow-glow)',
                   WebkitTapHighlightColor: 'transparent',
                 }}
               >

@@ -145,17 +145,17 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
+        backgroundColor: 'var(--fb-surface)',
+        borderRadius: 16,
         padding: '18px 16px',
-        border: '1px solid #E5E7EB',
-        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.05)',
+        border: '1px solid var(--fb-border)',
+        boxShadow: 'var(--fb-shadow-sm)',
         fontFamily: "'Inter', sans-serif",
       }}
     >
       {/* Month Navigation Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-        <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+        <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
           {monthLabel}
         </h3>
         <div style={{ display: 'flex', gap: 6 }}>
@@ -165,12 +165,12 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
             aria-label="Previous month"
             onClick={handlePrevMonth}
             style={{
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               borderRadius: '50%',
-              border: '1px solid #E5E7EB',
-              backgroundColor: '#FAFAF8',
-              color: '#4B5563',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text-secondary)',
               fontSize: 14,
               fontWeight: 700,
               cursor: 'pointer',
@@ -188,12 +188,12 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
             disabled={isCurrentOrFutureMonth}
             onClick={handleNextMonth}
             style={{
-              width: 38,
-              height: 38,
+              width: 36,
+              height: 36,
               borderRadius: '50%',
-              border: '1px solid #E5E7EB',
-              backgroundColor: '#FAFAF8',
-              color: '#4B5563',
+              border: '1px solid var(--fb-border)',
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text-secondary)',
               fontSize: 14,
               fontWeight: 700,
               cursor: isCurrentOrFutureMonth ? 'default' : 'pointer',
@@ -223,7 +223,7 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               textTransform: 'uppercase',
             }}
           >
@@ -293,15 +293,16 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
                       width: 32,
                       height: 32,
                       borderRadius: '50%',
-                      backgroundColor: isStreak ? '#D9773F' : isToday ? 'rgba(92, 141, 137, 0.12)' : 'transparent',
-                      color: isStreak ? '#FFFFFF' : isFuture ? '#D1D5DB' : isToday ? '#5C8D89' : '#4B5563',
-                      border: isToday && !isStreak ? '1.8px solid #5C8D89' : 'none',
+                      backgroundColor: isStreak ? 'var(--fb-streak)' : isToday ? 'var(--fb-accent-soft)' : 'transparent',
+                      color: isStreak ? '#FFFFFF' : isFuture ? 'var(--fb-text-muted)' : isToday ? 'var(--fb-accent-text)' : 'var(--fb-text)',
+                      opacity: isFuture && !isStreak ? 0.45 : 1,
+                      border: isToday && !isStreak ? '1.8px solid var(--fb-accent)' : 'none',
                       fontSize: 13,
                       fontWeight: isStreak || isToday ? 750 : 500,
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow: isStreak ? '0 2px 4px rgba(217, 119, 63, 0.25)' : 'none',
+                      boxShadow: isStreak ? '0 2px 6px rgba(217, 119, 63, 0.25)' : 'none',
                       transition: 'transform 120ms ease',
                     }}
                   >
@@ -323,18 +324,18 @@ export const HabitStreakCalendar: React.FC<HabitStreakCalendarProps> = ({
           gap: 16,
           marginTop: 14,
           paddingTop: 10,
-          borderTop: '1px solid #F3F4F6',
+          borderTop: '1px solid var(--fb-border)',
           fontSize: 11,
           fontWeight: 600,
-          color: '#6B7280',
+          color: 'var(--fb-text-secondary)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#D9773F', display: 'inline-block' }} />
+          <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--fb-streak)', display: 'inline-block' }} />
           <span>Target reached (Streak day)</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 10, height: 10, borderRadius: '50%', background: '#E5E7EB', display: 'inline-block' }} />
+          <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--fb-surface-subtle)', border: '1px solid var(--fb-border)', display: 'inline-block' }} />
           <span>Target missed / Rest</span>
         </div>
       </div>

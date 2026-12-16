@@ -394,7 +394,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 
   if (loading) {
     return (
-      <div className="exlib-container" style={{ padding: '40px 24px', textAlign: 'center', color: '#6B7280' }}>
+      <div className="fb-page-container" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
         Loading workout details...
       </div>
     );
@@ -413,7 +413,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
   // Screen: No Workout Today Minimal Screen
   if (screen === 'no_workout_today') {
     return (
-      <div className="exlib-container" style={{ padding: '24px 20px', minHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
+      <div className="fb-page-container" style={{ minHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
         {/* Header with Back & 3 Dots Menu */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 32, position: 'relative' }}>
           <button className="workout-back-btn" onClick={onClose}>
@@ -433,12 +433,12 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             textAlign: 'center',
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--fb-surface)',
             borderRadius: 24,
             padding: '48px 24px',
-            border: '1px solid #E8E8E6',
-            boxShadow: '0 8px 30px rgba(0, 0, 0, 0.04)',
-            maxWidth: 420,
+            border: '1px solid var(--fb-border)',
+            boxShadow: 'var(--fb-shadow-card)',
+            maxWidth: 440,
             margin: '0 auto',
             width: '100%',
           }}
@@ -448,8 +448,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
               width: 64,
               height: 64,
               borderRadius: '50%',
-              backgroundColor: '#EEF2FF',
-              color: '#6366F1',
+              backgroundColor: 'var(--fb-info-soft)',
+              color: 'var(--fb-info)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -461,10 +461,10 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
             </svg>
           </div>
 
-          <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1F2937', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontSize: 26, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 8px', letterSpacing: '-0.02em' }}>
             No workout today
           </h1>
-          <p style={{ fontSize: 15, color: '#6B7280', margin: '0 0 32px', maxWidth: 300, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 15, color: 'var(--fb-text-secondary)', margin: '0 0 32px', maxWidth: 300, lineHeight: 1.5 }}>
             Your next workout is <strong>{nextWorkoutDayName}</strong>. Rest up and recover!
           </p>
 
@@ -474,13 +474,13 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
             style={{
               padding: '14px 28px',
               borderRadius: 18,
-              backgroundColor: '#FFFFFF',
-              border: '1.5px solid #E8E8E6',
-              color: '#1F2937',
+              backgroundColor: 'var(--fb-surface-2)',
+              border: '1.5px solid var(--fb-border-strong)',
+              color: 'var(--fb-text)',
               fontSize: 15,
               fontWeight: 650,
               cursor: 'pointer',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.04)',
+              boxShadow: 'var(--fb-shadow-card)',
               transition: 'all 200ms ease',
             }}
           >
@@ -494,11 +494,11 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
   // Screen: Select Day Screen
   if (screen === 'select_day') {
     return (
-      <div className="exlib-container" style={{ padding: '24px 20px' }}>
+      <div className="fb-page-container">
         <button
           className="workout-back-btn"
           onClick={onClose}
-          style={{ marginBottom: 32 }}
+          style={{ marginBottom: 28 }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -508,7 +508,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 
         {/* Title Header with 3 Vertical Dots */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, position: 'relative' }}>
-          <h1 style={{ fontSize: 26, fontWeight: 700, color: '#1F2937', margin: 0, letterSpacing: '-0.02em' }}>Select Day</h1>
+          <h1 style={{ fontSize: 26, fontWeight: 700, color: 'var(--fb-text)', margin: 0, letterSpacing: '-0.02em' }}>Select Day</h1>
           
           <div style={{ position: 'relative' }}>
             <button
@@ -519,8 +519,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                 height: 38,
                 borderRadius: '50%',
                 border: 'none',
-                backgroundColor: isMenuOpen ? '#F3F4F6' : 'transparent',
-                color: '#4B5563',
+                backgroundColor: isMenuOpen ? 'var(--fb-surface-subtle)' : 'transparent',
+                color: 'var(--fb-text-secondary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -542,10 +542,10 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                   position: 'absolute',
                   top: 46,
                   right: 0,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--fb-surface)',
                   borderRadius: 16,
-                  border: '1px solid #E8E8E6',
-                  boxShadow: '0 12px 32px rgba(0, 0, 0, 0.12)',
+                  border: '1px solid var(--fb-border)',
+                  boxShadow: 'var(--fb-shadow-modal)',
                   padding: '8px 0',
                   width: 170,
                   zIndex: 100,
@@ -564,7 +564,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                     textAlign: 'left',
                     border: 'none',
                     backgroundColor: 'transparent',
-                    color: '#1F2937',
+                    color: 'var(--fb-text)',
                     fontSize: 14,
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -581,9 +581,9 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
           </div>
         </div>
 
-        <p style={{ fontSize: 14, color: '#6B7280', marginBottom: 28 }}>Choose which day of the routine you want to perform.</p>
+        <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', marginBottom: 24 }}>Choose which day of the routine you want to perform.</p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div className="fb-cards-auto-grid">
           {days.map((day) => {
             const todayIndex = now.getDay();
             const todayName = DAYS_ORDER[todayIndex];
@@ -600,8 +600,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                 <div 
                   className="workout-entry-icon" 
                   style={{ 
-                    backgroundColor: isDayToday ? 'rgba(92, 141, 137, 0.12)' : '#F3F4F6', 
-                    color: isDayToday ? '#5C8D89' : '#6B7280' 
+                    backgroundColor: isDayToday ? 'var(--fb-accent-soft)' : 'var(--fb-surface-subtle)', 
+                    color: isDayToday ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)' 
                   }}
                 >
                   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -618,8 +618,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                     {isDayToday ? (
                       <span style={{ 
                         fontSize: 11, 
-                        backgroundColor: 'rgba(92, 141, 137, 0.14)', 
-                        color: '#466761', 
+                        backgroundColor: 'var(--fb-accent-soft)', 
+                        color: 'var(--fb-accent-text)', 
                         fontWeight: 700, 
                         padding: '2px 8px', 
                         borderRadius: 8,
@@ -631,8 +631,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                     ) : (
                       <span style={{ 
                         fontSize: 11, 
-                        backgroundColor: '#F3F4F6', 
-                        color: '#6B7280', 
+                        backgroundColor: 'var(--fb-surface-subtle)', 
+                        color: 'var(--fb-text-secondary)', 
                         fontWeight: 600, 
                         padding: '2px 8px', 
                         borderRadius: 8,
@@ -647,7 +647,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                   </p>
                 </div>
 
-                <div style={{ color: isDayToday ? '#5C8D89' : '#9CA3AF' }}>
+                <div style={{ color: isDayToday ? 'var(--fb-accent-text)' : 'var(--fb-text-muted)' }}>
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M9 18l6-6-6-6" />
                   </svg>
@@ -662,7 +662,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 
   // Screen: Workout Execution (Active Workout on current day, or View-Only Preview on other days)
   return (
-    <div className="exlib-container" style={{ padding: '24px 20px', paddingBottom: 100 }}>
+    <div className="fb-page-container" style={{ paddingBottom: 100 }}>
       {/* Top Bar */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 8 }}>
         <button
@@ -687,15 +687,15 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 16, fontWeight: 700, color: '#1F2937' }}>
+            <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)' }}>
               {selectedDay?.day_name || selectedDay?.name || 'Workout'}
             </span>
             {!isCurrentDayWorkout && (
               <span style={{
                 fontSize: 11,
                 fontWeight: 700,
-                backgroundColor: '#F3F4F6',
-                color: '#4B5563',
+                backgroundColor: 'var(--fb-surface-subtle)',
+                color: 'var(--fb-text-secondary)',
                 padding: '3px 8px',
                 borderRadius: 8,
                 letterSpacing: '0.04em',
@@ -706,7 +706,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
             )}
           </div>
           {isCurrentDayWorkout && (
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#5C8D89', fontFamily: 'monospace' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-accent-text)', fontFamily: 'monospace' }}>
               {formatElapsedClock(elapsedSeconds)}
             </span>
           )}
@@ -719,9 +719,9 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
               onClick={() => setShowRestTimer((prev) => !prev)}
               aria-label="Toggle rest timer"
               style={{
-                backgroundColor: showRestTimer ? 'rgba(92, 141, 137, 0.14)' : '#FFFFFF',
-                color: '#5C8D89',
-                border: '1px solid #E5E7EB',
+                backgroundColor: showRestTimer ? 'var(--fb-accent-soft)' : 'var(--fb-surface)',
+                color: 'var(--fb-accent-text)',
+                border: '1px solid var(--fb-border-strong)',
                 borderRadius: 16,
                 padding: '7px 11px',
                 fontWeight: 650,
@@ -735,15 +735,15 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
               type="button"
               onClick={handleFinishWorkout}
               style={{
-                backgroundColor: '#5C8D89',
-                color: '#FFF',
+                backgroundColor: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 border: 'none',
                 borderRadius: 20,
                 padding: '8px 18px',
                 fontWeight: 650,
                 fontSize: 14,
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
+                boxShadow: 'var(--fb-shadow-accent)',
               }}
             >
               Finish
@@ -757,9 +757,9 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
       {finishNotice && (
         <div
           style={{
-            backgroundColor: '#FFFBEB',
-            border: '1px solid #FDE68A',
-            color: '#92400E',
+            backgroundColor: 'var(--fb-warning-soft)',
+            border: '1px solid var(--fb-warning)',
+            color: 'var(--fb-warning-text)',
             borderRadius: 14,
             padding: '10px 14px',
             fontSize: 13,
@@ -781,8 +781,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
       {!isCurrentDayWorkout && (
         <div 
           style={{
-            backgroundColor: '#F8FAF9',
-            border: '1px solid #E6ECEB',
+            backgroundColor: 'var(--fb-surface-2)',
+            border: '1px solid var(--fb-border)',
             borderRadius: 16,
             padding: '12px 16px',
             marginBottom: 20,
@@ -791,21 +791,21 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
             gap: 12,
           }}
         >
-          <div style={{ color: '#5C8D89', flexShrink: 0 }}>
+          <div style={{ color: 'var(--fb-accent-text)', flexShrink: 0 }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <line x1="12" y1="16" x2="12" y2="12" />
               <line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
           </div>
-          <p style={{ fontSize: 13, color: '#4B5563', margin: 0, lineHeight: 1.4 }}>
+          <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: 0, lineHeight: 1.4 }}>
             Previewing exercises for <strong>{selectedDay?.day_name || selectedDay?.name}</strong>. Logging data is only enabled when it's that exact workout day.
           </p>
         </div>
       )}
 
       {groupedExercises.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '40px 20px', color: '#6B7280' }}>
+        <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--fb-text-secondary)' }}>
           No exercises in this workout day.
         </div>
       ) : (
@@ -824,11 +824,11 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                     }));
                   }}
                   style={{
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--fb-surface)',
                     borderRadius: 20,
                     padding: '16px 20px',
-                    border: '1px solid #E8E8E6',
-                    boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
+                    border: '1px solid var(--fb-border)',
+                    boxShadow: 'var(--fb-shadow-card)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -837,7 +837,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'rgba(92, 141, 137, 0.12)', color: '#5C8D89', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <div style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                         <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
                         <line x1="16" y1="8" x2="2" y2="22" />
@@ -846,12 +846,12 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                     </div>
 
                     <div>
-                      <h2 style={{ fontSize: 17, fontWeight: 700, color: '#1F2937', margin: 0 }}>{group.muscle}</h2>
-                      <p style={{ fontSize: 13, color: '#6B7280', margin: '2px 0 0' }}>{group.items.length} {group.items.length === 1 ? 'Exercise' : 'Exercises'}</p>
+                      <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>{group.muscle}</h2>
+                      <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>{group.items.length} {group.items.length === 1 ? 'Exercise' : 'Exercises'}</p>
                     </div>
                   </div>
 
-                  <div style={{ color: '#6B7280', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 200ms ease' }}>
+                  <div style={{ color: 'var(--fb-text-secondary)', transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)', transition: 'transform 200ms ease' }}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                       <polyline points="6 9 12 15 18 9" />
                     </svg>
@@ -860,7 +860,7 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
 
                 {/* Exercises & Logging Sections (Visible when expanded) */}
                 {isExpanded && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 24, paddingLeft: 4, paddingRight: 4, animation: 'fadeInUp 200ms ease-out' }}>
+                  <div className="fb-two-col-grid" style={{ paddingLeft: 2, paddingRight: 2, alignItems: 'start', animation: 'fadeInUp 200ms ease-out' }}>
                     {group.items.map((exItem) => (
                       isCurrentDayWorkout ? (
                         <ExerciseWorkoutItem
@@ -910,19 +910,20 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
         <div
           onClick={(e) => e.stopPropagation()}
           style={{
-            backgroundColor: '#FFFFFF',
+            backgroundColor: 'var(--fb-surface)',
+            border: '1px solid var(--fb-border)',
             borderRadius: 24,
             padding: '26px 24px',
             width: '100%',
             maxWidth: 380,
-            boxShadow: '0 20px 40px rgba(0,0,0,0.16)',
+            boxShadow: 'var(--fb-shadow-modal)',
             textAlign: 'center',
           }}
         >
-          <h2 id="quit-workout-title" style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: '0 0 8px' }}>
+          <h2 id="quit-workout-title" style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 8px' }}>
             Quit Workout?
           </h2>
-          <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 22px', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: '0 0 22px', lineHeight: 1.5 }}>
             {loggedSetCount > 0
               ? `You have ${loggedSetCount} saved ${loggedSetCount === 1 ? 'set' : 'sets'} logged in this session.`
               : 'No sets have been logged yet.'}
@@ -936,8 +937,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                   width: '100%',
                   height: 46,
                   borderRadius: 14,
-                  backgroundColor: '#5C8D89',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--fb-accent)',
+                  color: 'var(--fb-accent-on)',
                   border: 'none',
                   fontSize: 14.5,
                   fontWeight: 650,
@@ -954,8 +955,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                 width: '100%',
                 height: 46,
                 borderRadius: 14,
-                backgroundColor: '#FEE2E2',
-                color: '#DC2626',
+                backgroundColor: 'var(--fb-danger-soft)',
+                color: 'var(--fb-danger-text)',
                 border: 'none',
                 fontSize: 14.5,
                 fontWeight: 650,
@@ -971,8 +972,8 @@ export const WorkoutExecutionScreen: React.FC<WorkoutExecutionScreenProps> = ({
                 width: '100%',
                 height: 44,
                 borderRadius: 14,
-                backgroundColor: '#F3F4F6',
-                color: '#374151',
+                backgroundColor: 'var(--fb-surface-subtle)',
+                color: 'var(--fb-text-secondary)',
                 border: 'none',
                 fontSize: 14,
                 fontWeight: 600,
@@ -1230,7 +1231,7 @@ const ExerciseWorkoutItem: React.FC<{
         {/* Target Muscles */}
         {ex?.primary_muscles && ex.primary_muscles.length > 0 && (
           <p className="exlib-ex-muscles" style={{ margin: '12px 0 0' }}>
-            <strong style={{ color: '#1F2937' }}>{ex.primary_muscles.join(', ')}</strong>
+            <strong style={{ color: 'var(--fb-text)' }}>{ex.primary_muscles.join(', ')}</strong>
             {ex.secondary_muscles &&
             ex.secondary_muscles.length > 0 &&
             ex.secondary_muscles[0] !== 'None' &&
@@ -1264,9 +1265,9 @@ const ExerciseWorkoutItem: React.FC<{
             width: '100%',
             height: 48,
             borderRadius: 16,
-            backgroundColor: '#FFFFFF',
-            border: '1.5px dashed #CBD5E1',
-            color: '#5C8D89',
+            backgroundColor: 'var(--fb-surface-2)',
+            border: '1.5px dashed var(--fb-border-strong)',
+            color: 'var(--fb-accent-text)',
             fontSize: 15,
             fontWeight: 650,
             cursor: 'pointer',
@@ -1359,11 +1360,11 @@ const CompactSetCard: React.FC<{
   return (
     <div
       style={{
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--fb-surface)',
         borderRadius: 20,
         padding: '16px 20px',
-        border: `1.5px solid ${set.isCompleted ? '#86EFAC' : '#E8E8E6'}`,
-        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.03)',
+        border: `1.5px solid ${set.isCompleted ? 'var(--fb-success)' : 'var(--fb-border)'}`,
+        boxShadow: 'var(--fb-shadow-card)',
         display: 'flex',
         flexDirection: 'column',
         gap: 14,
@@ -1376,7 +1377,7 @@ const CompactSetCard: React.FC<{
       {/* Set Header: Title & Right Action Icon (Reset or Delete) */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: '#1F2937' }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)' }}>
             Set {set.setNumber}
           </span>
           {set.isCompleted && (
@@ -1384,8 +1385,8 @@ const CompactSetCard: React.FC<{
               style={{
                 fontSize: 12,
                 fontWeight: 650,
-                color: set.hasUnsavedChanges ? '#B45309' : '#16A34A',
-                backgroundColor: set.hasUnsavedChanges ? '#FEF3C7' : '#DCFCE7',
+                color: set.hasUnsavedChanges ? 'var(--fb-warning-text)' : 'var(--fb-success-text)',
+                backgroundColor: set.hasUnsavedChanges ? 'var(--fb-warning-soft)' : 'var(--fb-success-soft)',
                 padding: '2px 8px',
                 borderRadius: 10,
               }}
@@ -1400,7 +1401,7 @@ const CompactSetCard: React.FC<{
           <button
             type="button"
             onClick={onResetSet1}
-            style={{ border: 'none', backgroundColor: 'transparent', color: '#6B7280', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }}
+            style={{ border: 'none', backgroundColor: 'transparent', color: 'var(--fb-text-secondary)', cursor: 'pointer', padding: 4, display: 'flex', alignItems: 'center' }}
             title="Reset Set 1"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -1418,7 +1419,7 @@ const CompactSetCard: React.FC<{
             style={{
               border: 'none',
               backgroundColor: 'transparent',
-              color: isDeleting ? '#EF4444' : '#9CA3AF',
+              color: isDeleting ? 'var(--fb-danger-text)' : 'var(--fb-text-muted)',
               cursor: 'pointer',
               padding: 4,
               display: 'flex',
@@ -1441,7 +1442,7 @@ const CompactSetCard: React.FC<{
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, width: '100%', minWidth: 0 }}>
         {/* Weight Field (Allows Decimals + Circular - / + buttons) */}
         <div style={{ width: '100%' }}>
-          <label style={{ fontSize: 12, fontWeight: 600, color: '#6B7280', display: 'block', marginBottom: 6 }}>
+          <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', display: 'block', marginBottom: 6 }}>
             Weight (kg)
           </label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
@@ -1452,9 +1453,9 @@ const CompactSetCard: React.FC<{
                 width: 38,
                 height: 38,
                 borderRadius: '50%',
-                border: '1px solid #E5E7EB',
-                backgroundColor: '#F9FAFB',
-                color: '#4B5563',
+                border: '1px solid var(--fb-border-strong)',
+                backgroundColor: 'var(--fb-surface-2)',
+                color: 'var(--fb-text-secondary)',
                 fontSize: 18,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -1477,11 +1478,12 @@ const CompactSetCard: React.FC<{
                 flex: 1,
                 height: 44,
                 borderRadius: 14,
-                border: '1.5px solid #E5E7EB',
+                border: '1.5px solid var(--fb-border-strong)',
+                backgroundColor: 'var(--fb-surface-2)',
                 padding: '0 12px',
                 fontSize: 16,
                 fontWeight: 650,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 textAlign: 'center',
                 outline: 'none',
               }}
@@ -1494,9 +1496,9 @@ const CompactSetCard: React.FC<{
                 width: 38,
                 height: 38,
                 borderRadius: '50%',
-                border: '1px solid #E5E7EB',
-                backgroundColor: '#F9FAFB',
-                color: '#4B5563',
+                border: '1px solid var(--fb-border-strong)',
+                backgroundColor: 'var(--fb-surface-2)',
+                color: 'var(--fb-text-secondary)',
                 fontSize: 18,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -1515,7 +1517,7 @@ const CompactSetCard: React.FC<{
         <div style={{ width: '100%', minWidth: 0 }}>
           {isTimer ? (
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#6B7280', display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', display: 'block', marginBottom: 6 }}>
                 Duration
               </label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1524,14 +1526,14 @@ const CompactSetCard: React.FC<{
                     flex: 1,
                     height: 44,
                     borderRadius: 14,
-                    backgroundColor: '#F9FAFB',
-                    border: '1px solid #E5E7EB',
+                    backgroundColor: 'var(--fb-surface-2)',
+                    border: '1px solid var(--fb-border-strong)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontSize: 16,
                     fontWeight: 700,
-                    color: '#5C8D89',
+                    color: 'var(--fb-accent-text)',
                     fontFamily: 'monospace',
                   }}
                 >
@@ -1545,8 +1547,8 @@ const CompactSetCard: React.FC<{
                     padding: '8px 16px',
                     height: 44,
                     borderRadius: 12,
-                    backgroundColor: timerRunning ? '#FEE2E2' : '#EFF3F2',
-                    color: timerRunning ? '#EF4444' : '#5C8D89',
+                    backgroundColor: timerRunning ? 'var(--fb-danger-soft)' : 'var(--fb-accent-soft)',
+                    color: timerRunning ? 'var(--fb-danger-text)' : 'var(--fb-accent-text)',
                     border: 'none',
                     fontSize: 14,
                     fontWeight: 650,
@@ -1559,7 +1561,7 @@ const CompactSetCard: React.FC<{
             </div>
           ) : (
             <div>
-              <label style={{ fontSize: 12, fontWeight: 600, color: '#6B7280', display: 'block', marginBottom: 6 }}>
+              <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', display: 'block', marginBottom: 6 }}>
                 Reps
               </label>
               <div style={{ width: '100%', minWidth: 0, overflow: 'hidden' }}>
@@ -1584,17 +1586,17 @@ const CompactSetCard: React.FC<{
           borderRadius: 14,
           backgroundColor:
             set.isCompleted && !set.hasUnsavedChanges
-              ? '#DCFCE7'
+              ? 'var(--fb-success-soft)'
               : isSaving
-              ? '#E5E7EB'
-              : '#5C8D89',
+              ? 'var(--fb-surface-subtle)'
+              : 'var(--fb-accent)',
           color:
             set.isCompleted && !set.hasUnsavedChanges
-              ? '#16A34A'
+              ? 'var(--fb-success-text)'
               : isSaving
-              ? '#6B7280'
-              : '#FFFFFF',
-          border: `1.5px solid ${set.isCompleted && !set.hasUnsavedChanges ? '#86EFAC' : 'transparent'}`,
+              ? 'var(--fb-text-secondary)'
+              : 'var(--fb-accent-on)',
+          border: `1.5px solid ${set.isCompleted && !set.hasUnsavedChanges ? 'var(--fb-success)' : 'transparent'}`,
           fontSize: 14,
           fontWeight: 650,
           cursor: (set.isCompleted && !set.hasUnsavedChanges) || isSaving ? 'default' : 'pointer',
@@ -1682,7 +1684,7 @@ const ExerciseReadOnlyCard: React.FC<{
         {/* Target Muscles */}
         {ex?.primary_muscles && ex.primary_muscles.length > 0 && (
           <p className="exlib-ex-muscles" style={{ margin: '12px 0 0' }}>
-            <strong style={{ color: '#1F2937' }}>{ex.primary_muscles.join(', ')}</strong>
+            <strong style={{ color: 'var(--fb-text)' }}>{ex.primary_muscles.join(', ')}</strong>
             {ex.secondary_muscles &&
             ex.secondary_muscles.length > 0 &&
             ex.secondary_muscles[0] !== 'None' &&
@@ -1697,7 +1699,7 @@ const ExerciseReadOnlyCard: React.FC<{
           style={{
             marginTop: 14,
             paddingTop: 12,
-            borderTop: '1px solid #F3F4F6',
+            borderTop: '1px solid var(--fb-border)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -1705,22 +1707,22 @@ const ExerciseReadOnlyCard: React.FC<{
             gap: 8,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#5C8D89' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--fb-accent-text)' }}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            <span style={{ fontSize: 13, fontWeight: 650, color: '#1F2937' }}>
+            <span style={{ fontSize: 13, fontWeight: 650, color: 'var(--fb-text)' }}>
               Target: {targetSets} {targetSets === 1 ? 'Set' : 'Sets'} × {targetRepsOrTime}
             </span>
             {exerciseItem.default_weight_kg ? (
-              <span style={{ fontSize: 12, color: '#6B7280' }}>
+              <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>
                 ({exerciseItem.default_weight_kg} kg)
               </span>
             ) : null}
           </div>
 
-          <span style={{ fontSize: 12, color: '#9CA3AF', fontStyle: 'italic' }}>
+          <span style={{ fontSize: 12, color: 'var(--fb-text-muted)', fontStyle: 'italic' }}>
             Tap card for details
           </span>
         </div>

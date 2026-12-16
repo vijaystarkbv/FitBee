@@ -492,16 +492,14 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
 
   if (loading) {
     return (
-      <div style={{ maxWidth: 520, margin: '0 auto', padding: '40px 24px', textAlign: 'center', color: '#6B7280', fontFamily: "'Inter', sans-serif" }}>
+      <div className="fb-page-container" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
         Loading Your Daily Hitlist...
       </div>
     );
   }
 
   return (
-    <div
-      style={{ maxWidth: 520, margin: '0 auto', padding: '20px 24px 100px', fontFamily: "'Inter', sans-serif" }}
-    >
+    <div className="fb-page-container fitbee-page-enter">
       {/* ── Back to Habit Tab Button ── */}
       <button
         type="button"
@@ -510,15 +508,15 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
           background: 'none',
           border: 'none',
           cursor: 'pointer',
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
           fontFamily: 'inherit',
           fontSize: 14,
-          fontWeight: 500,
-          color: '#6B7280',
+          fontWeight: 600,
+          color: 'var(--fb-text-secondary)',
           padding: 0,
-          marginBottom: 20,
+          marginBottom: 18,
         }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -528,12 +526,12 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
       </button>
 
       {/* ── Header with + Button ── */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 750, color: '#1F2937', margin: 0 }}>
+          <h1 style={{ fontSize: 26, fontWeight: 750, color: 'var(--fb-text)', margin: 0, letterSpacing: '-0.02em' }}>
             Your Daily Hitlist
           </h1>
-          <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>
+          <p style={{ fontSize: 13.5, color: 'var(--fb-text-secondary)', margin: '4px 0 0', fontWeight: 500 }}>
             {formattedToday}
           </p>
         </div>
@@ -544,19 +542,19 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
           onClick={() => setIsCreateModalOpen(true)}
           title="Create Daily Habit"
           style={{
-            width: 40,
-            height: 40,
+            width: 42,
+            height: 42,
             borderRadius: '50%',
             border: 'none',
-            backgroundColor: '#5C8D89',
-            color: '#FFFFFF',
+            backgroundColor: 'var(--fb-accent)',
+            color: 'var(--fb-accent-on)',
             fontSize: 22,
-            fontWeight: 400,
+            fontWeight: 500,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+            boxShadow: 'var(--fb-shadow-sm)',
             transition: 'all 120ms ease',
           }}
         >
@@ -569,7 +567,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
         <div
           className="hd-card"
           style={{
-            padding: '36px 24px',
+            padding: '40px 24px',
             textAlign: 'center',
             display: 'flex',
             flexDirection: 'column',
@@ -581,25 +579,28 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
         >
           <div
             style={{
-              width: 54,
-              height: 54,
-              borderRadius: '50%',
-              backgroundColor: 'rgba(92, 141, 137, 0.12)',
-              color: '#5C8D89',
+              width: 52,
+              height: 52,
+              borderRadius: 14,
+              backgroundColor: 'var(--fb-accent-soft)',
+              border: '1px solid var(--fb-accent-soft-border)',
+              color: 'var(--fb-accent-text)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: 26,
             }}
           >
-            📋
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
           </div>
 
           <div>
-            <h3 style={{ fontSize: 17, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+            <h3 style={{ fontSize: 17, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
               Create daily checklist habit
             </h3>
-            <p style={{ fontSize: 13, color: '#6B7280', margin: '6px 0 0', maxWidth: 300 }}>
+            <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '6px 0 0', maxWidth: 320 }}>
               Build daily consistency with personal checklist tasks or cumulative timed goals.
             </p>
           </div>
@@ -611,17 +612,17 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
             style={{
               marginTop: 4,
               padding: '12px 24px',
-              borderRadius: 14,
+              borderRadius: 12,
               border: 'none',
-              backgroundColor: '#5C8D89',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--fb-accent)',
+              color: 'var(--fb-accent-on)',
               fontSize: 14,
               fontWeight: 700,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: 8,
-              boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+              boxShadow: 'var(--fb-shadow-sm)',
               transition: 'all 150ms ease',
             }}
           >
@@ -631,7 +632,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
         </div>
       ) : (
         /* ── Active Hitlist Tasks (Section 3, 10, 11, 12, 13) ── */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 28 }}>
+        <div className="fb-cards-auto-grid" style={{ marginBottom: 32, alignItems: 'start' }}>
           {habits.map((habit) => {
             const isTimed = habit.type === 'DURATION';
             const log = todayLogs[habit.id];
@@ -657,24 +658,24 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                 key={habit.id}
                 className="hd-card"
                 style={{
-                  padding: '16px 18px',
+                  padding: '18px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 12,
-                  border: isTargetReached ? '1.5px solid #A7F3D0' : '1px solid #E8E8E6',
-                  backgroundColor: isTargetReached ? '#F8FDF9' : '#FFFFFF',
+                  border: isTargetReached ? '1.5px solid var(--fb-success-border)' : '1px solid var(--fb-border)',
+                  backgroundColor: isTargetReached ? 'var(--fb-success-soft)' : 'var(--fb-surface)',
                   transition: 'border-color 200ms ease',
                 }}
               >
                 {/* Top Row: Habit Name & Edit Button */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 18 }}>{isTimed ? '⏱️' : '✓'}</span>
+                    <span style={{ fontSize: 18, color: 'var(--fb-accent-text)' }}>{isTimed ? '⏱️' : '✓'}</span>
                     <div>
-                      <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+                      <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
                         {habit.name}
                       </h3>
-                      <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>
+                      <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
                         {isTimed ? `Daily target: ${formatDuration(targetDuration)}` : 'Checklist task'}
                       </p>
                     </div>
@@ -685,12 +686,12 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                       <span
                         style={{
                           padding: '3px 9px',
-                          borderRadius: 12,
-                          backgroundColor: '#EAF5EE',
-                          color: '#2D6A4F',
+                          borderRadius: 999,
+                          backgroundColor: 'var(--fb-success-soft)',
+                          color: 'var(--fb-success-text)',
                           fontSize: 11,
                           fontWeight: 750,
-                          border: '1px solid #B7E4C7',
+                          border: '1px solid var(--fb-success-border)',
                         }}
                       >
                         ✓ {isTimed ? 'Daily target completed' : 'Completed'}
@@ -705,7 +706,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                         border: 'none',
                         cursor: 'pointer',
                         padding: 4,
-                        color: '#9CA3AF',
+                        color: 'var(--fb-text-muted)',
                         fontSize: 14,
                       }}
                     >
@@ -724,11 +725,11 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                       alignItems: 'center',
                       gap: 12,
                       padding: '10px 12px',
-                      backgroundColor: isTargetReached ? '#EAF5EE' : '#FAFAF8',
+                      backgroundColor: isTargetReached ? 'var(--fb-success-soft)' : 'var(--fb-surface-2)',
                       borderRadius: 12,
                       cursor: 'pointer',
                       userSelect: 'none',
-                      border: isTargetReached ? '1px solid #B7E4C7' : '1px solid #E5E7EB',
+                      border: isTargetReached ? '1px solid var(--fb-success-border)' : '1px solid var(--fb-border)',
                     }}
                   >
                     <div
@@ -736,8 +737,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                         width: 22,
                         height: 22,
                         borderRadius: 6,
-                        border: isTargetReached ? '2px solid #2D6A4F' : '2px solid #D1D5DB',
-                        backgroundColor: isTargetReached ? '#2D6A4F' : '#FFFFFF',
+                        border: isTargetReached ? '2px solid var(--fb-success)' : '2px solid var(--fb-border-strong)',
+                        backgroundColor: isTargetReached ? 'var(--fb-success)' : 'var(--fb-surface)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -753,7 +754,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                       style={{
                         fontSize: 14,
                         fontWeight: 600,
-                        color: isTargetReached ? '#2D6A4F' : '#4B5563',
+                        color: isTargetReached ? 'var(--fb-success-text)' : 'var(--fb-text-secondary)',
                         textDecoration: isTargetReached ? 'line-through' : 'none',
                       }}
                     >
@@ -767,29 +768,29 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                     <div>
                       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                          <span style={{ fontSize: 13, fontWeight: 600, color: '#6B7280' }}>
+                          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
                             Today's Total:
                           </span>
-                          <span style={{ fontSize: 17, fontWeight: 800, color: isTargetReached ? '#2D6A4F' : '#1F2937' }}>
+                          <span style={{ fontSize: 17, fontWeight: 800, color: isTargetReached ? 'var(--fb-success-text)' : 'var(--fb-text)' }}>
                             {formatDuration(loggedDuration)}
                           </span>
-                          <span style={{ fontSize: 13, color: '#9CA3AF', fontWeight: 600 }}>
+                          <span style={{ fontSize: 13, color: 'var(--fb-text-muted)', fontWeight: 600 }}>
                             / {formatDuration(targetDuration)}
                           </span>
                         </div>
 
-                        <span style={{ fontSize: 11, color: '#6B7280', fontWeight: 600 }}>
+                        <span style={{ fontSize: 11, color: 'var(--fb-text-secondary)', fontWeight: 600 }}>
                           {sessions.length} session{sessions.length === 1 ? '' : 's'} completed
                         </span>
                       </div>
 
                       {/* Progress Fill Bar */}
-                      <div style={{ height: 6, backgroundColor: '#F3F4F6', borderRadius: 3, overflow: 'hidden' }}>
+                      <div style={{ height: 6, backgroundColor: 'var(--fb-surface-subtle)', borderRadius: 3, overflow: 'hidden' }}>
                         <div
                           style={{
                             height: '100%',
                             width: `${Math.min(100, targetDuration > 0 ? (loggedDuration / targetDuration) * 100 : 0)}%`,
-                            backgroundColor: isTargetReached ? '#2D6A4F' : '#5C8D89',
+                            backgroundColor: isTargetReached ? 'var(--fb-success)' : 'var(--fb-accent)',
                             borderRadius: 3,
                             transition: 'width 250ms ease',
                           }}
@@ -800,10 +801,10 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                     {/* ── Active Session Timer Display & Controls ── */}
                     <div
                       style={{
-                        backgroundColor: '#FAFAF8',
+                        backgroundColor: 'var(--fb-surface-2)',
                         border: isThisTimerActive
-                          ? (activeTimer?.status === 'running' ? '1.5px solid #5C8D89' : '1.5px solid #F59E0B')
-                          : '1px solid #EAEAEA',
+                          ? (activeTimer?.status === 'running' ? '1.5px solid var(--fb-accent)' : '1.5px solid var(--fb-warning)')
+                          : '1px solid var(--fb-border)',
                         borderRadius: 14,
                         padding: '16px 14px',
                         display: 'flex',
@@ -817,24 +818,24 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                         {isThisTimerActive ? (
                           isStartPending ? (
-                            <span style={{ fontSize: 11, fontWeight: 750, color: '#5C8D89', letterSpacing: '0.04em' }}>
+                            <span style={{ fontSize: 11, fontWeight: 750, color: 'var(--fb-accent-text)', letterSpacing: '0.04em' }}>
                               ⏳ STARTING SESSION...
                             </span>
                           ) : liveMeetsTarget ? (
-                            <span style={{ fontSize: 11, fontWeight: 750, color: '#2D6A4F', letterSpacing: '0.04em' }}>
+                            <span style={{ fontSize: 11, fontWeight: 750, color: 'var(--fb-success-text)', letterSpacing: '0.04em' }}>
                               🎯 TARGET REACHED — TAP STOP TO SAVE
                             </span>
                           ) : activeTimer?.status === 'running' ? (
-                            <span style={{ fontSize: 11, fontWeight: 750, color: '#5C8D89', letterSpacing: '0.04em' }}>
+                            <span style={{ fontSize: 11, fontWeight: 750, color: 'var(--fb-accent-text)', letterSpacing: '0.04em' }}>
                               ● SESSION IN PROGRESS
                             </span>
                           ) : (
-                            <span style={{ fontSize: 11, fontWeight: 750, color: '#D97706', letterSpacing: '0.04em' }}>
+                            <span style={{ fontSize: 11, fontWeight: 750, color: 'var(--fb-warning)', letterSpacing: '0.04em' }}>
                               ⏸ SESSION PAUSED
                             </span>
                           )
                         ) : (
-                          <span style={{ fontSize: 11, fontWeight: 700, color: '#9CA3AF', letterSpacing: '0.06em' }}>
+                          <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-text-muted)', letterSpacing: '0.06em' }}>
                             LIVE SESSION TIMER
                           </span>
                         )}
@@ -845,7 +846,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                         style={{
                           fontSize: 34,
                           fontWeight: 800,
-                          color: isThisTimerActive ? '#1F2937' : '#4B5563',
+                          color: isThisTimerActive ? 'var(--fb-text)' : 'var(--fb-text-secondary)',
                           fontVariantNumeric: 'tabular-nums',
                           letterSpacing: '0.04em',
                           lineHeight: 1,
@@ -867,8 +868,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                               padding: '11px 16px',
                               borderRadius: 12,
                               border: 'none',
-                              backgroundColor: '#5C8D89',
-                              color: '#FFFFFF',
+                              backgroundColor: 'var(--fb-accent)',
+                              color: 'var(--fb-accent-on)',
                               fontSize: 13,
                               fontWeight: 700,
                               cursor: isStartingHabitId || isStoppingHabitId ? 'not-allowed' : 'pointer',
@@ -877,7 +878,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                               alignItems: 'center',
                               justifyContent: 'center',
                               gap: 6,
-                              boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+                              boxShadow: 'var(--fb-shadow-sm)',
                               transition: 'all 150ms ease',
                             }}
                           >
@@ -896,9 +897,9 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   flex: 1,
                                   padding: '11px 14px',
                                   borderRadius: 12,
-                                  border: '1.5px solid #D1D5DB',
-                                  backgroundColor: '#FFFFFF',
-                                  color: '#1F2937',
+                                  border: '1.5px solid var(--fb-border-strong)',
+                                  backgroundColor: 'var(--fb-surface)',
+                                  color: 'var(--fb-text)',
                                   fontSize: 13,
                                   fontWeight: 700,
                                   cursor: isStartPending || isStoppingHabitId === habit.id ? 'not-allowed' : 'pointer',
@@ -923,8 +924,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   padding: '11px 14px',
                                   borderRadius: 12,
                                   border: 'none',
-                                  backgroundColor: '#5C8D89',
-                                  color: '#FFFFFF',
+                                  backgroundColor: 'var(--fb-accent)',
+                                  color: 'var(--fb-accent-on)',
                                   fontSize: 13,
                                   fontWeight: 700,
                                   cursor: isStartPending || isStoppingHabitId === habit.id ? 'not-allowed' : 'pointer',
@@ -933,7 +934,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   alignItems: 'center',
                                   justifyContent: 'center',
                                   gap: 6,
-                                  boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+                                  boxShadow: 'var(--fb-shadow-sm)',
                                   transition: 'all 150ms ease',
                                 }}
                               >
@@ -951,7 +952,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                 padding: '11px 20px',
                                 borderRadius: 12,
                                 border: 'none',
-                                backgroundColor: isStartPending || isStoppingHabitId === habit.id ? '#9CA3AF' : '#DC2626',
+                                backgroundColor: isStartPending || isStoppingHabitId === habit.id ? 'var(--fb-text-muted)' : 'var(--fb-danger)',
                                 color: '#FFFFFF',
                                 fontSize: 13,
                                 fontWeight: 700,
@@ -978,10 +979,10 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                           style={{
                             width: '100%',
                             padding: '8px 12px',
-                            backgroundColor: '#FEF2F2',
-                            border: '1px solid #FCA5A5',
+                            backgroundColor: 'var(--fb-danger-soft)',
+                            border: '1px solid var(--fb-danger-border)',
                             borderRadius: 8,
-                            color: '#991B1B',
+                            color: 'var(--fb-danger-text)',
                             fontSize: 12,
                             fontWeight: 500,
                             textAlign: 'center',
@@ -995,11 +996,11 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                     {/* ── Today's Logged Sessions List (Below Timer) ── */}
                     <div style={{ marginTop: 2 }}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                        <span style={{ fontSize: 11, fontWeight: 750, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                        <span style={{ fontSize: 11, fontWeight: 750, color: 'var(--fb-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                           Today's Sessions
                         </span>
                         {sessions.length > 0 && (
-                          <span style={{ fontSize: 11, color: '#9CA3AF', fontWeight: 600 }}>
+                          <span style={{ fontSize: 11, color: 'var(--fb-text-muted)', fontWeight: 600 }}>
                             {sessions.length} recorded
                           </span>
                         )}
@@ -1009,11 +1010,11 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                         <div
                           style={{
                             padding: '10px 12px',
-                            backgroundColor: '#FAFAF8',
+                            backgroundColor: 'var(--fb-surface-2)',
                             borderRadius: 10,
-                            border: '1px dashed #E5E7EB',
+                            border: '1px dashed var(--fb-border-strong)',
                             textAlign: 'center',
-                            color: '#9CA3AF',
+                            color: 'var(--fb-text-muted)',
                             fontSize: 12,
                           }}
                         >
@@ -1029,9 +1030,9 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 padding: '8px 12px',
-                                backgroundColor: '#FAFAF8',
+                                backgroundColor: 'var(--fb-surface-2)',
                                 borderRadius: 10,
-                                border: '1px solid #EBEBEA',
+                                border: '1px solid var(--fb-border)',
                               }}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1039,8 +1040,8 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   style={{
                                     fontSize: 11,
                                     fontWeight: 750,
-                                    color: '#5C8D89',
-                                    backgroundColor: '#E6F0EE',
+                                    color: 'var(--fb-accent-text)',
+                                    backgroundColor: 'var(--fb-accent-soft)',
                                     padding: '2px 7px',
                                     borderRadius: 6,
                                   }}
@@ -1048,7 +1049,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                   {getOrdinal(s.session_index || idx + 1)} log
                                 </span>
                                 {s.started_at && s.ended_at && (
-                                  <span style={{ fontSize: 11, color: '#6B7280', fontWeight: 500 }}>
+                                  <span style={{ fontSize: 11, color: 'var(--fb-text-secondary)', fontWeight: 500 }}>
                                     {formatTimeAmPm(s.started_at)} – {formatTimeAmPm(s.ended_at)}
                                   </span>
                                 )}
@@ -1058,7 +1059,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                                 style={{
                                   fontSize: 13,
                                   fontWeight: 750,
-                                  color: '#1F2937',
+                                  color: 'var(--fb-text)',
                                   fontVariantNumeric: 'tabular-nums',
                                 }}
                               >
@@ -1079,7 +1080,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
 
       {/* ── Streaks Section (Section 18, 19, 20) ── */}
       {habits.length > 0 && (
-        <div style={{ marginTop: 10 }}>
+        <div style={{ marginTop: 12 }}>
           <div style={{ marginBottom: 14 }}>
             <span
               style={{
@@ -1087,20 +1088,20 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                 fontWeight: 750,
                 textTransform: 'uppercase',
                 letterSpacing: '0.08em',
-                color: '#5C8D89',
+                color: 'var(--fb-accent-text)',
               }}
             >
               Personal Habit Streaks
             </span>
-            <h2 style={{ fontSize: 20, fontWeight: 750, color: '#1F2937', margin: '2px 0 0' }}>
+            <h2 style={{ fontSize: 20, fontWeight: 750, color: 'var(--fb-text)', margin: '2px 0 0' }}>
               Streaks
             </h2>
-            <p style={{ fontSize: 13, color: '#6B7280', margin: '2px 0 0' }}>
+            <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
               Requires 100% daily target completion. Tap a habit to inspect its calendar & 4-week progress.
             </p>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div className="fb-cards-auto-grid" style={{ alignItems: 'start' }}>
             {habits.map((habit) => {
               const streakDays = streaksMap[habit.id] || 0;
               const isExpanded = expandedHabitId === habit.id;
@@ -1114,15 +1115,16 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                     padding: '16px 18px',
                     cursor: 'pointer',
                     transition: 'all 200ms ease',
-                    border: isExpanded ? '1.5px solid #5C8D89' : '1px solid #E8E8E6',
+                    border: isExpanded ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                    gridColumn: isExpanded ? '1 / -1' : undefined,
                   }}
                   onClick={() => setExpandedHabitId(isExpanded ? null : habit.id)}
                 >
                   {/* Streak Card Header */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 18 }}>{habit.type === 'DURATION' ? '⏱️' : '✓'}</span>
-                      <span style={{ fontSize: 16, fontWeight: 700, color: '#1F2937' }}>
+                      <span style={{ fontSize: 18, color: 'var(--fb-accent-text)' }}>{habit.type === 'DURATION' ? '⏱️' : '✓'}</span>
+                      <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)' }}>
                         {habit.name}
                       </span>
                     </div>
@@ -1134,25 +1136,25 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
                           alignItems: 'center',
                           gap: 4,
                           padding: '4px 10px',
-                          borderRadius: 12,
-                          backgroundColor: streakDays > 0 ? '#FFF7ED' : '#F3F4F6',
-                          color: streakDays > 0 ? '#C2410C' : '#9CA3AF',
+                          borderRadius: 999,
+                          backgroundColor: streakDays > 0 ? 'var(--fb-streak-soft)' : 'var(--fb-surface-subtle)',
+                          color: streakDays > 0 ? 'var(--fb-streak)' : 'var(--fb-text-muted)',
                           fontSize: 13,
                           fontWeight: 750,
-                          border: streakDays > 0 ? '1px solid #FFEDD5' : '1px solid #E5E7EB',
+                          border: streakDays > 0 ? '1px solid var(--fb-warning-border)' : '1px solid var(--fb-border)',
                         }}
                       >
                         <span>🔥</span>
                         <span>{streakDays} day{streakDays !== 1 ? 's' : ''}</span>
                       </div>
 
-                      <span style={{ fontSize: 14, color: '#9CA3AF', transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 200ms ease' }}>
+                      <span style={{ fontSize: 14, color: 'var(--fb-text-muted)', transform: isExpanded ? 'rotate(180deg)' : 'none', transition: 'transform 200ms ease' }}>
                         ▼
                       </span>
                     </div>
                   </div>
 
-                  {/* ── Expanded Section: Month Calendar & Weekly Progress ── */}
+                  {/* ── Expanded Section: Month Calendar & Weekly Progress (Side-by-side on Desktop) ── */}
                   {isExpanded && (() => {
                     const habitMonth = habitMonthViews[habit.id] || {
                       year: now.getFullYear(),
@@ -1161,13 +1163,12 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
 
                     return (
                       <div
+                        className="fb-two-col-grid"
                         style={{
                           marginTop: 18,
-                          paddingTop: 16,
-                          borderTop: '1px solid #F3F4F6',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 20,
+                          paddingTop: 18,
+                          borderTop: '1px solid var(--fb-border)',
+                          alignItems: 'start',
                           animation: 'fadeInUp 250ms cubic-bezier(0.16, 1, 0.3, 1)',
                         }}
                         onClick={(e) => e.stopPropagation()}

@@ -44,7 +44,7 @@ interface ExerciseLibraryFlowProps {
   maxSelection?: number;
 }
 
-export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({ 
+export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
   onBackToWorkout,
   mode = 'browse',
   onSelectForTemplate,
@@ -115,7 +115,7 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
           .from('exercise_favorites')
           .select('exercise_id, master_exercises(exercise_name)')
           .eq('user_id', session.user.id);
-        
+
         if (data) {
           const favSet = new Set<string>();
           data.forEach((item: any) => {
@@ -509,11 +509,12 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
           style={{
             width: '100%',
             maxWidth: 520,
-            backgroundColor: '#FAFAF8',
+            backgroundColor: 'var(--fb-bg)',
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             padding: '24px 24px 32px',
-            boxShadow: '0 -12px 48px rgba(0,0,0,0.15)',
+            boxShadow: 'var(--fb-shadow-modal)',
+            border: '1px solid var(--fb-border)',
             maxHeight: '85vh',
             display: 'flex',
             flexDirection: 'column',
@@ -521,10 +522,10 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
           }}
         >
           {/* Grab Handle */}
-          <div style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: '#E5E7EB', margin: '0 auto 16px' }} />
+          <div style={{ width: 36, height: 5, borderRadius: 3, backgroundColor: 'var(--fb-border-strong)', margin: '0 auto 16px' }} />
 
           <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 6 }}>
-            <h2 id="selected-exercises-review-title" style={{ fontSize: 24, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+            <h2 id="selected-exercises-review-title" style={{ fontSize: 24, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
               Selected Exercises
             </h2>
             <button
@@ -535,9 +536,9 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
                 width: 34,
                 height: 34,
                 borderRadius: '50%',
-                border: '1px solid #E5E7EB',
-                backgroundColor: '#FFFFFF',
-                color: '#6B7280',
+                border: '1px solid var(--fb-border-strong)',
+                backgroundColor: 'var(--fb-surface)',
+                color: 'var(--fb-text-secondary)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -549,7 +550,7 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
               ✕
             </button>
           </div>
-          <p style={{ fontSize: 14, color: '#6B7280', margin: '0 0 20px' }}>
+          <p style={{ fontSize: 14, color: 'var(--fb-text-secondary)', margin: '0 0 20px' }}>
             Review the exercises chosen for this workout day.
           </p>
 
@@ -569,20 +570,20 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
               <div
                 key={exName + index}
                 style={{
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: 'var(--fb-surface)',
                   borderRadius: 20,
                   padding: '16px 20px',
-                  border: '1px solid #E8E8E6',
-                  boxShadow: '0 4px 16px rgba(0,0,0,0.03)',
+                  border: '1px solid var(--fb-border)',
+                  boxShadow: 'var(--fb-shadow-card)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: 16, fontWeight: 600, color: '#1F2937' }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: 'var(--fb-text)' }}>
                   {exName}
                 </span>
-                <div style={{ width: 24, height: 24, borderRadius: '50%', backgroundColor: 'rgba(92, 141, 137, 0.12)', color: '#5C8D89', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <div style={{ width: 24, height: 24, borderRadius: '50%', backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
@@ -600,11 +601,11 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
                 flex: 1,
                 height: 54,
                 borderRadius: 18,
-                backgroundColor: '#FFFFFF',
-                color: '#4B5563',
+                backgroundColor: 'var(--fb-surface)',
+                color: 'var(--fb-text-secondary)',
                 fontSize: 15,
                 fontWeight: 600,
-                border: '1px solid #E5E7EB',
+                border: '1px solid var(--fb-border-strong)',
                 cursor: 'pointer',
               }}
             >
@@ -617,13 +618,13 @@ export const ExerciseLibraryFlow: React.FC<ExerciseLibraryFlowProps> = ({
                 flex: 2,
                 height: 54,
                 borderRadius: 18,
-                backgroundColor: '#5C8D89',
-                color: '#FFFFFF',
+                backgroundColor: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 fontSize: 16,
                 fontWeight: 650,
                 border: 'none',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(92, 141, 137, 0.3)',
+                boxShadow: 'var(--fb-shadow-accent)',
                 transition: 'all 200ms ease',
               }}
             >

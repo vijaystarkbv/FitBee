@@ -125,7 +125,8 @@ export const MealInput: React.FC<MealInputProps> = ({
       <div
         style={{
           display: 'flex',
-          backgroundColor: '#F3F4F6',
+          backgroundColor: 'var(--fb-surface-subtle)',
+          border: '1px solid var(--fb-border)',
           borderRadius: 12,
           padding: 3,
         }}
@@ -139,10 +140,10 @@ export const MealInput: React.FC<MealInputProps> = ({
           style={{
             flex: 1,
             padding: '8px 12px',
-            borderRadius: 10,
+            borderRadius: 9,
             border: 'none',
-            backgroundColor: entryMode === 'ai' ? '#5C8D89' : 'transparent',
-            color: entryMode === 'ai' ? '#FFFFFF' : '#4B5563',
+            backgroundColor: entryMode === 'ai' ? 'var(--fb-accent)' : 'transparent',
+            color: entryMode === 'ai' ? 'var(--fb-accent-on)' : 'var(--fb-text-secondary)',
             fontSize: 13,
             fontWeight: 650,
             cursor: 'pointer',
@@ -160,10 +161,10 @@ export const MealInput: React.FC<MealInputProps> = ({
           style={{
             flex: 1,
             padding: '8px 12px',
-            borderRadius: 10,
+            borderRadius: 9,
             border: 'none',
-            backgroundColor: entryMode === 'manual' ? '#5C8D89' : 'transparent',
-            color: entryMode === 'manual' ? '#FFFFFF' : '#4B5563',
+            backgroundColor: entryMode === 'manual' ? 'var(--fb-accent)' : 'transparent',
+            color: entryMode === 'manual' ? 'var(--fb-accent-on)' : 'var(--fb-text-secondary)',
             fontSize: 13,
             fontWeight: 650,
             cursor: 'pointer',
@@ -233,12 +234,12 @@ export const MealInput: React.FC<MealInputProps> = ({
                 width: '100%',
                 height: 44,
                 borderRadius: 12,
-                border: '1.5px solid #E5E7EB',
+                border: '1.5px solid var(--fb-border-strong)',
                 padding: '0 14px',
                 fontSize: 14,
                 fontFamily: 'inherit',
-                color: '#1F2937',
-                backgroundColor: '#FAFAF8',
+                color: 'var(--fb-text)',
+                backgroundColor: 'var(--fb-input-bg)',
                 boxSizing: 'border-box',
               }}
             />
@@ -261,10 +262,12 @@ export const MealInput: React.FC<MealInputProps> = ({
                   width: '100%',
                   height: 42,
                   borderRadius: 12,
-                  border: '1.5px solid #E5E7EB',
+                  border: '1.5px solid var(--fb-border-strong)',
                   padding: '0 12px',
                   fontSize: 14,
                   fontFamily: 'inherit',
+                  color: 'var(--fb-text)',
+                  backgroundColor: 'var(--fb-input-bg)',
                   boxSizing: 'border-box',
                 }}
               />
@@ -283,10 +286,12 @@ export const MealInput: React.FC<MealInputProps> = ({
                   width: '100%',
                   height: 42,
                   borderRadius: 12,
-                  border: '1.5px solid #E5E7EB',
+                  border: '1.5px solid var(--fb-border-strong)',
                   padding: '0 12px',
                   fontSize: 14,
                   fontFamily: 'inherit',
+                  color: 'var(--fb-text)',
+                  backgroundColor: 'var(--fb-input-bg)',
                   boxSizing: 'border-box',
                 }}
               />
@@ -305,10 +310,12 @@ export const MealInput: React.FC<MealInputProps> = ({
                   width: '100%',
                   height: 42,
                   borderRadius: 12,
-                  border: '1.5px solid #E5E7EB',
+                  border: '1.5px solid var(--fb-border-strong)',
                   padding: '0 12px',
                   fontSize: 14,
                   fontFamily: 'inherit',
+                  color: 'var(--fb-text)',
+                  backgroundColor: 'var(--fb-input-bg)',
                   boxSizing: 'border-box',
                 }}
               />
@@ -327,17 +334,19 @@ export const MealInput: React.FC<MealInputProps> = ({
                   width: '100%',
                   height: 42,
                   borderRadius: 12,
-                  border: '1.5px solid #E5E7EB',
+                  border: '1.5px solid var(--fb-border-strong)',
                   padding: '0 12px',
                   fontSize: 14,
                   fontFamily: 'inherit',
+                  color: 'var(--fb-text)',
+                  backgroundColor: 'var(--fb-input-bg)',
                   boxSizing: 'border-box',
                 }}
               />
             </div>
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: '#6B7280', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--fb-text-secondary)', cursor: 'pointer' }}>
             <input
               type="checkbox"
               checked={autoCalcCal}

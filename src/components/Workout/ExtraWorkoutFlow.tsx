@@ -183,7 +183,7 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
 
   if (loading) {
     return (
-      <div style={{ maxWidth: 520, margin: '0 auto', padding: '60px 24px', textAlign: 'center', color: '#6B7280', fontFamily: "'Inter', sans-serif" }}>
+      <div className="fb-page-container" style={{ padding: '60px 24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
         Loading selected exercises...
       </div>
     );
@@ -203,12 +203,8 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
 
   return (
     <div
-      style={{
-        maxWidth: 520,
-        margin: '0 auto',
-        padding: '20px 24px 100px',
-        fontFamily: "'Inter', sans-serif",
-      }}
+      className="fb-page-container"
+      style={{ paddingBottom: 100 }}
     >
       {/* ── Top Back Button ── */}
       <button
@@ -224,7 +220,7 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
           fontFamily: 'inherit',
           fontSize: 14,
           fontWeight: 500,
-          color: '#6B7280',
+          color: 'var(--fb-text-secondary)',
           padding: 0,
           marginBottom: 16,
         }}
@@ -244,24 +240,25 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
               width: 10,
               height: 10,
               borderRadius: '50%',
-              backgroundColor: '#6B9FE8',
+              backgroundColor: 'var(--fb-info)',
             }}
           />
-          <span style={{ fontSize: 12, fontWeight: 750, color: '#6B9FE8', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+          <span style={{ fontSize: 12, fontWeight: 750, color: 'var(--fb-info)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
             One-Day Session
           </span>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1F2937', margin: '4px 0 0' }}>
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--fb-text)', margin: '4px 0 0' }}>
           Extra Workout
         </h1>
-        <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>
+        <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '4px 0 0' }}>
           {now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })}
           {' · '}{exercisesData.length} {exercisesData.length === 1 ? 'Exercise' : 'Exercises'}
         </p>
       </div>
 
-      {/* ── Exercise Sets Cards ── */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 24 }}>
+      <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
+      {/* ── Left Column: Exercise Sets Cards ── */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         {exercisesData.map((exData, exIdx) => {
           const ex = exData.masterEx;
           const isTimer = ex.tracking_type === 'timer';
@@ -270,19 +267,19 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
             <div
               key={ex.id}
               style={{
-                backgroundColor: '#FFFFFF',
+                backgroundColor: 'var(--fb-surface)',
                 borderRadius: 24,
                 padding: '20px 18px',
-                border: '1px solid #E8E8E6',
-                boxShadow: '0 8px 32px rgba(0,0,0,0.05)',
+                border: '1px solid var(--fb-border)',
+                boxShadow: 'var(--fb-shadow-card)',
               }}
             >
               {/* Exercise Header */}
               <div style={{ marginBottom: 14 }}>
-                <h3 style={{ fontSize: 16, fontWeight: 750, color: '#1F2937', margin: 0 }}>
+                <h3 style={{ fontSize: 16, fontWeight: 750, color: 'var(--fb-text)', margin: 0 }}>
                   {ex.exercise_name}
                 </h3>
-                <span style={{ fontSize: 12, color: '#6B7280' }}>
+                <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>
                   {ex.exercise_category} · {ex.tracking_type === 'timer' ? 'Timed Exercise' : 'Rep-based'}
                 </span>
               </div>
@@ -296,14 +293,15 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      backgroundColor: '#FAFAF8',
+                      backgroundColor: 'var(--fb-surface-2)',
                       padding: '10px 12px',
                       borderRadius: 14,
-                      border: '1px solid #E8E8E6',
+                      border: '1px solid var(--fb-border)',
+                      gap: 8,
                     }}
                   >
                     {/* Set # */}
-                    <span style={{ fontSize: 13, fontWeight: 700, color: '#6B7280', width: 44 }}>
+                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text-secondary)', width: 44 }}>
                       Set {set.setNumber}
                     </span>
 
@@ -324,17 +322,18 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
                           )
                         }
                         style={{
-                          width: 54,
+                          width: 58,
                           height: 34,
                           borderRadius: 8,
-                          border: '1px solid #D1D5DB',
+                          border: '1px solid var(--fb-border-strong)',
                           textAlign: 'center',
                           fontSize: 13,
                           fontWeight: 600,
-                          backgroundColor: '#FFFFFF',
+                          backgroundColor: 'var(--fb-surface)',
+                          color: 'var(--fb-text)',
                         }}
                       />
-                      <span style={{ fontSize: 12, color: '#6B7280' }}>kg</span>
+                      <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>kg</span>
                     </div>
 
                     {/* Reps or Timer Input */}
@@ -354,17 +353,18 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
                             )
                           }
                           style={{
-                            width: 54,
+                            width: 58,
                             height: 34,
                             borderRadius: 8,
-                            border: '1px solid #D1D5DB',
+                            border: '1px solid var(--fb-border-strong)',
                             textAlign: 'center',
                             fontSize: 13,
                             fontWeight: 600,
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--fb-surface)',
+                            color: 'var(--fb-text)',
                           }}
                         />
-                        <span style={{ fontSize: 12, color: '#6B7280' }}>sec</span>
+                        <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>sec</span>
                       </div>
                     ) : (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -382,17 +382,18 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
                             )
                           }
                           style={{
-                            width: 54,
+                            width: 58,
                             height: 34,
                             borderRadius: 8,
-                            border: '1px solid #D1D5DB',
+                            border: '1px solid var(--fb-border-strong)',
                             textAlign: 'center',
                             fontSize: 13,
                             fontWeight: 600,
-                            backgroundColor: '#FFFFFF',
+                            backgroundColor: 'var(--fb-surface)',
+                            color: 'var(--fb-text)',
                           }}
                         />
-                        <span style={{ fontSize: 12, color: '#6B7280' }}>reps</span>
+                        <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>reps</span>
                       </div>
                     )}
 
@@ -406,7 +407,7 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
                         borderRadius: '50%',
                         border: 'none',
                         backgroundColor: 'transparent',
-                        color: '#9CA3AF',
+                        color: 'var(--fb-text-muted)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -429,9 +430,9 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
                   width: '100%',
                   height: 38,
                   borderRadius: 12,
-                  backgroundColor: '#FAFAF8',
-                  border: '1.5px dashed #CBD5E1',
-                  color: '#5C8D89',
+                  backgroundColor: 'var(--fb-surface-2)',
+                  border: '1.5px dashed var(--fb-border-strong)',
+                  color: 'var(--fb-accent-text)',
                   fontFamily: 'inherit',
                   fontSize: 13,
                   fontWeight: 650,
@@ -449,77 +450,89 @@ export const ExtraWorkoutFlow: React.FC<ExtraWorkoutFlowProps> = ({ onBack, onCo
         })}
       </div>
 
-      {/* ── Optional Notes ── */}
-      <div style={{ marginBottom: 24 }}>
-        <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-          Notes (optional)
-        </label>
-        <textarea
-          rows={2}
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          placeholder="How did this extra workout feel?"
-          style={{
-            width: '100%',
-            borderRadius: 14,
-            border: '1px solid #E5E7EB',
-            padding: '10px 14px',
-            fontFamily: 'inherit',
-            fontSize: 13,
-            backgroundColor: '#FFFFFF',
-            resize: 'none',
-            outline: 'none',
-            boxSizing: 'border-box',
-          }}
-        />
+      {/* ── Right Column: Optional Notes & Finish Actions ── */}
+      <div
+        style={{
+          backgroundColor: 'var(--fb-surface)',
+          borderRadius: 24,
+          padding: '20px 18px',
+          border: '1px solid var(--fb-border)',
+          boxShadow: 'var(--fb-shadow-card)',
+        }}
+      >
+        <div style={{ marginBottom: 20 }}>
+          <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 8 }}>
+            Session Notes (optional)
+          </label>
+          <textarea
+            rows={4}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="How did this extra workout feel?"
+            style={{
+              width: '100%',
+              borderRadius: 14,
+              border: '1px solid var(--fb-border-strong)',
+              padding: '12px 14px',
+              fontFamily: 'inherit',
+              fontSize: 13,
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text)',
+              resize: 'vertical',
+              outline: 'none',
+              boxSizing: 'border-box',
+            }}
+          />
+        </div>
+
+        {/* ── Action Buttons ── */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <button
+            type="button"
+            onClick={handleSaveWorkout}
+            disabled={isSaving}
+            style={{
+              width: '100%',
+              height: 52,
+              borderRadius: 18,
+              backgroundColor: 'var(--fb-accent)',
+              color: 'var(--fb-accent-on)',
+              border: 'none',
+              fontFamily: 'inherit',
+              fontSize: 15,
+              fontWeight: 700,
+              cursor: isSaving ? 'not-allowed' : 'pointer',
+              opacity: isSaving ? 0.7 : 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 8,
+              boxShadow: 'var(--fb-shadow-accent)',
+            }}
+          >
+            {isSaving ? 'Saving Workout...' : 'Finish & Save Workout'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onBack}
+            style={{
+              width: '100%',
+              height: 46,
+              borderRadius: 18,
+              backgroundColor: 'var(--fb-surface-2)',
+              color: 'var(--fb-text-secondary)',
+              border: '1px solid var(--fb-border)',
+              fontFamily: 'inherit',
+              fontSize: 14,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            Cancel
+          </button>
+        </div>
       </div>
-
-      {/* ── Action Buttons ── */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <button
-          type="button"
-          onClick={handleSaveWorkout}
-          disabled={isSaving}
-          style={{
-            width: '100%',
-            height: 52,
-            borderRadius: 18,
-            backgroundColor: '#5C8D89',
-            color: '#FFFFFF',
-            border: 'none',
-            fontFamily: 'inherit',
-            fontSize: 15,
-            fontWeight: 700,
-            cursor: isSaving ? 'not-allowed' : 'pointer',
-            opacity: isSaving ? 0.7 : 1,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
-          }}
-        >
-          {isSaving ? 'Saving Workout...' : 'Finish & Save Workout'}
-        </button>
-
-        <button
-          type="button"
-          onClick={onBack}
-          style={{
-            width: '100%',
-            height: 46,
-            borderRadius: 18,
-            backgroundColor: '#FAFAF8',
-            color: '#6B7280',
-            border: '1px solid #E8E8E6',
-            fontFamily: 'inherit',
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          Cancel
-        </button>
       </div>
     </div>
   );

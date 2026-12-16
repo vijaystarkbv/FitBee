@@ -188,15 +188,7 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
   };
 
   return (
-    <div
-      style={{
-        maxWidth: 520,
-        margin: '0 auto',
-        padding: '20px 24px 100px',
-        fontFamily: "'Inter', sans-serif",
-      }}
-    >
-
+    <div className="fb-page-container fitbee-page-enter">
       {/* ── Back Navigation Button ── */}
       <button
         type="button"
@@ -205,13 +197,13 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
           background: 'none',
           border: 'none',
           cursor: 'pointer',
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
           fontFamily: 'inherit',
           fontSize: 14,
-          fontWeight: 500,
-          color: '#6B7280',
+          fontWeight: 600,
+          color: 'var(--fb-text-secondary)',
           padding: 0,
           marginBottom: 16,
         }}
@@ -223,268 +215,267 @@ export const WorkoutProgressPage: React.FC<WorkoutProgressPageProps> = ({
       </button>
 
       {/* ── Page Title ── */}
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1F2937', margin: 0 }}>
+      <div style={{ marginBottom: 22 }}>
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--fb-text)', margin: 0, letterSpacing: '-0.02em' }}>
           Workout Progress
         </h1>
-        <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>
+        <p style={{ fontSize: 13.5, color: 'var(--fb-text-secondary)', margin: '4px 0 0', fontWeight: 500 }}>
           Sequential weekly progressive overload analysis
         </p>
       </div>
 
-      {/* ── Month Selector Grid ── */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 20,
-          padding: 14,
-          border: '1px solid #E8E8E6',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-          marginBottom: 24,
-        }}
-      >
-        {/* Year Row */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, padding: '0 4px' }}>
-          <button
-            type="button"
-            className="fitbee-icon-btn"
-            onClick={() => setSelectedYear((y) => y - 1)}
+      <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
+        {/* Left Column on Desktop: Month Selector Grid */}
+        <div>
+          <div
+            className="fb-card"
             style={{
-              width: 28,
-              height: 28,
-              borderRadius: '50%',
-              border: '1px solid #E8E8E6',
-              backgroundColor: '#FAFAF8',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 13,
-              fontWeight: 600,
+              padding: 16,
             }}
           >
-            ←
-          </button>
-          <span style={{ fontSize: 14, fontWeight: 700, color: '#1F2937' }}>{selectedYear}</span>
-          <button
-            type="button"
-            className="fitbee-icon-btn"
-            disabled={selectedYear >= now.getFullYear()}
-            onClick={() => {
-              if (selectedYear >= now.getFullYear()) return;
-              const nextYr = selectedYear + 1;
-              setSelectedYear(nextYr);
-              if (nextYr === now.getFullYear() && selectedMonth > now.getMonth()) {
-                setSelectedMonth(now.getMonth());
-              }
-            }}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              border: '1px solid #E8E8E6',
-              backgroundColor: '#FAFAF8',
-              color: selectedYear >= now.getFullYear() ? '#9CA3AF' : '#374151',
-              opacity: selectedYear >= now.getFullYear() ? 0.5 : 1,
-              cursor: selectedYear >= now.getFullYear() ? 'not-allowed' : 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 13,
-              fontWeight: 600,
-            }}
-            aria-label="Next year"
-          >
-            →
-          </button>
-        </div>
-
-        {/* 12 Months Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
-          {MONTH_NAMES.map((name, idx) => {
-            const isSelected = selectedMonth === idx;
-            const isCurrentMonth = now.getFullYear() === selectedYear && now.getMonth() === idx;
-            const isFutureMonth =
-              selectedYear > now.getFullYear() ||
-              (selectedYear === now.getFullYear() && idx > now.getMonth());
-
-            return (
+            {/* Year Row */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, padding: '0 4px' }}>
               <button
-                key={name}
                 type="button"
-                disabled={isFutureMonth}
-                onClick={() => setSelectedMonth(idx)}
+                className="fitbee-icon-btn"
+                onClick={() => setSelectedYear((y) => y - 1)}
                 style={{
-                  padding: '8px 4px',
-                  borderRadius: 12,
-                  border: isSelected ? '1.5px solid #D9773F' : '1px solid transparent',
-                  backgroundColor: isSelected ? '#FDF2E9' : isCurrentMonth ? '#F3F4F6' : 'transparent',
-                  color: isFutureMonth ? '#9CA3AF' : isSelected ? '#D9773F' : '#374151',
-                  opacity: isFutureMonth ? 0.45 : 1,
-                  fontFamily: 'inherit',
-                  fontSize: 12,
-                  fontWeight: isSelected ? 750 : 500,
-                  cursor: isFutureMonth ? 'not-allowed' : 'pointer',
-                  textAlign: 'center',
-                  transition: 'all 150ms ease',
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  border: '1px solid var(--fb-border)',
+                  backgroundColor: 'var(--fb-surface-2)',
+                  color: 'var(--fb-text)',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 13,
+                  fontWeight: 600,
                 }}
               >
-                {name.slice(0, 3)}
+                ←
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* ── Weekly Progression Cards ── */}
-      {loading ? (
-        <div style={{ padding: '40px 0', textAlign: 'center', color: '#6B7280', fontSize: 14 }}>
-          Loading monthly progression...
-        </div>
-      ) : (() => {
-        const activeWeeks = weeklyAnalyses.filter((w) => w.totalWorkouts > 0);
-        const hasInactiveWeeks = activeWeeks.length > 0 && activeWeeks.length < weeklyAnalyses.length;
-        const inactiveCount = weeklyAnalyses.length - activeWeeks.length;
-
-        if (activeWeeks.length === 0) {
-          return (
-            <div className="fitbee-empty-month-state">
-              No data was logged this month.
+              <span style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>{selectedYear}</span>
+              <button
+                type="button"
+                className="fitbee-icon-btn"
+                disabled={selectedYear >= now.getFullYear()}
+                onClick={() => {
+                  if (selectedYear >= now.getFullYear()) return;
+                  const nextYr = selectedYear + 1;
+                  setSelectedYear(nextYr);
+                  if (nextYr === now.getFullYear() && selectedMonth > now.getMonth()) {
+                    setSelectedMonth(now.getMonth());
+                  }
+                }}
+                style={{
+                  width: 34,
+                  height: 34,
+                  borderRadius: '50%',
+                  border: '1px solid var(--fb-border)',
+                  backgroundColor: 'var(--fb-surface-2)',
+                  color: selectedYear >= now.getFullYear() ? 'var(--fb-text-muted)' : 'var(--fb-text)',
+                  opacity: selectedYear >= now.getFullYear() ? 0.45 : 1,
+                  cursor: selectedYear >= now.getFullYear() ? 'not-allowed' : 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: 13,
+                  fontWeight: 600,
+                }}
+                aria-label="Next year"
+              >
+                →
+              </button>
             </div>
-          );
-        }
 
-        return (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {activeWeeks.map((weekAnalysis, weekIdx) => {
-              const expandedCat = expandedPerWeek[weekIdx] || null;
-              const filteredEx: ExercisePerformanceComparison[] = expandedCat
-                ? weekAnalysis.exerciseComparisons.filter((e) => e.classification === expandedCat)
-                : [];
+            {/* 12 Months Grid */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
+              {MONTH_NAMES.map((name, idx) => {
+                const isSelected = selectedMonth === idx;
+                const isCurrentMonth = now.getFullYear() === selectedYear && now.getMonth() === idx;
+                const isFutureMonth =
+                  selectedYear > now.getFullYear() ||
+                  (selectedYear === now.getFullYear() && idx > now.getMonth());
 
-              return (
-                <div
-                  key={weekAnalysis.dateRangeLabel}
-                  className="fitbee-card-interactive"
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderRadius: 24,
-                    padding: 22,
-                    border: '1px solid #E8E8E6',
-                    boxShadow: '0 8px 32px rgba(0,0,0,0.05)',
-                  }}
-                >
-                  {/* Week Header */}
-                  <div
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    disabled={isFutureMonth}
+                    onClick={() => setSelectedMonth(idx)}
                     style={{
-                      display: 'flex',
-                      alignItems: 'baseline',
-                      justifyContent: 'space-between',
-                      marginBottom: 12,
-                      paddingBottom: 10,
-                      borderBottom: '1px solid #F3F4F6',
+                      padding: '9px 4px',
+                      borderRadius: 10,
+                      border: isSelected ? '1.5px solid var(--fb-streak)' : '1px solid transparent',
+                      backgroundColor: isSelected ? 'var(--fb-streak-soft)' : isCurrentMonth ? 'var(--fb-surface-subtle)' : 'transparent',
+                      color: isFutureMonth ? 'var(--fb-text-muted)' : isSelected ? 'var(--fb-streak)' : 'var(--fb-text)',
+                      opacity: isFutureMonth ? 0.4 : 1,
+                      fontFamily: 'inherit',
+                      fontSize: 12,
+                      fontWeight: isSelected ? 750 : 500,
+                      cursor: isFutureMonth ? 'not-allowed' : 'pointer',
+                      textAlign: 'center',
+                      transition: 'all 150ms ease',
                     }}
                   >
-                    <div>
-                      <h3 style={{ fontSize: 16, fontWeight: 750, color: '#1F2937', margin: 0 }}>
-                        {weekAnalysis.dateRangeLabel}
-                      </h3>
-                      <span style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF' }}>
-                        {weekAnalysis.isBaselineOnly
-                          ? 'Baseline week (100%)'
-                          : 'Relative vs previous week baseline'}
-                      </span>
-                    </div>
+                    {name.slice(0, 3)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
 
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#D9773F' }}>
-                      {weekAnalysis.totalWorkouts} {weekAnalysis.totalWorkouts === 1 ? 'workout' : 'workouts'}
-                    </span>
-                  </div>
+        {/* Right Column on Desktop: Weekly Progression Cards */}
+        <div>
+          {loading ? (
+            <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--fb-text-secondary)', fontSize: 14 }}>
+              Loading monthly progression...
+            </div>
+          ) : (() => {
+            const activeWeeks = weeklyAnalyses.filter((w) => w.totalWorkouts > 0);
+            const hasInactiveWeeks = activeWeeks.length > 0 && activeWeeks.length < weeklyAnalyses.length;
+            const inactiveCount = weeklyAnalyses.length - activeWeeks.length;
 
-                  {/* Performance Graph */}
-                  <div style={{ marginBottom: 16 }}>
-                    <WorkoutPerformanceGraph
-                      dayPoints={weekAnalysis.dayPoints}
-                      isBaselineOnly={weekAnalysis.isBaselineOnly}
-                    />
-                  </div>
-
-                  {/* Performance Category Pills */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-                    <button
-                      type="button"
-                      className="fitbee-btn"
-                      onClick={() => toggleWeekCategory(weekIdx, 'improved')}
-                      style={{
-                        padding: '8px 6px',
-                        borderRadius: 12,
-                        border: expandedCat === 'improved' ? '2px solid #5E9F76' : '1px solid #E8E8E6',
-                        backgroundColor: expandedCat === 'improved' ? '#EAF5EE' : '#FAFAF8',
-                        color: '#2D6A4F',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
-                    >
-                      ↑ {weekAnalysis.improvedCount} improved
-                    </button>
-
-                    <button
-                      type="button"
-                      className="fitbee-btn"
-                      onClick={() => toggleWeekCategory(weekIdx, 'neutral')}
-                      style={{
-                        padding: '8px 6px',
-                        borderRadius: 12,
-                        border: expandedCat === 'neutral' ? '2px solid #9CA3AF' : '1px solid #E8E8E6',
-                        backgroundColor: expandedCat === 'neutral' ? '#F3F4F6' : '#FAFAF8',
-                        color: '#4B5563',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
-                    >
-                      → {weekAnalysis.neutralCount} neutral
-                    </button>
-
-                    <button
-                      type="button"
-                      className="fitbee-btn"
-                      onClick={() => toggleWeekCategory(weekIdx, 'decreased')}
-                      style={{
-                        padding: '8px 6px',
-                        borderRadius: 12,
-                        border: expandedCat === 'decreased' ? '2px solid #C96A6A' : '1px solid #E8E8E6',
-                        backgroundColor: expandedCat === 'decreased' ? '#FDEBEB' : '#FAFAF8',
-                        color: '#A83232',
-                        cursor: 'pointer',
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
-                    >
-                      ↓ {weekAnalysis.decreasedCount} decreased
-                    </button>
-                  </div>
-
-                  {/* Expanded Exercise Detail Bar Charts */}
-                  {expandedCat && (
-                    <div style={{ marginTop: 14, animation: 'fadeIn 200ms ease' }}>
-                      <ExerciseDetailBarChart exercises={filteredEx} type={expandedCat} />
-                    </div>
-                  )}
+            if (activeWeeks.length === 0) {
+              return (
+                <div className="fitbee-empty-month-state">
+                  No data was logged this month.
                 </div>
               );
-            })}
+            }
 
-            {/* Concise note for remaining empty weeks if some had no data */}
-            {hasInactiveWeeks && (
-              <div className="fitbee-remaining-weeks-empty">
-                The other {inactiveCount === 1 ? 'week had' : 'weeks had'} no data.
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                {activeWeeks.map((weekAnalysis, weekIdx) => {
+                  const expandedCat = expandedPerWeek[weekIdx] || null;
+                  const filteredEx: ExercisePerformanceComparison[] = expandedCat
+                    ? weekAnalysis.exerciseComparisons.filter((e) => e.classification === expandedCat)
+                    : [];
+
+                  return (
+                    <div
+                      key={weekAnalysis.dateRangeLabel}
+                      className="fb-card fitbee-card-interactive"
+                      style={{
+                        padding: 22,
+                      }}
+                    >
+                      {/* Week Header */}
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'baseline',
+                          justifyContent: 'space-between',
+                          marginBottom: 12,
+                          paddingBottom: 10,
+                          borderBottom: '1px solid var(--fb-border)',
+                        }}
+                      >
+                        <div>
+                          <h3 style={{ fontSize: 16, fontWeight: 750, color: 'var(--fb-text)', margin: 0 }}>
+                            {weekAnalysis.dateRangeLabel}
+                          </h3>
+                          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-muted)' }}>
+                            {weekAnalysis.isBaselineOnly
+                              ? 'Baseline week (100%)'
+                              : 'Relative vs previous week baseline'}
+                          </span>
+                        </div>
+
+                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-streak)' }}>
+                          {weekAnalysis.totalWorkouts} {weekAnalysis.totalWorkouts === 1 ? 'workout' : 'workouts'}
+                        </span>
+                      </div>
+
+                      {/* Performance Graph */}
+                      <div style={{ marginBottom: 16 }}>
+                        <WorkoutPerformanceGraph
+                          dayPoints={weekAnalysis.dayPoints}
+                          isBaselineOnly={weekAnalysis.isBaselineOnly}
+                        />
+                      </div>
+
+                      {/* Performance Category Pills */}
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+                        <button
+                          type="button"
+                          className="fitbee-btn"
+                          onClick={() => toggleWeekCategory(weekIdx, 'improved')}
+                          style={{
+                            padding: '9px 6px',
+                            borderRadius: 12,
+                            border: expandedCat === 'improved' ? '2px solid var(--fb-success)' : '1px solid var(--fb-border)',
+                            backgroundColor: expandedCat === 'improved' ? 'var(--fb-success-soft)' : 'var(--fb-surface-2)',
+                            color: 'var(--fb-success-text)',
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 700,
+                          }}
+                        >
+                          ↑ {weekAnalysis.improvedCount} improved
+                        </button>
+
+                        <button
+                          type="button"
+                          className="fitbee-btn"
+                          onClick={() => toggleWeekCategory(weekIdx, 'neutral')}
+                          style={{
+                            padding: '9px 6px',
+                            borderRadius: 12,
+                            border: expandedCat === 'neutral' ? '2px solid var(--fb-text-muted)' : '1px solid var(--fb-border)',
+                            backgroundColor: expandedCat === 'neutral' ? 'var(--fb-surface-subtle)' : 'var(--fb-surface-2)',
+                            color: 'var(--fb-text-secondary)',
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 700,
+                          }}
+                        >
+                          → {weekAnalysis.neutralCount} neutral
+                        </button>
+
+                        <button
+                          type="button"
+                          className="fitbee-btn"
+                          onClick={() => toggleWeekCategory(weekIdx, 'decreased')}
+                          style={{
+                            padding: '9px 6px',
+                            borderRadius: 12,
+                            border: expandedCat === 'decreased' ? '2px solid var(--fb-danger)' : '1px solid var(--fb-border)',
+                            backgroundColor: expandedCat === 'decreased' ? 'var(--fb-danger-soft)' : 'var(--fb-surface-2)',
+                            color: 'var(--fb-danger-text)',
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 700,
+                          }}
+                        >
+                          ↓ {weekAnalysis.decreasedCount} decreased
+                        </button>
+                      </div>
+
+                      {/* Expanded Exercise Detail Bar Charts */}
+                      {expandedCat && (
+                        <div style={{ marginTop: 14, animation: 'fadeIn 200ms ease' }}>
+                          <ExerciseDetailBarChart exercises={filteredEx} type={expandedCat} />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Concise note for remaining empty weeks if some had no data */}
+                {hasInactiveWeeks && (
+                  <div className="fitbee-remaining-weeks-empty">
+                    The other {inactiveCount === 1 ? 'week had' : 'weeks had'} no data.
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        );
-      })()}
+            );
+          })()}
+        </div>
+      </div>
     </div>
   );
 };

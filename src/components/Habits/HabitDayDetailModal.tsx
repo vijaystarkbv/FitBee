@@ -40,15 +40,15 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
       <div
         id="habit-day-detail-modal"
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
+          backgroundColor: 'var(--fb-surface)',
+          borderRadius: 20,
           padding: '24px 22px',
           maxWidth: 440,
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 24px 48px rgba(0, 0, 0, 0.12)',
-          border: '1px solid #E8E8E6',
+          boxShadow: 'var(--fb-shadow-lg)',
+          border: '1px solid var(--fb-border)',
           position: 'relative',
           fontFamily: "'Inter', sans-serif",
           boxSizing: 'border-box',
@@ -59,10 +59,10 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 16 }}>
           <div>
-            <span style={{ fontSize: 12, fontWeight: 700, color: '#9CA3AF', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
               Habit History Log
             </span>
-            <h3 style={{ fontSize: 18, fontWeight: 750, color: '#1F2937', margin: '2px 0 0' }}>
+            <h3 style={{ fontSize: 18, fontWeight: 750, color: 'var(--fb-text)', margin: '2px 0 0' }}>
               {formattedDate}
             </h3>
           </div>
@@ -73,7 +73,7 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
               background: 'none',
               border: 'none',
               fontSize: 24,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               cursor: 'pointer',
               padding: 4,
               lineHeight: 1,
@@ -90,19 +90,19 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '12px 14px',
-            borderRadius: 16,
-            backgroundColor: '#FAFAF8',
-            border: '1px solid #E5E7EB',
+            borderRadius: 14,
+            backgroundColor: 'var(--fb-surface-2)',
+            border: '1px solid var(--fb-border)',
             marginBottom: 16,
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: 20 }}>{isTimed ? '⏱️' : '✓'}</span>
+            <span style={{ fontSize: 18, color: 'var(--fb-accent-text)' }}>{isTimed ? '⏱️' : '✓'}</span>
             <div>
-              <h4 style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+              <h4 style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
                 {habit.name}
               </h4>
-              <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>
+              <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
                 {isTimed ? `Daily target: ${formatDuration(targetSeconds)}` : 'Checklist task'}
               </p>
             </div>
@@ -111,10 +111,10 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
           <div
             style={{
               padding: '4px 10px',
-              borderRadius: 12,
-              backgroundColor: isCompleted ? '#EAF5EE' : '#FDEBEB',
-              color: isCompleted ? '#2D6A4F' : '#A83232',
-              border: isCompleted ? '1px solid #B7E4C7' : '1px solid #FECACA',
+              borderRadius: 999,
+              backgroundColor: isCompleted ? 'var(--fb-success-soft)' : 'var(--fb-danger-soft)',
+              color: isCompleted ? 'var(--fb-success-text)' : 'var(--fb-danger-text)',
+              border: isCompleted ? '1px solid var(--fb-success-border)' : '1px solid var(--fb-danger-border)',
               fontSize: 12,
               fontWeight: 700,
             }}
@@ -126,12 +126,12 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
         {/* Timed Habit Sessions */}
         {isTimed ? (
           <div>
-            <h4 style={{ fontSize: 13, fontWeight: 700, color: '#4B5563', margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <h4 style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)', margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
               Logged Sessions ({sessions.length})
             </h4>
 
             {sessions.length === 0 ? (
-              <div style={{ padding: '18px', textAlign: 'center', backgroundColor: '#F9FAFB', borderRadius: 14, color: '#9CA3AF', fontSize: 13 }}>
+              <div style={{ padding: '18px', textAlign: 'center', backgroundColor: 'var(--fb-surface-2)', border: '1px dashed var(--fb-border)', borderRadius: 12, color: 'var(--fb-text-muted)', fontSize: 13 }}>
                 No timer sessions recorded on this day.
               </div>
             ) : (
@@ -144,28 +144,28 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '10px 14px',
-                      backgroundColor: '#FFFFFF',
+                      backgroundColor: 'var(--fb-surface-2)',
                       borderRadius: 12,
-                      border: '1px solid #E5E7EB',
+                      border: '1px solid var(--fb-border)',
                     }}
                   >
                     <div>
-                      <span style={{ fontSize: 13, fontWeight: 650, color: '#1F2937' }}>
+                      <span style={{ fontSize: 13, fontWeight: 650, color: 'var(--fb-text)' }}>
                         Session {s.session_index || i + 1}
                       </span>
-                      <p style={{ fontSize: 11, color: '#6B7280', margin: '2px 0 0' }}>
+                      <p style={{ fontSize: 11, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
                         {formatTimeAmPm(s.started_at)} – {formatTimeAmPm(s.ended_at)}
                       </p>
                     </div>
 
                     <div
                       style={{
-                        backgroundColor: '#F3F4F6',
+                        backgroundColor: 'var(--fb-surface-subtle)',
                         padding: '3px 9px',
                         borderRadius: 8,
                         fontSize: 12,
                         fontWeight: 700,
-                        color: '#374151',
+                        color: 'var(--fb-text)',
                       }}
                     >
                       {formatDuration(s.duration_seconds)}
@@ -182,31 +182,31 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 paddingTop: 12,
-                borderTop: '1px solid #E5E7EB',
+                borderTop: '1px solid var(--fb-border)',
                 marginTop: 6,
               }}
             >
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#1F2937' }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)' }}>
                 Total Actual Time
               </span>
-              <span style={{ fontSize: 15, fontWeight: 800, color: isCompleted ? '#2D6A4F' : '#5C8D89' }}>
+              <span style={{ fontSize: 15, fontWeight: 800, color: isCompleted ? 'var(--fb-success-text)' : 'var(--fb-accent-text)' }}>
                 {formatDuration(actualSeconds)} / {formatDuration(targetSeconds)}
               </span>
             </div>
           </div>
         ) : (
           /* Checklist Habit Detail */
-          <div style={{ padding: '14px', backgroundColor: '#FAFAF8', borderRadius: 14, border: '1px solid #E5E7EB' }}>
+          <div style={{ padding: '14px', backgroundColor: 'var(--fb-surface-2)', borderRadius: 12, border: '1px solid var(--fb-border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#374151' }}>
+              <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--fb-text)' }}>
                 Daily Status
               </span>
-              <span style={{ fontSize: 14, fontWeight: 750, color: isCompleted ? '#2D6A4F' : '#9CA3AF' }}>
+              <span style={{ fontSize: 14, fontWeight: 750, color: isCompleted ? 'var(--fb-success-text)' : 'var(--fb-text-muted)' }}>
                 {isCompleted ? '✓ Completed' : 'Incomplete'}
               </span>
             </div>
             {log?.completed_at && (
-              <p style={{ fontSize: 11, color: '#6B7280', margin: '6px 0 0' }}>
+              <p style={{ fontSize: 11, color: 'var(--fb-text-secondary)', margin: '6px 0 0' }}>
                 Marked completed at {formatTimeAmPm(log.completed_at)}
               </p>
             )}
@@ -221,14 +221,14 @@ export const HabitDayDetailModal: React.FC<HabitDayDetailModalProps> = ({
             style={{
               width: '100%',
               padding: '12px',
-              borderRadius: 14,
+              borderRadius: 12,
               border: 'none',
-              backgroundColor: '#5C8D89',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--fb-accent)',
+              color: 'var(--fb-accent-on)',
               fontSize: 14,
               fontWeight: 700,
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+              boxShadow: 'var(--fb-shadow-sm)',
               transition: 'all 150ms ease',
             }}
           >

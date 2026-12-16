@@ -27,14 +27,14 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
     return (
       <div
         style={{
-          backgroundColor: '#FAFAF8',
-          borderRadius: 20,
+          backgroundColor: 'var(--fb-surface-2)',
+          borderRadius: 16,
           padding: '28px 20px',
           textAlign: 'center',
-          border: '1px dashed #E8E8E6',
+          border: '1px dashed var(--fb-border-strong)',
         }}
       >
-        <p style={{ fontSize: 13, fontWeight: 500, color: '#6B7280', margin: 0 }}>
+        <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--fb-text-secondary)', margin: 0 }}>
           No comparable workout data available for this week yet.
         </p>
       </div>
@@ -112,11 +112,11 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                 width: 10,
                 height: 10,
                 borderRadius: '50%',
-                backgroundColor: '#6B9FE8',
+                backgroundColor: 'var(--fb-info)',
                 display: 'inline-block',
               }}
             />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
               {isBaselineOnly ? 'Current (100% Baseline)' : 'Current Week'}
             </span>
           </div>
@@ -129,11 +129,11 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                   width: 10,
                   height: 10,
                   borderRadius: '50%',
-                  backgroundColor: '#C96A6A',
+                  backgroundColor: 'var(--fb-danger)',
                   display: 'inline-block',
                 }}
               />
-              <span style={{ fontSize: 12, fontWeight: 600, color: '#6B7280' }}>
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
                 Previous Baseline (100%)
               </span>
             </div>
@@ -141,7 +141,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
         </div>
 
         {isBaselineOnly && (
-          <span style={{ fontSize: 11, fontWeight: 600, color: '#9CA3AF' }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-muted)' }}>
             First week sets baseline
           </span>
         )}
@@ -173,7 +173,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                 y1={y}
                 x2={width - padRight}
                 y2={y}
-                stroke={level === 100 ? '#E8E8E6' : '#F3F4F6'}
+                stroke={level === 100 ? 'var(--fb-border-strong)' : 'var(--fb-chart-grid)'}
                 strokeWidth={level === 100 ? 1.5 : 1}
                 strokeDasharray={level === 100 ? undefined : '3 3'}
               />
@@ -183,7 +183,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                 textAnchor="end"
                 fontSize={10}
                 fontWeight={level === 100 ? 700 : 500}
-                fill={level === 100 ? '#9CA3AF' : '#D1D5DB'}
+                fill={level === 100 ? 'var(--fb-text-secondary)' : 'var(--fb-text-muted)'}
                 fontFamily="'Inter', sans-serif"
               >
                 {level}%
@@ -198,7 +198,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
             <path
               d={redPathD}
               fill="none"
-              stroke="#C96A6A"
+              stroke="var(--fb-danger)"
               strokeWidth={2.4}
               strokeDasharray="4 3"
               strokeLinecap="round"
@@ -211,8 +211,8 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                 cx={rp.x}
                 cy={rp.y}
                 r={4}
-                fill="#FFFFFF"
-                stroke="#C96A6A"
+                fill="var(--fb-surface)"
+                stroke="var(--fb-danger)"
                 strokeWidth={2}
               />
             ))}
@@ -223,7 +223,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
         <path
           d={bluePathD}
           fill="none"
-          stroke="#6B9FE8"
+          stroke="var(--fb-info)"
           strokeWidth={3}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -268,7 +268,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
 
               {/* Pulse / Highlight when hovered */}
               {isSelected && (
-                <circle cx={bp.x} cy={bp.y} r={9} fill="#6B9FE8" opacity={0.25} />
+                <circle cx={bp.x} cy={bp.y} r={9} fill="var(--fb-info)" opacity={0.25} />
               )}
 
               {/* Dot Center */}
@@ -276,8 +276,8 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                 cx={bp.x}
                 cy={bp.y}
                 r={isSelected ? 6 : 5}
-                fill="#6B9FE8"
-                stroke="#FFFFFF"
+                fill="var(--fb-info)"
+                stroke="var(--fb-surface)"
                 strokeWidth={2.5}
                 style={{ transition: 'all 150ms ease' }}
               />
@@ -289,7 +289,7 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
                 textAnchor="middle"
                 fontSize={11}
                 fontWeight={isSelected ? 750 : 600}
-                fill={isSelected ? '#1F2937' : '#6B7280'}
+                fill={isSelected ? 'var(--fb-text)' : 'var(--fb-text-secondary)'}
                 fontFamily="'Inter', sans-serif"
               >
                 {bp.point.dayLabel}
@@ -307,14 +307,15 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
             left: `${(activeTooltip.x / width) * 100}%`,
             top: `${Math.max(0, (activeTooltip.y / height) * 100 - 32)}%`,
             transform: 'translate(-50%, -100%)',
-            backgroundColor: '#1F2937',
-            color: '#FFFFFF',
+            backgroundColor: 'var(--fb-surface)',
+            color: 'var(--fb-text)',
+            border: '1px solid var(--fb-border-strong)',
             padding: '6px 12px',
             borderRadius: 10,
             fontSize: 12,
             fontWeight: 600,
             whiteSpace: 'nowrap',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.2)',
+            boxShadow: 'var(--fb-shadow-md)',
             pointerEvents: 'none',
             zIndex: 20,
             animation: 'fadeIn 120ms ease-out',
@@ -322,11 +323,11 @@ export const WorkoutPerformanceGraph: React.FC<WorkoutPerformanceGraphProps> = (
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <span>{activeTooltip.dayName}:</span>
-            <span style={{ color: activeTooltip.pct >= 100 ? '#86EFAC' : '#FCA5A5', fontWeight: 700 }}>
+            <span style={{ color: activeTooltip.pct >= 100 ? 'var(--fb-success-text)' : 'var(--fb-danger-text)', fontWeight: 700 }}>
               {activeTooltip.pct}%
             </span>
           </div>
-          <div style={{ fontSize: 10, fontWeight: 500, color: '#D1D5DB', marginTop: 2 }}>
+          <div style={{ fontSize: 10, fontWeight: 500, color: 'var(--fb-text-secondary)', marginTop: 2 }}>
             {activeTooltip.exerciseNames.length} {activeTooltip.exerciseNames.length === 1 ? 'exercise' : 'exercises'}
           </div>
         </div>

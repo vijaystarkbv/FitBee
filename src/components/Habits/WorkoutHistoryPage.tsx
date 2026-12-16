@@ -96,14 +96,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({
   };
 
   return (
-    <div
-      style={{
-        maxWidth: 520,
-        margin: '0 auto',
-        padding: '20px 24px 100px',
-        fontFamily: "'Inter', sans-serif",
-      }}
-    >
+    <div className="fb-page-container fitbee-page-enter">
       {/* ── Back Navigation Button ── */}
       <button
         type="button"
@@ -112,13 +105,13 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({
           background: 'none',
           border: 'none',
           cursor: 'pointer',
-          display: 'flex',
+          display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
           fontFamily: 'inherit',
           fontSize: 14,
-          fontWeight: 500,
-          color: '#6B7280',
+          fontWeight: 600,
+          color: 'var(--fb-text-secondary)',
           padding: 0,
           marginBottom: 16,
         }}
@@ -130,227 +123,227 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({
       </button>
 
       {/* ── Page Title ── */}
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#1F2937', margin: 0 }}>
+      <div style={{ marginBottom: 22 }}>
+        <h1 style={{ fontSize: 26, fontWeight: 800, color: 'var(--fb-text)', margin: 0, letterSpacing: '-0.02em' }}>
           Workout History
         </h1>
-        <p style={{ fontSize: 13, color: '#6B7280', margin: '4px 0 0' }}>
+        <p style={{ fontSize: 13.5, color: 'var(--fb-text-secondary)', margin: '4px 0 0', fontWeight: 500 }}>
           Monthly workout logs and scheduled routine tracking
         </p>
       </div>
 
-      {/* ── Monthly Summary Card ── */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
-          padding: '22px 20px',
-          border: '1px solid #E8E8E6',
-          boxShadow: '0 8px 32px rgba(0,0,0,0.05)',
-          marginBottom: 24,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 750, color: '#1F2937', margin: 0 }}>
-            {summary?.monthLabel || 'Monthly Summary'}
-          </h2>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#D9773F' }}>
-            {summary?.completionRate ?? 0}% completed
-          </span>
+      <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
+        {/* Left column on Desktop: Monthly Summary + Legend */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {/* ── Monthly Summary Card ── */}
+          <div
+            className="fb-card"
+            style={{
+              padding: '22px 20px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
+              <h2 style={{ fontSize: 18, fontWeight: 750, color: 'var(--fb-text)', margin: 0 }}>
+                {summary?.monthLabel || 'Monthly Summary'}
+              </h2>
+              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-streak)' }}>
+                {summary?.completionRate ?? 0}% completed
+              </span>
+            </div>
+
+            {loading ? (
+              <div style={{ padding: '20px 0', textAlign: 'center', color: 'var(--fb-text-secondary)', fontSize: 13 }}>
+                Loading monthly summary...
+              </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {/* Workouts Completed / Planned */}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    backgroundColor: 'var(--fb-surface-2)',
+                    padding: '12px 14px',
+                    borderRadius: 12,
+                    border: '1px solid var(--fb-border)',
+                  }}
+                >
+                  <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
+                    Workouts completed
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                    <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--fb-text)' }}>
+                      {summary?.workoutsCompleted ?? 0}
+                    </span>
+                    <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>
+                      / {summary?.plannedWorkouts ?? 0} planned
+                    </span>
+                  </div>
+                </div>
+
+                {/* Exercises Performed & Sets Completed */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+                  <div
+                    style={{
+                      backgroundColor: 'var(--fb-surface-2)',
+                      padding: '12px 14px',
+                      borderRadius: 12,
+                      border: '1px solid var(--fb-border)',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', textTransform: 'uppercase' }}>
+                      Exercises performed
+                    </span>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--fb-text)', marginTop: 2 }}>
+                      {summary?.exercisesPerformed ?? 0}
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      backgroundColor: 'var(--fb-surface-2)',
+                      padding: '12px 14px',
+                      borderRadius: 12,
+                      border: '1px solid var(--fb-border)',
+                      textAlign: 'center',
+                    }}
+                  >
+                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', textTransform: 'uppercase' }}>
+                      Sets completed
+                    </span>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: 'var(--fb-text)', marginTop: 2 }}>
+                      {summary?.setsCompleted ?? 0}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ── Calendar Status Legend ── */}
+          <div
+            className="fb-card"
+            style={{
+              padding: '16px 20px',
+            }}
+          >
+            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+              Calendar Status
+            </span>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginTop: 12 }}>
+              {/* Completed Planned */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--fb-success)',
+                    display: 'inline-block',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
+                  Completed workout
+                </span>
+              </div>
+
+              {/* Missed Planned */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--fb-danger)',
+                    display: 'inline-block',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
+                  Missed planned
+                </span>
+              </div>
+
+              {/* Extra Workout */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--fb-info)',
+                    display: 'inline-block',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
+                  Extra workout
+                </span>
+              </div>
+
+              {/* Pending Today / Upcoming */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--fb-warning)',
+                    display: 'inline-block',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
+                  Pending today
+                </span>
+              </div>
+
+              {/* Upcoming Scheduled */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    backgroundColor: '#38BDF8',
+                    display: 'inline-block',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
+                  Upcoming planned
+                </span>
+              </div>
+
+              {/* Rest Day */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    backgroundColor: 'var(--fb-border-strong)',
+                    display: 'inline-block',
+                  }}
+                />
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
+                  Rest / no workout
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {loading ? (
-          <div style={{ padding: '20px 0', textAlign: 'center', color: '#6B7280', fontSize: 13 }}>
-            Loading monthly summary...
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {/* Workouts Completed / Planned */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                backgroundColor: '#FAFAF8',
-                padding: '12px 14px',
-                borderRadius: 14,
-                border: '1px solid #E8E8E6',
-              }}
-            >
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#374151' }}>
-                Workouts completed
-              </span>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                <span style={{ fontSize: 16, fontWeight: 800, color: '#1F2937' }}>
-                  {summary?.workoutsCompleted ?? 0}
-                </span>
-                <span style={{ fontSize: 12, color: '#6B7280' }}>
-                  / {summary?.plannedWorkouts ?? 0} planned
-                </span>
-              </div>
-            </div>
-
-            {/* Exercises Performed & Sets Completed */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
-              <div
-                style={{
-                  backgroundColor: '#FAFAF8',
-                  padding: '12px 14px',
-                  borderRadius: 14,
-                  border: '1px solid #E8E8E6',
-                  textAlign: 'center',
-                }}
-              >
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', textTransform: 'uppercase' }}>
-                  Exercises performed
-                </span>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#1F2937', marginTop: 2 }}>
-                  {summary?.exercisesPerformed ?? 0}
-                </div>
-              </div>
-
-              <div
-                style={{
-                  backgroundColor: '#FAFAF8',
-                  padding: '12px 14px',
-                  borderRadius: 14,
-                  border: '1px solid #E8E8E6',
-                  textAlign: 'center',
-                }}
-              >
-                <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280', textTransform: 'uppercase' }}>
-                  Sets completed
-                </span>
-                <div style={{ fontSize: 18, fontWeight: 800, color: '#1F2937', marginTop: 2 }}>
-                  {summary?.setsCompleted ?? 0}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ── Monthly Calendar with Seamless Capsules ── */}
-      <WorkoutCalendar
-        viewDate={viewDate}
-        onPrevMonth={handlePrevMonth}
-        onNextMonth={handleNextMonth}
-        isNextMonthDisabled={isNextMonthDisabled}
-        dailyMap={summary?.dailyMap || {}}
-        todayDateStr={todayDateStr}
-        onSelectDate={handleSelectDate}
-      />
-
-      {/* ── Calendar Status Legend ── */}
-      <div
-        style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 20,
-          padding: '16px 20px',
-          border: '1px solid #E8E8E6',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.03)',
-        }}
-      >
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#6B7280', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-          Calendar Status
-        </span>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginTop: 12 }}>
-          {/* Completed Planned */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: '#5E9F76',
-                display: 'inline-block',
-              }}
-            />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
-              Completed workout
-            </span>
-          </div>
-
-          {/* Missed Planned */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: '#C96A6A',
-                display: 'inline-block',
-              }}
-            />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
-              Missed planned
-            </span>
-          </div>
-
-          {/* Extra Workout */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: '#6B9FE8',
-                display: 'inline-block',
-              }}
-            />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
-              Extra workout
-            </span>
-          </div>
-
-          {/* Pending Today / Upcoming */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: '#F59E0B',
-                display: 'inline-block',
-              }}
-            />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
-              Pending today
-            </span>
-          </div>
-
-          {/* Upcoming Scheduled */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: '#38BDF8',
-                display: 'inline-block',
-              }}
-            />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
-              Upcoming planned
-            </span>
-          </div>
-
-          {/* Rest Day */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span
-              style={{
-                width: 12,
-                height: 12,
-                borderRadius: '50%',
-                backgroundColor: '#D1D5DB',
-                display: 'inline-block',
-              }}
-            />
-            <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
-              Rest / no workout
-            </span>
-          </div>
+        {/* Right column on Desktop: Monthly Calendar with Seamless Capsules */}
+        <div>
+          <WorkoutCalendar
+            viewDate={viewDate}
+            onPrevMonth={handlePrevMonth}
+            onNextMonth={handleNextMonth}
+            isNextMonthDisabled={isNextMonthDisabled}
+            dailyMap={summary?.dailyMap || {}}
+            todayDateStr={todayDateStr}
+            onSelectDate={handleSelectDate}
+          />
         </div>
       </div>
 

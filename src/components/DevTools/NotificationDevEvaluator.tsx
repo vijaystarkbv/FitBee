@@ -107,22 +107,22 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
         marginTop: 24,
         padding: 16,
         borderRadius: 16,
-        backgroundColor: '#F8FAFC',
-        border: '1.5px dashed #5C8D89',
+        backgroundColor: 'var(--fb-surface-2)',
+        border: '1.5px dashed var(--fb-accent)',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, gap: 12, flexWrap: 'wrap' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <span style={{ fontSize: 13, fontWeight: 700, color: '#134E4A' }}>
+            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text)' }}>
               Notification Engine Evaluator
             </span>
             <span
               style={{
                 fontSize: 10,
                 fontWeight: 700,
-                color: '#D97706',
-                background: '#FEF3C7',
+                color: 'var(--fb-warning-text)',
+                background: 'var(--fb-warning-soft)',
                 padding: '2px 6px',
                 borderRadius: 6,
               }}
@@ -130,7 +130,7 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
               DEV ONLY
             </span>
           </div>
-          <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>
+          <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
             Inspect what the decision engine calculates for current account state.
           </p>
         </div>
@@ -139,8 +139,8 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
             onClick={handleRunEvaluationTest}
             disabled={evalLoading}
             style={{
-              backgroundColor: '#5C8D89',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--fb-accent)',
+              color: 'var(--fb-accent-on)',
               border: 'none',
               padding: '6px 12px',
               borderRadius: 8,
@@ -156,8 +156,8 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
             onClick={handleSendTestPush}
             disabled={pushSending}
             style={{
-              backgroundColor: '#0F766E',
-              color: '#FFFFFF',
+              backgroundColor: 'var(--fb-accent-pressed)',
+              color: 'var(--fb-accent-on)',
               border: 'none',
               padding: '6px 12px',
               borderRadius: 8,
@@ -177,9 +177,9 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
           style={{
             padding: '6px 10px',
             borderRadius: 6,
-            backgroundColor: '#F0FDFA',
-            border: '1px solid #99F6E4',
-            color: '#0D9488',
+            backgroundColor: 'var(--fb-accent-soft)',
+            border: '1px solid var(--fb-accent)',
+            color: 'var(--fb-accent-text)',
             fontSize: 11,
             fontWeight: 600,
             marginBottom: 8,
@@ -195,10 +195,10 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
             marginTop: 12,
             padding: 12,
             borderRadius: 8,
-            backgroundColor: '#FFFFFF',
-            border: '1px solid #E2E8F0',
+            backgroundColor: 'var(--fb-surface)',
+            border: '1px solid var(--fb-border)',
             fontSize: 12,
-            color: '#1E293B',
+            color: 'var(--fb-text)',
             lineHeight: 1.5,
           }}
         >
@@ -208,7 +208,7 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
           <div><strong>Local Date:</strong> {evalResult.localDate} (Slot: {evalResult.slot})</div>
           <div><strong>Pending Categories:</strong> {evalResult.pendingCategories.join(', ') || 'None'}</div>
           {evalResult.reason && (
-            <div style={{ color: '#64748B', marginTop: 4 }}>
+            <div style={{ color: 'var(--fb-text-secondary)', marginTop: 4 }}>
               <strong>Reason:</strong> {evalResult.reason}
             </div>
           )}
@@ -218,13 +218,13 @@ export const NotificationDevEvaluator: React.FC<NotificationDevEvaluatorProps> =
                 marginTop: 8,
                 padding: 10,
                 borderRadius: 6,
-                backgroundColor: '#EFF6FF',
-                border: '1px solid #BFDBFE',
+                backgroundColor: 'var(--fb-info-soft)',
+                border: '1px solid var(--fb-info)',
               }}
             >
-              <div style={{ fontWeight: 700, color: '#1E40AF' }}>{evalResult.message.title}</div>
-              <div style={{ color: '#1E3A8A' }}>{evalResult.message.body}</div>
-              <div style={{ fontSize: 11, color: '#60A5FA', marginTop: 4 }}>
+              <div style={{ fontWeight: 700, color: 'var(--fb-info)' }}>{evalResult.message.title}</div>
+              <div style={{ color: 'var(--fb-text)' }}>{evalResult.message.body}</div>
+              <div style={{ fontSize: 11, color: 'var(--fb-text-secondary)', marginTop: 4 }}>
                 Message ID: {evalResult.message.id} | Deep link: {evalResult.deepLinkUrl}
               </div>
             </div>

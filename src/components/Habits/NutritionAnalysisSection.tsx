@@ -111,16 +111,16 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
               fontWeight: 750,
               textTransform: 'uppercase',
               letterSpacing: '0.08em',
-              color: '#5C8D89',
+              color: 'var(--fb-accent-text)',
             }}
           >
             Nutrition Logs
           </span>
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 2 }}>
-            <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+            <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
               Macro Logs
             </h2>
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#6B7280' }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
               {dateRangeLabel}
             </span>
           </div>
@@ -128,28 +128,25 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
 
         {/* Weekly Analysis Card */}
         <div
+          className="fb-card"
           style={{
-            backgroundColor: '#FFFFFF',
-            borderRadius: 24,
             padding: 24,
-            border: '1px solid #E8E8E6',
-            boxShadow: '0 8px 32px rgba(0,0,0,0.05)',
           }}
         >
           {loading ? (
-            <div style={{ padding: '36px 0', textAlign: 'center', color: '#6B7280', fontSize: 14 }}>
+            <div style={{ padding: '36px 0', textAlign: 'center', color: 'var(--fb-text-secondary)', fontSize: 14 }}>
               Loading weekly nutrition analysis...
             </div>
           ) : loadError ? (
-            <div style={{ padding: '24px 16px', textAlign: 'center', color: '#991B1B', fontSize: 13 }}>
+            <div style={{ padding: '24px 16px', textAlign: 'center', color: 'var(--fb-danger-text)', fontSize: 13 }}>
               <p style={{ margin: '0 0 10px' }}>{loadError}</p>
               <button
                 type="button"
                 onClick={loadWeeklyData}
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '1px solid #FCA5A5',
-                  color: '#991B1B',
+                  backgroundColor: 'var(--fb-danger-soft)',
+                  border: '1px solid var(--fb-danger-border)',
+                  color: 'var(--fb-danger-text)',
                   borderRadius: 8,
                   padding: '6px 12px',
                   fontSize: 12,
@@ -161,9 +158,9 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
               </button>
             </div>
           ) : (
-            <div>
-              {/* Primary Weekly Calorie Chart */}
-              <div style={{ marginBottom: 20 }}>
+            <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
+              {/* Left Column: Primary Weekly Calorie Chart */}
+              <div>
                 <WeeklyCalorieChart
                   days={daySummaries}
                   targetCalories={targets.calories}
@@ -171,182 +168,185 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
                 />
               </div>
 
-              {/* Macro Summary Header */}
-              <div style={{ marginBottom: 12 }}>
-                <h3 style={{ fontSize: 15, fontWeight: 700, color: '#1F2937', margin: 0 }}>
-                  Weekly Consistency & Targets
-                </h3>
-                <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>
-                  {averages.hasLogs
-                    ? `Calculated from ${averages.loggedCount} ${averages.loggedCount === 1 ? 'day' : 'days'} with logged meals`
-                    : 'No nutrition logs recorded for this week yet'}
-                </p>
-              </div>
-
-              {!averages.hasLogs ? (
-                /* Calm Empty State */
-                <div
-                  style={{
-                    backgroundColor: '#FAFAF8',
-                    borderRadius: 18,
-                    padding: '20px 16px',
-                    textAlign: 'center',
-                    border: '1px dashed #E8E8E6',
-                    marginBottom: 20,
-                  }}
-                >
-                  <p style={{ fontSize: 13, color: '#6B7280', margin: 0 }}>
-                    Log your daily meals in the <strong>Log Meal</strong> tab to see your weekly macro consistency and averages.
+              {/* Right Column: Macro Summary Header + Targets + View More */}
+              <div>
+                <div style={{ marginBottom: 12 }}>
+                  <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
+                    Weekly Consistency & Targets
+                  </h3>
+                  <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
+                    {averages.hasLogs
+                      ? `Calculated from ${averages.loggedCount} ${averages.loggedCount === 1 ? 'day' : 'days'} with logged meals`
+                      : 'No nutrition logs recorded for this week yet'}
                   </p>
                 </div>
-              ) : (
-                /* Macro Summary Cards Grid */
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
-                  {/* Calories Avg Card */}
+
+                {!averages.hasLogs ? (
+                  /* Calm Empty State */
                   <div
                     style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      backgroundColor: '#FAFAF8',
-                      padding: '14px 16px',
+                      backgroundColor: 'var(--fb-surface-2)',
                       borderRadius: 16,
-                      border: '1px solid #E8E8E6',
+                      padding: '20px 16px',
+                      textAlign: 'center',
+                      border: '1px dashed var(--fb-border-strong)',
+                      marginBottom: 16,
                     }}
                   >
-                    <div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#1F2937' }}>
-                        Calories Average
-                      </div>
-                      <div style={{ fontSize: 12, color: '#6B7280', marginTop: 2 }}>
-                        {averages.avgCalories.toLocaleString()}
-                        {targets.calories > 0 && ` / ${targets.calories.toLocaleString()} kcal goal`}
-                      </div>
-                    </div>
+                    <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: 0 }}>
+                      Log your daily meals in the <strong>Log Meal</strong> tab to see your weekly macro consistency and averages.
+                    </p>
+                  </div>
+                ) : (
+                  /* Macro Summary Cards Grid */
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
+                    {/* Calories Avg Card */}
                     <div
                       style={{
-                        padding: '4px 10px',
-                        borderRadius: 10,
-                        backgroundColor: '#E6F4EA',
-                        color: '#4C8861',
-                        fontSize: 13,
-                        fontWeight: 750,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        backgroundColor: 'var(--fb-surface-2)',
+                        padding: '14px 16px',
+                        borderRadius: 14,
+                        border: '1px solid var(--fb-border)',
                       }}
                     >
-                      {averages.calPercent}%
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)' }}>
+                          Calories Average
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', marginTop: 2 }}>
+                          {averages.avgCalories.toLocaleString()}
+                          {targets.calories > 0 && ` / ${targets.calories.toLocaleString()} kcal goal`}
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: 10,
+                          backgroundColor: 'var(--fb-success-soft)',
+                          border: '1px solid var(--fb-success-border)',
+                          color: 'var(--fb-success-text)',
+                          fontSize: 13,
+                          fontWeight: 750,
+                        }}
+                      >
+                        {averages.calPercent}%
+                      </div>
+                    </div>
+
+                    {/* Other 3 Macros: Protein, Carbs, Fat */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+                      {/* Protein */}
+                      <div
+                        style={{
+                          backgroundColor: 'var(--fb-surface-2)',
+                          padding: '12px 10px',
+                          borderRadius: 14,
+                          border: '1px solid var(--fb-border)',
+                          textAlign: 'center',
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--fb-text-secondary)' }}>Protein</div>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 2px' }}>
+                          {averages.avgProtein}g
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
+                          {targets.protein > 0 ? `${averages.avgProtein} / ${targets.protein}g` : 'average'}
+                        </div>
+                        {targets.protein > 0 && (
+                          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-macro-protein)', marginTop: 4 }}>
+                            {averages.proteinPercent}%
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Carbs */}
+                      <div
+                        style={{
+                          backgroundColor: 'var(--fb-surface-2)',
+                          padding: '12px 10px',
+                          borderRadius: 14,
+                          border: '1px solid var(--fb-border)',
+                          textAlign: 'center',
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--fb-text-secondary)' }}>Carbs</div>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 2px' }}>
+                          {averages.avgCarbs}g
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
+                          {targets.carbs > 0 ? `${averages.avgCarbs} / ${targets.carbs}g` : 'average'}
+                        </div>
+                        {targets.carbs > 0 && (
+                          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-macro-carbs)', marginTop: 4 }}>
+                            {averages.carbsPercent}%
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Fat */}
+                      <div
+                        style={{
+                          backgroundColor: 'var(--fb-surface-2)',
+                          padding: '12px 10px',
+                          borderRadius: 14,
+                          border: '1px solid var(--fb-border)',
+                          textAlign: 'center',
+                        }}
+                      >
+                        <div style={{ fontSize: 12, fontWeight: 650, color: 'var(--fb-text-secondary)' }}>Fat</div>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--fb-text)', margin: '4px 0 2px' }}>
+                          {averages.avgFat}g
+                        </div>
+                        <div style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
+                          {targets.fat > 0 ? `${averages.avgFat} / ${targets.fat}g` : 'average'}
+                        </div>
+                        {targets.fat > 0 && (
+                          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-macro-fat)', marginTop: 4 }}>
+                            {averages.fatPercent}%
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
+                )}
 
-                  {/* Other 3 Macros: Protein, Carbs, Fat */}
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-                    {/* Protein */}
-                    <div
-                      style={{
-                        backgroundColor: '#FAFAF8',
-                        padding: '12px 10px',
-                        borderRadius: 16,
-                        border: '1px solid #E8E8E6',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div style={{ fontSize: 12, fontWeight: 650, color: '#4B5563' }}>Protein</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: '4px 0 2px' }}>
-                        {averages.avgProtein}g
-                      </div>
-                      <div style={{ fontSize: 11, color: '#6B7280' }}>
-                        {targets.protein > 0 ? `${averages.avgProtein} / ${targets.protein}g` : 'average'}
-                      </div>
-                      {targets.protein > 0 && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: '#5C8D89', marginTop: 4 }}>
-                          {averages.proteinPercent}%
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Carbs */}
-                    <div
-                      style={{
-                        backgroundColor: '#FAFAF8',
-                        padding: '12px 10px',
-                        borderRadius: 16,
-                        border: '1px solid #E8E8E6',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div style={{ fontSize: 12, fontWeight: 650, color: '#4B5563' }}>Carbs</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: '4px 0 2px' }}>
-                        {averages.avgCarbs}g
-                      </div>
-                      <div style={{ fontSize: 11, color: '#6B7280' }}>
-                        {targets.carbs > 0 ? `${averages.avgCarbs} / ${targets.carbs}g` : 'average'}
-                      </div>
-                      {targets.carbs > 0 && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: '#D97706', marginTop: 4 }}>
-                          {averages.carbsPercent}%
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Fat */}
-                    <div
-                      style={{
-                        backgroundColor: '#FAFAF8',
-                        padding: '12px 10px',
-                        borderRadius: 16,
-                        border: '1px solid #E8E8E6',
-                        textAlign: 'center',
-                      }}
-                    >
-                      <div style={{ fontSize: 12, fontWeight: 650, color: '#4B5563' }}>Fat</div>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: '#1F2937', margin: '4px 0 2px' }}>
-                        {averages.avgFat}g
-                      </div>
-                      <div style={{ fontSize: 11, color: '#6B7280' }}>
-                        {targets.fat > 0 ? `${averages.avgFat} / ${targets.fat}g` : 'average'}
-                      </div>
-                      {targets.fat > 0 && (
-                        <div style={{ fontSize: 11, fontWeight: 700, color: '#C96A6A', marginTop: 4 }}>
-                          {averages.fatPercent}%
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* View More → Navigation Action */}
-              <button
-                type="button"
-                onClick={onViewMoreHistory}
-                style={{
-                  width: '100%',
-                  height: 48,
-                  borderRadius: 18,
-                  backgroundColor: '#FAFAF8',
-                  border: '1px solid #E8E8E6',
-                  color: '#1F2937',
-                  fontFamily: 'inherit',
-                  fontSize: 14,
-                  fontWeight: 650,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.backgroundColor = '#F3F4F6';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.backgroundColor = '#FAFAF8';
-                  e.currentTarget.style.transform = 'translateY(0)';
-                }}
-              >
-                <span>View full nutrition history</span>
-                <span style={{ color: '#5C8D89', fontSize: 16 }}>→</span>
-              </button>
+                {/* View More → Navigation Action */}
+                <button
+                  type="button"
+                  onClick={onViewMoreHistory}
+                  style={{
+                    width: '100%',
+                    height: 46,
+                    borderRadius: 14,
+                    backgroundColor: 'var(--fb-surface-2)',
+                    border: '1px solid var(--fb-border)',
+                    color: 'var(--fb-text)',
+                    fontFamily: 'inherit',
+                    fontSize: 14,
+                    fontWeight: 650,
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 8,
+                    transition: 'all 180ms cubic-bezier(0.4, 0, 0.2, 1)',
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.backgroundColor = 'var(--fb-surface-hover)';
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'var(--fb-surface-2)';
+                    e.currentTarget.style.transform = 'translateY(0)';
+                  }}
+                >
+                  <span>View full nutrition history</span>
+                  <span style={{ color: 'var(--fb-accent-text)', fontSize: 16 }}>→</span>
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -355,7 +355,7 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
       {/* ══════════════════════════════════════════════════════ */}
       {/* ── SECTION 2: WORKOUT LOGS ── */}
       {/* ══════════════════════════════════════════════════════ */}
-      <div style={{ paddingTop: 8 }}>
+      <div style={{ paddingTop: 4 }}>
         <WorkoutAnalysisSection
           profile={profile}
           onViewWorkoutProgress={onViewWorkoutProgress}

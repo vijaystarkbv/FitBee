@@ -316,7 +316,7 @@ export const OnboardingWizard: React.FC<OnboardingWizardProps> = ({ userId, onCo
       {/* Loading overlay */}
       {isLoading && (
         <div style={{
-          position: 'fixed', inset: 0, background: 'rgba(250,250,248,0.8)', zIndex: 300,
+          position: 'fixed', inset: 0, background: 'var(--fb-backdrop)', backdropFilter: 'blur(4px)', zIndex: 300,
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 16,
         }}>
           <div className="ob-loading-dots">

@@ -93,15 +93,15 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
     <PortalModal isOpen={isOpen} onClose={onClose} ariaLabel="Edit Habit" zIndex={1250} align="center">
       <div
         style={{
-          backgroundColor: '#FFFFFF',
-          borderRadius: 24,
+          backgroundColor: 'var(--fb-surface)',
+          borderRadius: 20,
           padding: '24px 22px',
           maxWidth: 420,
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 24px 48px rgba(0, 0, 0, 0.12)',
-          border: '1px solid #E8E8E6',
+          boxShadow: 'var(--fb-shadow-lg)',
+          border: '1px solid var(--fb-border)',
           position: 'relative',
           fontFamily: "'Inter', sans-serif",
           boxSizing: 'border-box',
@@ -110,7 +110,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 }}>
-          <h2 style={{ fontSize: 20, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
             Edit Habit
           </h2>
           <button
@@ -120,7 +120,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
               background: 'none',
               border: 'none',
               fontSize: 24,
-              color: '#9CA3AF',
+              color: 'var(--fb-text-muted)',
               cursor: 'pointer',
               padding: 4,
               lineHeight: 1,
@@ -133,7 +133,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {/* Habit Name */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
               Habit name
             </label>
             <input
@@ -145,9 +145,10 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                 boxSizing: 'border-box',
                 padding: '10px 14px',
                 borderRadius: 12,
-                border: '1.5px solid #D1D5DB',
+                backgroundColor: 'var(--fb-input-bg)',
+                border: '1.5px solid var(--fb-border-strong)',
                 fontSize: 15,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 outline: 'none',
                 fontFamily: 'inherit',
               }}
@@ -156,8 +157,8 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
 
           {/* Duration Target (if timed) */}
           {habit.type === 'DURATION' && (
-            <div style={{ backgroundColor: '#FAFAF8', padding: '12px 14px', borderRadius: 14, border: '1px solid #E5E7EB' }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <div style={{ backgroundColor: 'var(--fb-surface-2)', padding: '12px 14px', borderRadius: 12, border: '1px solid var(--fb-border)' }}>
+              <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
                 Daily target duration
               </label>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -172,13 +173,15 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                       width: 54,
                       padding: '8px 8px',
                       borderRadius: 10,
-                      border: '1.5px solid #D1D5DB',
+                      backgroundColor: 'var(--fb-input-bg)',
+                      border: '1.5px solid var(--fb-border-strong)',
+                      color: 'var(--fb-text)',
                       fontSize: 15,
                       fontWeight: 650,
                       textAlign: 'center',
                     }}
                   />
-                  <span style={{ fontSize: 13, color: '#4B5563' }}>hours</span>
+                  <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)' }}>hours</span>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -193,13 +196,15 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                       width: 54,
                       padding: '8px 8px',
                       borderRadius: 10,
-                      border: '1.5px solid #D1D5DB',
+                      backgroundColor: 'var(--fb-input-bg)',
+                      border: '1.5px solid var(--fb-border-strong)',
+                      color: 'var(--fb-text)',
                       fontSize: 15,
                       fontWeight: 650,
                       textAlign: 'center',
                     }}
                   />
-                  <span style={{ fontSize: 13, color: '#4B5563' }}>mins</span>
+                  <span style={{ fontSize: 13, color: 'var(--fb-text-secondary)' }}>mins</span>
                 </div>
               </div>
             </div>
@@ -207,7 +212,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
 
           {/* Notifications */}
           <div>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#374151', marginBottom: 6 }}>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
               Notifications
             </label>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -217,10 +222,10 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                 style={{
                   flex: 1,
                   padding: '9px',
-                  borderRadius: 12,
-                  border: notificationsEnabled ? '1.5px solid #5C8D89' : '1px solid #D1D5DB',
-                  backgroundColor: notificationsEnabled ? 'rgba(92, 141, 137, 0.08)' : '#FFFFFF',
-                  color: notificationsEnabled ? '#3B6B67' : '#4B5563',
+                  borderRadius: 10,
+                  border: notificationsEnabled ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: notificationsEnabled ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: notificationsEnabled ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 13,
                   fontWeight: 650,
                   cursor: 'pointer',
@@ -235,10 +240,10 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                 style={{
                   flex: 1,
                   padding: '9px',
-                  borderRadius: 12,
-                  border: !notificationsEnabled ? '1.5px solid #5C8D89' : '1px solid #D1D5DB',
-                  backgroundColor: !notificationsEnabled ? 'rgba(92, 141, 137, 0.08)' : '#FFFFFF',
-                  color: !notificationsEnabled ? '#3B6B67' : '#4B5563',
+                  borderRadius: 10,
+                  border: !notificationsEnabled ? '1.5px solid var(--fb-accent)' : '1px solid var(--fb-border)',
+                  backgroundColor: !notificationsEnabled ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  color: !notificationsEnabled ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
                   fontSize: 13,
                   fontWeight: 650,
                   cursor: 'pointer',
@@ -251,7 +256,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
 
             {notificationsEnabled && (
               <div style={{ marginTop: 10 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#4B5563', marginBottom: 4 }}>
+                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 4 }}>
                   Preferred reminder hour (optional)
                 </label>
                 <select
@@ -261,9 +266,9 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                     width: '100%',
                     padding: '9px 12px',
                     borderRadius: 10,
-                    border: '1px solid #D1D5DB',
-                    backgroundColor: '#FFFFFF',
-                    color: '#1F2937',
+                    border: '1px solid var(--fb-border-strong)',
+                    backgroundColor: 'var(--fb-input-bg)',
+                    color: 'var(--fb-text)',
                     fontSize: 13,
                     fontWeight: 500,
                   }}
@@ -280,15 +285,15 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
           </div>
 
           {errorMsg && (
-            <div style={{ fontSize: 12.5, fontWeight: 600, color: '#DC2626', backgroundColor: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 10, padding: '8px 10px' }}>
+            <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--fb-danger-text)', backgroundColor: 'var(--fb-danger-soft)', border: '1px solid var(--fb-danger-border)', borderRadius: 10, padding: '8px 10px' }}>
               {errorMsg}
             </div>
           )}
 
           {/* Delete confirmation or toggle */}
           {showConfirmDelete ? (
-            <div style={{ backgroundColor: '#FEE2E2', padding: 12, borderRadius: 12, marginTop: 4 }}>
-              <p style={{ fontSize: 13, color: '#991B1B', margin: '0 0 10px', fontWeight: 600 }}>
+            <div style={{ backgroundColor: 'var(--fb-danger-soft)', border: '1px solid var(--fb-danger-border)', padding: 12, borderRadius: 12, marginTop: 4 }}>
+              <p style={{ fontSize: 13, color: 'var(--fb-danger-text)', margin: '0 0 10px', fontWeight: 600 }}>
                 Archive this habit? Past logs and history will be preserved.
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -299,9 +304,9 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                     flex: 1,
                     padding: '8px',
                     borderRadius: 8,
-                    border: '1px solid #D1D5DB',
-                    backgroundColor: '#FFFFFF',
-                    color: '#374151',
+                    border: '1px solid var(--fb-border-strong)',
+                    backgroundColor: 'var(--fb-surface)',
+                    color: 'var(--fb-text-secondary)',
                     fontSize: 12,
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -318,7 +323,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
                     padding: '8px',
                     borderRadius: 8,
                     border: 'none',
-                    backgroundColor: '#DC2626',
+                    backgroundColor: 'var(--fb-danger)',
                     color: '#FFFFFF',
                     fontSize: 12,
                     fontWeight: 700,
@@ -336,7 +341,7 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#EF4444',
+                color: 'var(--fb-danger-text)',
                 fontSize: 13,
                 fontWeight: 600,
                 textAlign: 'left',
@@ -356,10 +361,10 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
               style={{
                 flex: 1,
                 padding: '12px',
-                borderRadius: 14,
-                border: '1.5px solid #E5E7EB',
-                backgroundColor: '#FFFFFF',
-                color: '#4B5563',
+                borderRadius: 12,
+                border: '1px solid var(--fb-border-strong)',
+                backgroundColor: 'var(--fb-surface-2)',
+                color: 'var(--fb-text-secondary)',
                 fontSize: 14,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -373,14 +378,14 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
               style={{
                 flex: 1.5,
                 padding: '12px',
-                borderRadius: 14,
+                borderRadius: 12,
                 border: 'none',
-                backgroundColor: '#5C8D89',
-                color: '#FFFFFF',
+                backgroundColor: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 fontSize: 14,
                 fontWeight: 700,
                 cursor: isSubmitting ? 'not-allowed' : 'pointer',
-                boxShadow: '0 4px 14px rgba(92, 141, 137, 0.25)',
+                boxShadow: 'var(--fb-shadow-sm)',
                 transition: 'all 150ms ease',
               }}
             >

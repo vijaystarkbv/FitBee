@@ -101,9 +101,10 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
       style={{
         position: 'relative',
         width: '100%',
-        backgroundColor: '#FFFFFF',
-        borderRadius: 20,
-        padding: '16px 8px 10px',
+        backgroundColor: 'var(--fb-surface-2)',
+        border: '1px solid var(--fb-border)',
+        borderRadius: 16,
+        padding: '16px 10px 10px',
         userSelect: 'none',
       }}
     >
@@ -115,14 +116,15 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
             left: `${(activePoint.x / width) * 100}%`,
             top: 6,
             transform: 'translateX(-50%)',
-            backgroundColor: '#1F2937',
-            color: '#FFFFFF',
+            backgroundColor: 'var(--fb-surface)',
+            color: 'var(--fb-text)',
+            border: '1px solid var(--fb-border-strong)',
             fontSize: 12,
             fontWeight: 600,
             padding: '4px 10px',
             borderRadius: 10,
             whiteSpace: 'nowrap',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            boxShadow: 'var(--fb-shadow-md)',
             pointerEvents: 'none',
             zIndex: 10,
             display: 'flex',
@@ -132,7 +134,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
           }}
         >
           <span>{activePoint.fullDayName}:</span>
-          <span style={{ color: activePoint.hasLog ? '#A7F3D0' : '#D1D5DB' }}>
+          <span style={{ color: activePoint.hasLog ? 'var(--fb-accent-text)' : 'var(--fb-text-muted)' }}>
             {activePoint.hasLog ? `${activePoint.calories.toLocaleString()} kcal` : 'No meal log'}
           </span>
         </div>
@@ -145,8 +147,8 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
       >
         <defs>
           <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5C8D89" stopOpacity="0.22" />
-            <stop offset="100%" stopColor="#5C8D89" stopOpacity="0.0" />
+            <stop offset="0%" stopColor="var(--fb-accent)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--fb-accent)" stopOpacity="0.0" />
           </linearGradient>
         </defs>
 
@@ -158,14 +160,14 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
               y1={lvl.y}
               x2={width - paddingRight}
               y2={lvl.y}
-              stroke="#F3F4F6"
+              stroke="var(--fb-chart-grid)"
               strokeWidth="1"
             />
             <text
               x={paddingLeft - 8}
               y={lvl.y + 3.5}
               textAnchor="end"
-              fill="#9CA3AF"
+              fill="var(--fb-text-muted)"
               fontSize="10"
               fontFamily="'Inter', sans-serif"
               fontWeight="500"
@@ -183,7 +185,8 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
               y1={targetY}
               x2={width - paddingRight}
               y2={targetY}
-              stroke="#89B0AE"
+              stroke="var(--fb-accent)"
+              strokeOpacity="0.65"
               strokeWidth="1.5"
               strokeDasharray="4 3"
             />
@@ -194,15 +197,15 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
               width="66"
               height="20"
               rx="6"
-              fill="#F4F8F7"
-              stroke="#89B0AE"
-              strokeWidth="0.8"
+              fill="var(--fb-surface)"
+              stroke="var(--fb-accent-soft-border)"
+              strokeWidth="1"
             />
             <text
               x={width - paddingRight - 33}
               y={targetY + 3.5}
               textAnchor="middle"
-              fill="#4A7A76"
+              fill="var(--fb-accent-text)"
               fontSize="9"
               fontFamily="'Inter', sans-serif"
               fontWeight="700"
@@ -220,7 +223,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
           <path
             d={pathD}
             fill="none"
-            stroke="#5C8D89"
+            stroke="var(--fb-accent)"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -254,7 +257,7 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
                   y1={paddingTop}
                   x2={p.x}
                   y2={chartBottom}
-                  stroke="#5C8D89"
+                  stroke="var(--fb-accent)"
                   strokeWidth="1"
                   strokeDasharray="3 3"
                   opacity="0.5"
@@ -270,7 +273,8 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
                       cx={p.x}
                       cy={p.y}
                       r="10"
-                      fill="rgba(92, 141, 137, 0.2)"
+                      fill="var(--fb-accent)"
+                      fillOpacity="0.22"
                     />
                   )}
                   {/* Point circle */}
@@ -278,8 +282,8 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
                     cx={p.x}
                     cy={p.y}
                     r={isHovered ? 6 : 4.5}
-                    fill="#5C8D89"
-                    stroke="#FFFFFF"
+                    fill="var(--fb-accent)"
+                    stroke="var(--fb-surface-2)"
                     strokeWidth="2"
                     style={{ transition: 'r 150ms ease' }}
                   />
@@ -291,8 +295,8 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
                     cx={p.x}
                     cy={chartBottom}
                     r="3.5"
-                    fill="#E5E7EB"
-                    stroke="#FFFFFF"
+                    fill="var(--fb-border-strong)"
+                    stroke="var(--fb-surface-2)"
                     strokeWidth="1.5"
                   />
                 </g>
@@ -307,14 +311,14 @@ export const WeeklyCalorieChart: React.FC<WeeklyCalorieChartProps> = ({
                     width="24"
                     height="18"
                     rx="6"
-                    fill="#5C8D89"
+                    fill="var(--fb-accent)"
                   />
                 )}
                 <text
                   x={p.x}
                   y={chartBottom + (p.isToday ? 22.5 : 22)}
                   textAnchor="middle"
-                  fill={p.isToday ? '#FFFFFF' : isHovered ? '#1F2937' : '#6B7280'}
+                  fill={p.isToday ? 'var(--fb-accent-on)' : isHovered ? 'var(--fb-text)' : 'var(--fb-text-secondary)'}
                   fontSize={p.isToday ? '10' : '11'}
                   fontFamily="'Inter', sans-serif"
                   fontWeight={p.isToday || isHovered ? '700' : '500'}

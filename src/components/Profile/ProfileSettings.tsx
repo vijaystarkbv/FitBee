@@ -745,7 +745,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
   return (
     <div
       style={{
-        maxWidth: 520,
+        maxWidth: 'var(--fb-page-max-width)',
         margin: '0 auto',
         padding: '20px 16px 100px',
         fontFamily: "'Inter', sans-serif",
@@ -764,7 +764,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             border: 'none',
             fontSize: 13,
             fontWeight: 600,
-            color: '#5C8D89',
+            color: 'var(--fb-accent-text)',
             cursor: 'pointer',
             padding: '2px 0 14px',
           }}
@@ -777,12 +777,12 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
       )}
 
       <div style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 700, color: '#1F2937', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 4px', letterSpacing: '-0.3px' }}>
           Profile & Nutrition Targets
         </h1>
-        <p style={{ fontSize: 13, color: '#6B7280', margin: 0, lineHeight: 1.4 }}>
+        <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: 0, lineHeight: 1.4 }}>
           Manage your body metrics, track periodic weight check-ins, and evolve your nutrition targets.
-          {userEmail && <span style={{ display: 'block', marginTop: 2, fontSize: 11, color: '#9CA3AF' }}>{userEmail}</span>}
+          {userEmail && <span style={{ display: 'block', marginTop: 2, fontSize: 11, color: 'var(--fb-text-muted)' }}>{userEmail}</span>}
         </p>
       </div>
 
@@ -795,34 +795,36 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             borderRadius: 8,
             fontSize: 12,
             fontWeight: 500,
-            background: feedback.type === 'success' ? '#ECFDF5' : '#FEF2F2',
-            border: `1px solid ${feedback.type === 'success' ? '#A7F3D0' : '#FECACA'}`,
-            color: feedback.type === 'success' ? '#065F46' : '#991B1B',
+            background: feedback.type === 'success' ? 'var(--fb-success-soft)' : 'var(--fb-danger-soft)',
+            border: `1px solid ${feedback.type === 'success' ? 'var(--fb-success)' : 'var(--fb-danger)'}`,
+            color: feedback.type === 'success' ? 'var(--fb-success-text)' : 'var(--fb-danger-text)',
           }}
         >
           {feedback.message}
         </div>
       )}
 
+      <div className="fb-two-col-grid" style={{ alignItems: 'start' }}>
+        {/* Left Column: Active Nutrition Target & Gemini Recalibration */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* ── 1. ACTIVE NUTRITION TARGET CARD ── */}
       <div
         className="hd-card"
         style={{
-          background: '#FFFFFF',
+          background: 'var(--fb-surface)',
           borderRadius: 14,
-          border: '1px solid #E5E7EB',
+          border: '1px solid var(--fb-border)',
           padding: '16px 18px',
-          marginBottom: 16,
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          boxShadow: 'var(--fb-shadow-card)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 }}>
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: '#5C8D89' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--fb-accent-text)' }}>
               Active Target
             </span>
-            <h3 style={{ margin: '2px 0 0', fontSize: 18, fontWeight: 700, color: '#1F2937' }}>
-              {activeCalories} <span style={{ fontSize: 13, fontWeight: 500, color: '#6B7280' }}>kcal / day</span>
+            <h3 style={{ margin: '2px 0 0', fontSize: 18, fontWeight: 700, color: 'var(--fb-text)' }}>
+              {activeCalories} <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--fb-text-secondary)' }}>kcal / day</span>
             </h3>
 
             {/* Live Subtitle Badge matching authoritative goal invariants */}
@@ -834,14 +836,14 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: 12,
-                    background: activeTargetPreview.isMismatch ? '#FEE2E2' : '#E0F2FE',
-                    color: activeTargetPreview.isMismatch ? '#991B1B' : '#0369A1',
-                    border: `1px solid ${activeTargetPreview.isMismatch ? '#FECACA' : '#BAE6FD'}`,
+                    background: activeTargetPreview.isMismatch ? 'var(--fb-danger-soft)' : 'var(--fb-info-soft)',
+                    color: activeTargetPreview.isMismatch ? 'var(--fb-danger-text)' : 'var(--fb-info)',
+                    border: `1px solid ${activeTargetPreview.isMismatch ? 'var(--fb-danger)' : 'var(--fb-info)'}`,
                   }}
                 >
                   {activeTargetPreview.paceLabel}
                 </span>
-                <span style={{ fontSize: 12, color: '#6B7280' }}>
+                <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)' }}>
                   Est. TDEE: {activeTargetPreview.tdee} kcal ({activeTargetPreview.dailySurplusDeficit >= 0 ? '+' : ''}{activeTargetPreview.dailySurplusDeficit} kcal/day)
                 </span>
               </div>
@@ -853,9 +855,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             style={{
               padding: '5px 10px',
               borderRadius: 8,
-              border: '1px solid #5C8D89',
-              background: isEditingTargets ? '#5C8D89' : '#FFFFFF',
-              color: isEditingTargets ? '#FFFFFF' : '#5C8D89',
+              border: '1px solid var(--fb-accent)',
+              background: isEditingTargets ? 'var(--fb-accent)' : 'var(--fb-surface)',
+              color: isEditingTargets ? 'var(--fb-accent-on)' : 'var(--fb-accent-text)',
               fontSize: 11,
               fontWeight: 600,
               cursor: 'pointer',
@@ -868,17 +870,17 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
         {/* Macro Chips */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-          <div style={{ background: '#F9FAFB', borderRadius: 8, padding: '8px 10px', textAlign: 'center', border: '1px solid #F3F4F6' }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280' }}>Protein</span>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937', marginTop: 1 }}>{activeProtein}g</div>
+          <div style={{ background: 'var(--fb-surface-2)', borderRadius: 8, padding: '8px 10px', textAlign: 'center', border: '1px solid var(--fb-border)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>Protein</span>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', marginTop: 1 }}>{activeProtein}g</div>
           </div>
-          <div style={{ background: '#F9FAFB', borderRadius: 8, padding: '8px 10px', textAlign: 'center', border: '1px solid #F3F4F6' }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280' }}>Carbs</span>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937', marginTop: 1 }}>{activeCarbs}g</div>
+          <div style={{ background: 'var(--fb-surface-2)', borderRadius: 8, padding: '8px 10px', textAlign: 'center', border: '1px solid var(--fb-border)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>Carbs</span>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', marginTop: 1 }}>{activeCarbs}g</div>
           </div>
-          <div style={{ background: '#F9FAFB', borderRadius: 8, padding: '8px 10px', textAlign: 'center', border: '1px solid #F3F4F6' }}>
-            <span style={{ fontSize: 11, fontWeight: 600, color: '#6B7280' }}>Fat</span>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937', marginTop: 1 }}>{activeFat}g</div>
+          <div style={{ background: 'var(--fb-surface-2)', borderRadius: 8, padding: '8px 10px', textAlign: 'center', border: '1px solid var(--fb-border)' }}>
+            <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>Fat</span>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', marginTop: 1 }}>{activeFat}g</div>
           </div>
         </div>
 
@@ -888,16 +890,16 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             style={{
               marginTop: 14,
               paddingTop: 14,
-              borderTop: '1px solid #E5E7EB',
+              borderTop: '1px solid var(--fb-border)',
             }}
           >
-            <h4 style={{ fontSize: 13, fontWeight: 700, color: '#1F2937', margin: '0 0 10px' }}>
+            <h4 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 10px' }}>
               Custom Target Editor
             </h4>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 12 }}>
               <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
                   Calories (kcal)
                 </label>
                 <input
@@ -909,18 +911,18 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     width: '100%',
                     padding: '7px 9px',
                     borderRadius: 6,
-                    border: '1px solid #D1D5DB',
+                    border: '1px solid var(--fb-border-strong)',
                     fontSize: 13,
                     fontWeight: 600,
-                    color: '#1F2937',
-                    background: '#FFFFFF',
+                    color: 'var(--fb-text)',
+                    background: 'var(--fb-surface-2)',
                     boxSizing: 'border-box',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
                   Protein (g)
                 </label>
                 <input
@@ -932,18 +934,18 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     width: '100%',
                     padding: '7px 9px',
                     borderRadius: 6,
-                    border: '1px solid #D1D5DB',
+                    border: '1px solid var(--fb-border-strong)',
                     fontSize: 13,
                     fontWeight: 600,
-                    color: '#1F2937',
-                    background: '#FFFFFF',
+                    color: 'var(--fb-text)',
+                    background: 'var(--fb-surface-2)',
                     boxSizing: 'border-box',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
                   Carbs (g)
                 </label>
                 <input
@@ -955,18 +957,18 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     width: '100%',
                     padding: '7px 9px',
                     borderRadius: 6,
-                    border: '1px solid #D1D5DB',
+                    border: '1px solid var(--fb-border-strong)',
                     fontSize: 13,
                     fontWeight: 600,
-                    color: '#1F2937',
-                    background: '#FFFFFF',
+                    color: 'var(--fb-text)',
+                    background: 'var(--fb-surface-2)',
                     boxSizing: 'border-box',
                   }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
                   Fat (g)
                 </label>
                 <input
@@ -978,11 +980,11 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     width: '100%',
                     padding: '7px 9px',
                     borderRadius: 6,
-                    border: '1px solid #D1D5DB',
+                    border: '1px solid var(--fb-border-strong)',
                     fontSize: 13,
                     fontWeight: 600,
-                    color: '#1F2937',
-                    background: '#FFFFFF',
+                    color: 'var(--fb-text)',
+                    background: 'var(--fb-surface-2)',
                     boxSizing: 'border-box',
                   }}
                 />
@@ -992,15 +994,15 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             {/* Live Calorie & Weight Change Preview */}
             <div
               style={{
-                background: '#F9FAFB',
-                border: '1px solid #E5E7EB',
+                background: 'var(--fb-surface-2)',
+                border: '1px solid var(--fb-border)',
                 borderRadius: 8,
                 padding: '10px 12px',
                 marginBottom: 10,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <span style={{ fontSize: 12, fontWeight: 600, color: '#374151' }}>
+                <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text)' }}>
                   Projected Pace:
                 </span>
                 <span
@@ -1009,14 +1011,14 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     fontWeight: 700,
                     padding: '2px 8px',
                     borderRadius: 12,
-                    background: liveCaloriePreview.isMismatch ? '#FEE2E2' : '#E0F2FE',
-                    color: liveCaloriePreview.isMismatch ? '#991B1B' : '#0369A1',
+                    background: liveCaloriePreview.isMismatch ? 'var(--fb-danger-soft)' : 'var(--fb-info-soft)',
+                    color: liveCaloriePreview.isMismatch ? 'var(--fb-danger-text)' : 'var(--fb-info)',
                   }}
                 >
                   {liveCaloriePreview.paceLabel}
                 </span>
               </div>
-              <div style={{ fontSize: 11, color: '#4B5563', lineHeight: 1.4 }}>
+              <div style={{ fontSize: 11, color: 'var(--fb-text-secondary)', lineHeight: 1.4 }}>
                 Est. TDEE: <strong>{liveCaloriePreview.tdee} kcal</strong> ({liveCaloriePreview.dailySurplusDeficit >= 0 ? '+' : ''}{liveCaloriePreview.dailySurplusDeficit} kcal/day). Estimated bodyweight change: <strong>~{liveCaloriePreview.estimatedMonthlyChangeKg} kg / month</strong>.
               </div>
             </div>
@@ -1029,9 +1031,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   fontWeight: 600,
                   padding: '2px 7px',
                   borderRadius: 6,
-                  background: liveMacroSuitability.protein.isOptimal ? '#ECFDF5' : '#FEF3C7',
-                  color: liveMacroSuitability.protein.isOptimal ? '#065F46' : '#92400E',
-                  border: `1px solid ${liveMacroSuitability.protein.isOptimal ? '#A7F3D0' : '#FDE68A'}`,
+                  background: liveMacroSuitability.protein.isOptimal ? 'var(--fb-success-soft)' : 'var(--fb-warning-soft)',
+                  color: liveMacroSuitability.protein.isOptimal ? 'var(--fb-success-text)' : 'var(--fb-warning-text)',
+                  border: `1px solid ${liveMacroSuitability.protein.isOptimal ? 'var(--fb-success)' : 'var(--fb-warning)'}`,
                 }}
               >
                 Protein: {liveMacroSuitability.protein.gPerKg} g/kg ({liveMacroSuitability.protein.label})
@@ -1043,9 +1045,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   fontWeight: 600,
                   padding: '2px 7px',
                   borderRadius: 6,
-                  background: liveMacroSuitability.fat.isOptimal ? '#ECFDF5' : '#FEF3C7',
-                  color: liveMacroSuitability.fat.isOptimal ? '#065F46' : '#92400E',
-                  border: `1px solid ${liveMacroSuitability.fat.isOptimal ? '#A7F3D0' : '#FDE68A'}`,
+                  background: liveMacroSuitability.fat.isOptimal ? 'var(--fb-success-soft)' : 'var(--fb-warning-soft)',
+                  color: liveMacroSuitability.fat.isOptimal ? 'var(--fb-success-text)' : 'var(--fb-warning-text)',
+                  border: `1px solid ${liveMacroSuitability.fat.isOptimal ? 'var(--fb-success)' : 'var(--fb-warning)'}`,
                 }}
               >
                 Fat: {liveMacroSuitability.fat.percentage}% of calories ({liveMacroSuitability.fat.label})
@@ -1057,9 +1059,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   fontWeight: 600,
                   padding: '2px 7px',
                   borderRadius: 6,
-                  background: liveMacroSuitability.carbs.isOptimal ? '#ECFDF5' : '#FEF3C7',
-                  color: liveMacroSuitability.carbs.isOptimal ? '#065F46' : '#92400E',
-                  border: `1px solid ${liveMacroSuitability.carbs.isOptimal ? '#A7F3D0' : '#FDE68A'}`,
+                  background: liveMacroSuitability.carbs.isOptimal ? 'var(--fb-success-soft)' : 'var(--fb-warning-soft)',
+                  color: liveMacroSuitability.carbs.isOptimal ? 'var(--fb-success-text)' : 'var(--fb-warning-text)',
+                  border: `1px solid ${liveMacroSuitability.carbs.isOptimal ? 'var(--fb-success)' : 'var(--fb-warning)'}`,
                 }}
               >
                 Carbs: {liveMacroSuitability.carbs.label}
@@ -1076,9 +1078,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                background: liveConsistency.isValid ? '#F0FDF4' : '#FFFBEB',
-                border: `1px solid ${liveConsistency.isValid ? '#BBF7D0' : '#FDE68A'}`,
-                color: liveConsistency.isValid ? '#15803D' : '#B45309',
+                background: liveConsistency.isValid ? 'var(--fb-success-soft)' : 'var(--fb-warning-soft)',
+                border: `1px solid ${liveConsistency.isValid ? 'var(--fb-success)' : 'var(--fb-warning)'}`,
+                color: liveConsistency.isValid ? 'var(--fb-success-text)' : 'var(--fb-warning-text)',
               }}
             >
               <span>{liveConsistency.message}</span>
@@ -1092,7 +1094,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                       fontSize: 10,
                       fontWeight: 600,
                       borderRadius: 4,
-                      background: '#D97706',
+                      background: 'var(--fb-warning)',
                       color: '#FFFFFF',
                       border: 'none',
                       cursor: 'pointer',
@@ -1108,9 +1110,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                       fontSize: 10,
                       fontWeight: 600,
                       borderRadius: 4,
-                      background: '#4B5563',
-                      color: '#FFFFFF',
-                      border: 'none',
+                      background: 'var(--fb-surface-subtle)',
+                      color: 'var(--fb-text)',
+                      border: '1px solid var(--fb-border-strong)',
                       cursor: 'pointer',
                     }}
                   >
@@ -1129,8 +1131,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   flex: 1,
                   padding: '8px 12px',
                   borderRadius: 8,
-                  background: '#5C8D89',
-                  color: '#FFFFFF',
+                  background: 'var(--fb-accent)',
+                  color: 'var(--fb-accent-on)',
                   fontSize: 12,
                   fontWeight: 600,
                   border: 'none',
@@ -1146,8 +1148,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 style={{
                   padding: '8px 12px',
                   borderRadius: 8,
-                  background: '#F3F4F6',
-                  color: '#374151',
+                  background: 'var(--fb-surface-subtle)',
+                  color: 'var(--fb-text-secondary)',
                   fontSize: 12,
                   fontWeight: 600,
                   border: 'none',
@@ -1165,13 +1167,12 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
       {isGeneratingRec && (
         <div
           style={{
-            background: '#F0FDFA',
-            border: '1px solid #CCFBF1',
+            background: 'var(--fb-accent-soft)',
+            border: '1px solid var(--fb-border-strong)',
             borderRadius: 14,
             padding: 16,
-            marginBottom: 16,
             textAlign: 'center',
-            color: '#0F766E',
+            color: 'var(--fb-accent-text)',
             fontSize: 12,
             fontWeight: 600,
           }}
@@ -1185,21 +1186,20 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
         <div
           id="fitbee-gemini-recalibration-card"
           style={{
-            background: '#F0FDFA',
-            border: '2px solid #5C8D89',
+            background: 'var(--fb-accent-soft)',
+            border: '2px solid var(--fb-accent)',
             borderRadius: 14,
             padding: 16,
-            marginBottom: 16,
-            boxShadow: '0 4px 12px rgba(92, 141, 137, 0.12)',
+            boxShadow: 'var(--fb-shadow-card)',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
             <span style={{ fontSize: 16 }}>✨</span>
             <div>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#134E4A' }}>
+              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>
                 FitBee Recommended Recalibration
               </h3>
-              <p style={{ margin: 0, fontSize: 11, color: '#0F766E' }}>
+              <p style={{ margin: 0, fontSize: 11, color: 'var(--fb-accent-text)' }}>
                 Based on your latest weight check-in and trajectory history
               </p>
             </div>
@@ -1208,21 +1208,21 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           {/* Recommended Numbers */}
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--fb-surface)',
               borderRadius: 10,
               padding: 12,
-              border: '1px solid #CCFBF1',
+              border: '1px solid var(--fb-border)',
               marginBottom: 12,
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
-              <span style={{ fontSize: 11, fontWeight: 600, color: '#374151' }}>Recommended Calories:</span>
-              <span style={{ fontSize: 18, fontWeight: 700, color: '#5C8D89' }}>
+              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>Recommended Calories:</span>
+              <span style={{ fontSize: 18, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
                 {pendingRecommendation.recommended_calories} <span style={{ fontSize: 11, fontWeight: 500 }}>kcal</span>
               </span>
             </div>
 
-            <div style={{ display: 'flex', gap: 10, fontSize: 11, color: '#4B5563' }}>
+            <div style={{ display: 'flex', gap: 10, fontSize: 11, color: 'var(--fb-text-secondary)' }}>
               <span>Protein: <strong>{pendingRecommendation.recommended_protein_g}g</strong></span>
               <span>•</span>
               <span>Carbs: <strong>{pendingRecommendation.recommended_carbs_g}g</strong></span>
@@ -1233,7 +1233,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Mapped Predefined Statements (Zero Hallucinations, 100% Deterministic Text) */}
           <div style={{ marginBottom: 14 }}>
-            <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: '#0F766E' }}>
+            <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 0.5, color: 'var(--fb-accent-text)' }}>
               FitBee Assessment:
             </span>
             <div style={{ marginTop: 5, display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -1245,11 +1245,11 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     alignItems: 'flex-start',
                     gap: 6,
                     fontSize: 11,
-                    color: '#134E4A',
+                    color: 'var(--fb-text)',
                     lineHeight: 1.4,
                   }}
                 >
-                  <span style={{ color: '#5C8D89', fontWeight: 700 }}>•</span>
+                  <span style={{ color: 'var(--fb-accent-text)', fontWeight: 700 }}>•</span>
                   <span>{stmt.text}</span>
                 </div>
               ))}
@@ -1267,8 +1267,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 flex: 1,
                 padding: '9px 12px',
                 borderRadius: 8,
-                background: '#5C8D89',
-                color: '#FFFFFF',
+                background: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 fontSize: 12,
                 fontWeight: 600,
                 border: 'none',
@@ -1285,11 +1285,11 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               style={{
                 padding: '9px 10px',
                 borderRadius: 8,
-                background: '#CCFBF1',
-                color: '#0F766E',
+                background: 'var(--fb-surface)',
+                color: 'var(--fb-accent-text)',
                 fontSize: 12,
                 fontWeight: 600,
-                border: 'none',
+                border: '1px solid var(--fb-border-strong)',
                 cursor: isSavingTarget ? 'not-allowed' : 'pointer',
                 opacity: isSavingTarget ? 0.65 : 1,
               }}
@@ -1303,8 +1303,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               style={{
                 padding: '9px 10px',
                 borderRadius: 8,
-                background: '#F3F4F6',
-                color: '#4B5563',
+                background: 'var(--fb-surface-subtle)',
+                color: 'var(--fb-text-secondary)',
                 fontSize: 12,
                 fontWeight: 600,
                 border: 'none',
@@ -1317,27 +1317,29 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           </div>
         </div>
       )}
+        </div>
 
+        {/* Right Column: Body Stats & Recent Weight Check-ins */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* ── 3. EDITABLE PROFILE & WEIGHT SECTION ── */}
       <div
         className="hd-card"
         style={{
-          background: '#FFFFFF',
+          background: 'var(--fb-surface)',
           borderRadius: 14,
-          border: '1px solid #E5E7EB',
+          border: '1px solid var(--fb-border)',
           padding: '16px 18px',
-          marginBottom: 16,
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          boxShadow: 'var(--fb-shadow-card)',
         }}
       >
-        <h3 style={{ fontSize: 15, fontWeight: 700, color: '#1F2937', margin: '0 0 14px' }}>
+        <h3 style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 14px' }}>
           Body Stats & Goal Settings
         </h3>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10, marginBottom: 12 }}>
           {/* Display Name */}
           <div style={{ gridColumn: 'span 2' }}>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Display Name
             </label>
             <input
@@ -1349,9 +1351,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
+                background: 'var(--fb-surface-2)',
                 fontSize: 13,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 boxSizing: 'border-box',
               }}
             />
@@ -1359,7 +1362,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Biological Sex */}
           <div>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Biological Sex
             </label>
             <select
@@ -1369,10 +1372,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
                 fontSize: 13,
-                color: '#1F2937',
-                background: '#FFFFFF',
+                color: 'var(--fb-text)',
+                background: 'var(--fb-surface-2)',
                 boxSizing: 'border-box',
               }}
             >
@@ -1384,7 +1387,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Age */}
           <div>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Age (years)
             </label>
             <input
@@ -1397,9 +1400,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
+                background: 'var(--fb-surface-2)',
                 fontSize: 13,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 boxSizing: 'border-box',
               }}
             />
@@ -1407,7 +1411,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Height */}
           <div>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Height (cm)
             </label>
             <input
@@ -1421,9 +1425,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
+                background: 'var(--fb-surface-2)',
                 fontSize: 13,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 boxSizing: 'border-box',
               }}
             />
@@ -1431,7 +1436,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Current Weight (Check-in Trigger) */}
           <div>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#5C8D89', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-accent-text)', marginBottom: 3 }}>
               Current Weight (kg) ★
             </label>
             <input
@@ -1446,10 +1451,11 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '2px solid #5C8D89',
+                border: '2px solid var(--fb-accent)',
+                background: 'var(--fb-surface-2)',
                 fontSize: 13,
                 fontWeight: 700,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 boxSizing: 'border-box',
               }}
             />
@@ -1457,7 +1463,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Target Goal Weight */}
           <div>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Target Goal Weight (kg)
             </label>
             <input
@@ -1471,9 +1477,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
+                background: 'var(--fb-surface-2)',
                 fontSize: 13,
-                color: '#1F2937',
+                color: 'var(--fb-text)',
                 boxSizing: 'border-box',
               }}
             />
@@ -1481,7 +1488,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Goal Dropdown */}
           <div>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Fitness Goal
             </label>
             <select
@@ -1492,10 +1499,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
                 fontSize: 13,
-                color: '#1F2937',
-                background: '#FFFFFF',
+                color: 'var(--fb-text)',
+                background: 'var(--fb-surface-2)',
                 boxSizing: 'border-box',
               }}
             >
@@ -1510,7 +1517,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
           {/* Activity Level Dropdown */}
           <div style={{ gridColumn: 'span 2' }}>
-            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: '#4B5563', marginBottom: 3 }}>
+            <label style={{ display: 'block', fontSize: 11, fontWeight: 600, color: 'var(--fb-text-secondary)', marginBottom: 3 }}>
               Daily Activity Level
             </label>
             <select
@@ -1520,10 +1527,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 width: '100%',
                 padding: '7px 10px',
                 borderRadius: 7,
-                border: '1px solid #D1D5DB',
+                border: '1px solid var(--fb-border-strong)',
                 fontSize: 13,
-                color: '#1F2937',
-                background: '#FFFFFF',
+                color: 'var(--fb-text)',
+                background: 'var(--fb-surface-2)',
                 boxSizing: 'border-box',
               }}
             >
@@ -1544,8 +1551,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             width: '100%',
             padding: '10px 14px',
             borderRadius: 8,
-            background: '#5C8D89',
-            color: '#FFFFFF',
+            background: 'var(--fb-accent)',
+            color: 'var(--fb-accent-on)',
             fontSize: 13,
             fontWeight: 600,
             border: 'none',
@@ -1562,16 +1569,15 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
       <div
         className="hd-card"
         style={{
-          background: '#FFFFFF',
+          background: 'var(--fb-surface)',
           borderRadius: 14,
-          border: '1px solid #E5E7EB',
+          border: '1px solid var(--fb-border)',
           padding: '16px 18px',
-          marginBottom: 16,
-          boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          boxShadow: 'var(--fb-shadow-card)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: recentUpdates.length > 0 ? 12 : 6 }}>
-          <h3 style={{ fontSize: 14, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+          <h3 style={{ fontSize: 14, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
             Recent Weight Check-ins ({recentUpdates.length})
           </h3>
           <button
@@ -1581,9 +1587,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               style={{
                 padding: '5px 10px',
                 borderRadius: 7,
-                border: '1px solid #5C8D89',
-                background: '#F0FDFA',
-                color: '#0F766E',
+                border: '1px solid var(--fb-accent)',
+                background: 'var(--fb-accent-soft)',
+                color: 'var(--fb-accent-text)',
                 fontSize: 11,
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -1602,7 +1608,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
           </div>
 
         {recentUpdates.length === 0 ? (
-          <div style={{ padding: '6px 0', fontSize: 12, color: '#6B7280' }}>
+          <div style={{ padding: '6px 0', fontSize: 12, color: 'var(--fb-text-secondary)' }}>
             No recent check-ins logged. Enter your current weight in Body Stats above to log a check-in.
           </div>
         ) : (
@@ -1620,26 +1626,26 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                     justifyContent: 'space-between',
                     padding: '7px 10px',
                     borderRadius: 7,
-                    background: '#F9FAFB',
-                    border: '1px solid #F3F4F6',
+                    background: 'var(--fb-surface-2)',
+                    border: '1px solid var(--fb-border)',
                     fontSize: 11,
                   }}
                 >
                   <div>
-                    <span style={{ fontWeight: 600, color: '#1F2937' }}>{(u.recorded_at ? u.recorded_at.split('T')[0] : u.date) || 'Check-in'}</span>
-                    <span style={{ color: '#6B7280', marginLeft: 8 }}>
+                    <span style={{ fontWeight: 600, color: 'var(--fb-text)' }}>{(u.recorded_at ? u.recorded_at.split('T')[0] : u.date) || 'Check-in'}</span>
+                    <span style={{ color: 'var(--fb-text-secondary)', marginLeft: 8 }}>
                       Target: {u.active_target_calories ?? u.target_calories_at_time ?? 2000} kcal
                     </span>
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontWeight: 700, color: '#1F2937' }}>{currentWeight} kg</span>
+                    <span style={{ fontWeight: 700, color: 'var(--fb-text)' }}>{currentWeight} kg</span>
                     {prevWeight !== undefined && (
                       <span
                         style={{
                           fontWeight: 600,
                           fontSize: 10,
-                          color: delta < 0 ? '#059669' : delta > 0 ? '#D97706' : '#6B7280',
+                          color: delta < 0 ? 'var(--fb-success-text)' : delta > 0 ? 'var(--fb-warning-text)' : 'var(--fb-text-secondary)',
                         }}
                       >
                         {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)} kg
@@ -1651,6 +1657,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             })}
           </div>
         )}
+      </div>
+        </div>
       </div>
 
       {/* ── 5. WEIGHT CHECK-IN HISTORY MODAL ── */}
@@ -1666,25 +1674,25 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             id="fitbee-weight-history-modal"
             onClick={(e) => e.stopPropagation()}
             style={{
-              background: '#FFFFFF',
+              background: 'var(--fb-surface)',
               borderRadius: 24,
               width: '100%',
-              maxWidth: 480,
+              maxWidth: 520,
               maxHeight: '90vh',
               overflowY: 'auto',
               padding: 24,
-              boxShadow: '0 24px 48px rgba(0, 0, 0, 0.14)',
-              border: '1px solid #E8E8E6',
+              boxShadow: 'var(--fb-shadow-modal)',
+              border: '1px solid var(--fb-border)',
               animation: 'scaleIn 220ms cubic-bezier(0.16, 1, 0.3, 1)',
             }}
           >
             {/* Modal Header */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
               <div>
-                <h2 style={{ fontSize: 17, fontWeight: 700, color: '#1F2937', margin: 0 }}>
+                <h2 style={{ fontSize: 17, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
                   Weight Check-In History
                 </h2>
-                <p style={{ fontSize: 12, color: '#6B7280', margin: '2px 0 0' }}>
+                <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
                   Progress trajectory and target adjustments over time
                 </p>
               </div>
@@ -1696,7 +1704,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#6B7280',
+                  color: 'var(--fb-text-secondary)',
                   cursor: 'pointer',
                   padding: 4,
                   borderRadius: 6,
@@ -1717,24 +1725,24 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: 8,
-                background: '#F9FAFB',
+                background: 'var(--fb-surface-2)',
                 padding: '10px 12px',
                 borderRadius: 10,
-                border: '1px solid #F3F4F6',
+                border: '1px solid var(--fb-border)',
                 marginBottom: 16,
               }}
             >
               <div>
-                <div style={{ fontSize: 10, color: '#6B7280', fontWeight: 600, textTransform: 'uppercase' }}>Current</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>{weightKg} kg</div>
+                <div style={{ fontSize: 10, color: 'var(--fb-text-secondary)', fontWeight: 600, textTransform: 'uppercase' }}>Current</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>{weightKg} kg</div>
               </div>
               <div>
-                <div style={{ fontSize: 10, color: '#2563EB', fontWeight: 600, textTransform: 'uppercase' }}>Target Goal</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#2563EB' }}>{targetWeightKg} kg</div>
+                <div style={{ fontSize: 10, color: 'var(--fb-info)', fontWeight: 600, textTransform: 'uppercase' }}>Target Goal</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-info)' }}>{targetWeightKg} kg</div>
               </div>
               <div>
-                <div style={{ fontSize: 10, color: '#6B7280', fontWeight: 600, textTransform: 'uppercase' }}>Check-ins</div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#1F2937' }}>
+                <div style={{ fontSize: 10, color: 'var(--fb-text-secondary)', fontWeight: 600, textTransform: 'uppercase' }}>Check-ins</div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--fb-text)' }}>
                   {graphData.points.length} entries
                 </div>
               </div>
@@ -1743,24 +1751,24 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             {/* Interactive SVG Chart */}
             <div
               style={{
-                background: '#FFFFFF',
+                background: 'var(--fb-surface)',
                 borderRadius: 12,
-                border: '1px solid #E5E7EB',
+                border: '1px solid var(--fb-border)',
                 padding: '12px 10px',
                 marginBottom: 16,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, padding: '0 6px' }}>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#374151' }}>
+                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text)' }}>
                   Weight Trajectory vs Goal
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 11 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#5C8D89', fontWeight: 600 }}>
-                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#5C8D89' }} />
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--fb-accent-text)', fontWeight: 600 }}>
+                    <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--fb-accent)' }} />
                     Weight
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#3B82F6', fontWeight: 600 }}>
-                    <span style={{ width: 12, height: 2, background: '#3B82F6', borderTop: '1px dashed #3B82F6' }} />
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--fb-info)', fontWeight: 600 }}>
+                    <span style={{ width: 12, height: 2, background: 'var(--fb-info)', borderTop: '1px dashed var(--fb-info)' }} />
                     Target ({targetWeightKg} kg)
                   </span>
                 </div>
@@ -1773,19 +1781,19 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 >
                   <defs>
                     <linearGradient id="weightAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#5C8D89" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#5C8D89" stopOpacity="0.0" />
+                      <stop offset="0%" stopColor="var(--fb-accent)" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="var(--fb-accent)" stopOpacity="0.0" />
                     </linearGradient>
                   </defs>
 
                   {/* Empty state when 0 points */}
                   {graphData.isEmpty && (
                     <g>
-                      <rect x="45" y="25" width="390" height="150" fill="#F9FAFB" rx="8" stroke="#E5E7EB" strokeDasharray="4 4" />
-                      <text x="240" y="95" textAnchor="middle" fill="#6B7280" fontSize="13" fontWeight="600">
+                      <rect x="45" y="25" width="390" height="150" fill="var(--fb-surface-2)" rx="8" stroke="var(--fb-border-strong)" strokeDasharray="4 4" />
+                      <text x="240" y="95" textAnchor="middle" fill="var(--fb-text-secondary)" fontSize="13" fontWeight="600">
                         No weight check-ins recorded yet
                       </text>
-                      <text x="240" y="115" textAnchor="middle" fill="#9CA3AF" fontSize="11">
+                      <text x="240" y="115" textAnchor="middle" fill="var(--fb-text-muted)" fontSize="11">
                         Enter your weight in Profile Settings to record your first entry
                       </text>
                     </g>
@@ -1794,22 +1802,22 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                   {!graphData.isEmpty && (
                     <g>
                       {/* Grid Lines */}
-                      <line x1="45" y1="25" x2="435" y2="25" stroke="#F3F4F6" strokeWidth="1" />
-                      <line x1="45" y1="100" x2="435" y2="100" stroke="#F3F4F6" strokeWidth="1" />
-                      <line x1="45" y1="175" x2="435" y2="175" stroke="#E5E7EB" strokeWidth="1" />
+                      <line x1="45" y1="25" x2="435" y2="25" stroke="var(--fb-border)" strokeWidth="1" />
+                      <line x1="45" y1="100" x2="435" y2="100" stroke="var(--fb-border)" strokeWidth="1" />
+                      <line x1="45" y1="175" x2="435" y2="175" stroke="var(--fb-border-strong)" strokeWidth="1" />
 
                       {/* Y-axis Labels */}
-                      <text x="38" y="29" textAnchor="end" fill="#9CA3AF" fontSize="10" fontWeight="500">
+                      <text x="38" y="29" textAnchor="end" fill="var(--fb-text-muted)" fontSize="10" fontWeight="500">
                         {graphData.maxY}
                       </text>
-                      <text x="38" y="104" textAnchor="end" fill="#9CA3AF" fontSize="10" fontWeight="500">
+                      <text x="38" y="104" textAnchor="end" fill="var(--fb-text-muted)" fontSize="10" fontWeight="500">
                         {Math.round((graphData.maxY + graphData.minY) / 2)}
                       </text>
-                      <text x="38" y="179" textAnchor="end" fill="#9CA3AF" fontSize="10" fontWeight="500">
+                      <text x="38" y="179" textAnchor="end" fill="var(--fb-text-muted)" fontSize="10" fontWeight="500">
                         {graphData.minY}
                       </text>
 
-                      {/* Target Weight Dashed Reference Line (Blue #3B82F6) */}
+                      {/* Target Weight Dashed Reference Line */}
                       {graphData.targetY >= 20 && graphData.targetY <= 180 && (
                         <g id="fitbee-svg-target-line">
                           <line
@@ -1817,7 +1825,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                             y1={graphData.targetY}
                             x2="435"
                             y2={graphData.targetY}
-                            stroke="#3B82F6"
+                            stroke="var(--fb-info)"
                             strokeWidth="1.75"
                             strokeDasharray="5 4"
                           />
@@ -1827,15 +1835,15 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                             width="80"
                             height="15"
                             rx="4"
-                            fill="#EFF6FF"
-                            stroke="#BFDBFE"
+                            fill="var(--fb-info-soft)"
+                            stroke="var(--fb-info)"
                             strokeWidth="0.8"
                           />
                           <text
                             x="395"
                             y={graphData.targetY - 7}
                             textAnchor="middle"
-                            fill="#1D4ED8"
+                            fill="var(--fb-info)"
                             fontSize="9"
                             fontWeight="700"
                           >
@@ -1857,7 +1865,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                         <polyline
                           points={graphData.polylineStr}
                           fill="none"
-                          stroke="#5C8D89"
+                          stroke="var(--fb-accent)"
                           strokeWidth="2.5"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -1887,7 +1895,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                 cy={c.y}
                                 r="9"
                                 fill="none"
-                                stroke="#5C8D89"
+                                stroke="var(--fb-accent)"
                                 strokeWidth="2"
                                 opacity="0.4"
                               />
@@ -1898,8 +1906,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                               cx={c.x}
                               cy={c.y}
                               r={graphData.coords.length === 1 ? '6' : '4.5'}
-                              fill="#5C8D89"
-                              stroke="#FFFFFF"
+                              fill="var(--fb-accent)"
+                              stroke="var(--fb-surface)"
                               strokeWidth="2"
                             />
 
@@ -1909,7 +1917,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                 x={c.x}
                                 y="193"
                                 textAnchor="middle"
-                                fill="#6B7280"
+                                fill="var(--fb-text-secondary)"
                                 fontSize="9.5"
                                 fontWeight={isSelected ? '700' : '500'}
                               >
@@ -1926,13 +1934,13 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                   width="60"
                                   height="18"
                                   rx="4"
-                                  fill="#1F2937"
+                                  fill="var(--fb-text)"
                                 />
                                 <text
                                   x={c.x}
                                   y={c.y - 14}
                                   textAnchor="middle"
-                                  fill="#FFFFFF"
+                                  fill="var(--fb-bg)"
                                   fontSize="10"
                                   fontWeight="700"
                                 >
@@ -1950,13 +1958,13 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
             </div>
 
             {/* Historical Check-ins Log List */}
-            <h3 style={{ fontSize: 13, fontWeight: 700, color: '#374151', margin: '0 0 8px' }}>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: 'var(--fb-text)', margin: '0 0 8px' }}>
               Check-In History Records ({graphData.points.length})
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 180, overflowY: 'auto' }}>
               {allHistoryUpdates.length === 0 ? (
-                <div style={{ padding: '12px', textAlign: 'center', color: '#9CA3AF', fontSize: 12 }}>
+                <div style={{ padding: '12px', textAlign: 'center', color: 'var(--fb-text-muted)', fontSize: 12 }}>
                   No historical records logged yet.
                 </div>
               ) : (
@@ -1974,20 +1982,20 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: '8px 10px',
-                        background: '#F9FAFB',
+                        background: 'var(--fb-surface-2)',
                         borderRadius: 8,
-                        border: '1px solid #F3F4F6',
+                        border: '1px solid var(--fb-border)',
                         fontSize: 12,
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, color: '#1F2937' }}>
+                        <div style={{ fontWeight: 600, color: 'var(--fb-text)' }}>
                           {dateStr}
                         </div>
-                        <div style={{ fontSize: 11, color: '#6B7280' }}>
+                        <div style={{ fontSize: 11, color: 'var(--fb-text-secondary)' }}>
                           Active Target: <strong>{u.active_target_calories || u.target_calories_at_time || 2000} kcal</strong>
                           {u.user_action && (
-                            <span style={{ marginLeft: 6, color: '#059669', fontWeight: 500 }}>
+                            <span style={{ marginLeft: 6, color: 'var(--fb-success-text)', fontWeight: 500 }}>
                               ({u.user_action.replace(/_/g, ' ')})
                             </span>
                           )}
@@ -1995,7 +2003,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                       </div>
 
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontWeight: 700, color: '#1F2937' }}>
+                        <div style={{ fontWeight: 700, color: 'var(--fb-text)' }}>
                           {currentWeight} kg
                         </div>
                         {delta !== null && (
@@ -2003,7 +2011,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                             style={{
                               fontSize: 11,
                               fontWeight: 600,
-                              color: delta < 0 ? '#059669' : delta > 0 ? '#D97706' : '#6B7280',
+                              color: delta < 0 ? 'var(--fb-success-text)' : delta > 0 ? 'var(--fb-warning-text)' : 'var(--fb-text-secondary)',
                             }}
                           >
                             {delta > 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1)} kg
@@ -2022,10 +2030,10 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 marginTop: 14,
                 padding: '8px 10px',
                 borderRadius: 8,
-                background: '#F0FDF4',
-                border: '1px solid #DCFCE7',
+                background: 'var(--fb-success-soft)',
+                border: '1px solid var(--fb-success)',
                 fontSize: 11,
-                color: '#166534',
+                color: 'var(--fb-success-text)',
                 lineHeight: 1.4,
               }}
             >
@@ -2041,8 +2049,8 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 marginTop: 14,
                 padding: '9px 14px',
                 borderRadius: 8,
-                background: '#5C8D89',
-                color: '#FFFFFF',
+                background: 'var(--fb-accent)',
+                color: 'var(--fb-accent-on)',
                 fontSize: 13,
                 fontWeight: 600,
                 border: 'none',
@@ -2057,7 +2065,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
       {/* ── Sign Out ── */}
       {onSignOut && (
-        <div style={{ textAlign: 'center', marginTop: 20 }}>
+        <div style={{ textAlign: 'center', marginTop: 24 }}>
           <button
             type="button"
             onClick={onSignOut}
@@ -2066,7 +2074,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
               border: 'none',
               fontSize: 12,
               fontWeight: 600,
-              color: '#DC2626',
+              color: 'var(--fb-danger-text)',
               cursor: 'pointer',
               padding: '6px 12px',
             }}
