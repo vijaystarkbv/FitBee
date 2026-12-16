@@ -282,7 +282,7 @@ export const WorkoutAnalysisSection: React.FC<WorkoutAnalysisSectionProps> = ({
             <div className="fb-kpi-value">
               {activity.totalDurationMinutes > 0 ? `${activity.totalDurationMinutes} min` : '—'}
             </div>
-            <div className="fb-kpi-sub">Combined session duration</div>
+            <div className="fb-kpi-sub">Session duration</div>
           </div>
         </div>
       )}

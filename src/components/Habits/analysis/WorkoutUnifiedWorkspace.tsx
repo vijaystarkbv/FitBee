@@ -796,7 +796,9 @@ export const WorkoutUnifiedWorkspace: React.FC<WorkoutUnifiedWorkspaceProps> = (
                           <span>
                             {ex.category} · {ex.modality}
                           </span>
-                          <span>{ex.sessionsCount} sessions</span>
+                          <span>
+                            {ex.sessionsCount} {ex.sessionsCount === 1 ? 'session' : 'sessions'}
+                          </span>
                         </div>
                       </button>
                     );
@@ -870,7 +872,8 @@ export const WorkoutUnifiedWorkspace: React.FC<WorkoutUnifiedWorkspaceProps> = (
                     <div className="fb-kpi-tile">
                       <div className="fb-kpi-label">Logged History</div>
                       <div className="fb-kpi-value" style={{ fontSize: 16 }}>
-                        {focusedExercise.sessionsCount} sessions
+                        {focusedExercise.sessionsCount}{' '}
+                        {focusedExercise.sessionsCount === 1 ? 'session' : 'sessions'}
                       </div>
                     </div>
                   </div>
@@ -885,8 +888,12 @@ export const WorkoutUnifiedWorkspace: React.FC<WorkoutUnifiedWorkspaceProps> = (
                         ? p.totalSeconds
                         : p.totalReps
                     );
-                    const minV = Math.min(...vals);
-                    const maxV = Math.max(...vals);
+                    const rawMin = Math.min(...vals);
+                    const rawMax = Math.max(...vals);
+                    const isFlat = rawMax === rawMin;
+                    const padMargin = Math.max(1, Math.round(rawMax * 0.2));
+                    const minV = isFlat ? Math.max(0, rawMin - padMargin) : rawMin;
+                    const maxV = isFlat ? rawMax + padMargin : rawMax;
                     const span = Math.max(1, maxV - minV);
                     const w = 560;
                     const h = 150;
@@ -903,7 +910,7 @@ export const WorkoutUnifiedWorkspace: React.FC<WorkoutUnifiedWorkspaceProps> = (
                           ? pL + cW / 2
                           : pL + (i / (recentPoints.length - 1)) * cW;
                       const v = vals[i];
-                      const norm = maxV === minV ? 0.5 : (v - minV) / span;
+                      const norm = isFlat ? 0.5 : (v - minV) / span;
                       const y = pT + cH - norm * cH;
                       return { x, y, v, pt };
                     });

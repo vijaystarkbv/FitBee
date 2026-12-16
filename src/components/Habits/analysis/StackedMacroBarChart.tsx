@@ -46,19 +46,19 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
   const rawMax = Math.max(maxDayKcal, baselineCalories, 1600);
   const yMax = Math.ceil((rawMax * 1.12) / 200) * 200;
 
-  const width = 760;
-  const height = compact ? 140 : 165;
-  const padLeft = 46;
-  const padRight = 16;
-  const padTop = 18;
+  const width = 620;
+  const height = compact ? 136 : 158;
+  const padLeft = 44;
+  const padRight = 14;
+  const padTop = 20;
   const padBottom = 26;
   const chartW = width - padLeft - padRight;
   const chartH = height - padTop - padBottom;
 
   const slotW = days.length > 0 ? chartW / days.length : chartW;
   const barW = compact
-    ? Math.max(6, Math.min(13, slotW * 0.65))
-    : Math.max(20, Math.min(34, slotW * 0.42));
+    ? Math.max(6, Math.min(12, slotW * 0.64))
+    : Math.max(18, Math.min(32, slotW * 0.44));
 
   const yForKcal = (kcal: number) => {
     const clamped = Math.max(0, Math.min(kcal, yMax));
@@ -117,7 +117,7 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                   x={padLeft - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  fontSize={10}
+                  fontSize={11}
                   fontWeight={600}
                   fill="var(--fb-text-muted)"
                   style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -142,20 +142,20 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                 opacity={0.85}
               />
               <rect
-                x={width - padRight - Math.min(176, baselineLabel.length * 6.4 + 14)}
-                y={Math.max(3, baselineY - 17)}
-                width={Math.min(176, baselineLabel.length * 6.4 + 14)}
-                height={16}
+                x={width - padRight - Math.min(176, baselineLabel.length * 6.8 + 16)}
+                y={Math.max(2, baselineY - 18)}
+                width={Math.min(176, baselineLabel.length * 6.8 + 16)}
+                height={17}
                 rx={5}
                 fill="var(--fb-surface)"
                 stroke="var(--fb-border-strong, var(--fb-border))"
                 strokeWidth={0.9}
               />
               <text
-                x={width - padRight - 7}
+                x={width - padRight - 8}
                 y={Math.max(14, baselineY - 6)}
                 textAnchor="end"
-                fontSize={9.5}
+                fontSize={10.5}
                 fontWeight={700}
                 fill="var(--fb-accent-text, var(--fb-accent))"
                 style={{ fontVariantNumeric: 'tabular-nums' }}
@@ -201,8 +201,8 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
             return (
               <g
                 key={day.dateStr}
+                className="fb-chart-day-col"
                 onClick={() => onSelectDate(day.dateStr)}
-                style={{ cursor: 'pointer' }}
                 role="button"
                 tabIndex={0}
                 aria-label={`${day.fullLabel}: ${day.isLogged ? `${seg.totalKcal} kcal` : 'No meals logged'}`}
@@ -254,41 +254,46 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                   />
                 )}
 
-                {/* Weekly top calorie value label when selected or spacious */}
+                {/* Weekly top calorie value label with crisp background halo so Goal line never slices through digits */}
                 {!compact && day.isLogged && (isSelected || days.length <= 7) && (
                   <text
                     x={cx}
-                    y={Math.max(12, topY - 5)}
+                    y={Math.max(13, topY - 5)}
                     textAnchor="middle"
-                    fontSize={9.5}
-                    fontWeight={isSelected ? 800 : 600}
+                    fontSize={10.5}
+                    fontWeight={isSelected ? 800 : 700}
                     fill={isSelected ? 'var(--fb-text)' : 'var(--fb-text-secondary)'}
-                    style={{ fontVariantNumeric: 'tabular-nums' }}
+                    style={{
+                      fontVariantNumeric: 'tabular-nums',
+                      paintOrder: 'stroke',
+                      stroke: 'var(--fb-surface-2)',
+                      strokeWidth: 4,
+                      strokeLinejoin: 'round',
+                    }}
                   >
                     {seg.totalKcal}
                   </text>
                 )}
 
-                {/* Selected label pill + X-axis label */}
+                {/* Selected label pill + keyboard focus ring + X-axis label */}
                 {showCompactLabel(idx, days.length) && (
                   <>
-                    {isSelected && (
-                      <rect
-                        x={cx - (compact ? 11 : 17)}
-                        y={height - 20}
-                        width={compact ? 22 : 34}
-                        height={16}
-                        rx={8}
-                        fill="var(--fb-accent-soft)"
-                        stroke="var(--fb-accent-soft-border)"
-                        strokeWidth={0.9}
-                      />
-                    )}
+                    <rect
+                      className="fb-chart-focus-ring"
+                      x={cx - (compact ? 11 : 17)}
+                      y={height - 20}
+                      width={compact ? 22 : 34}
+                      height={16}
+                      rx={8}
+                      fill={isSelected ? 'var(--fb-accent-soft)' : 'transparent'}
+                      stroke={isSelected ? 'var(--fb-accent-soft-border)' : 'transparent'}
+                      strokeWidth={0.9}
+                    />
                     <text
                       x={cx}
                       y={height - 8.5}
                       textAnchor="middle"
-                      fontSize={compact ? 9.5 : 10.5}
+                      fontSize={compact ? 10 : 11}
                       fontWeight={isSelected || day.isToday ? 800 : 600}
                       fill={
                         isSelected
