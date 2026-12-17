@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { parseMealText } from '../../services/geminiService';
+import React, { useState, useEffect, useRef } from 'react';
+import { parseMealMultimodal } from '../../services/geminiService';
 import { ParsedFoodItem } from '../../types/database.types';
+import { compressImageFileForMeal, CompressedMealPhoto } from '../../utils/mealImageHelper';
+import { MealPhotoCaptureModal } from './MealPhotoCapture';
 
 interface MealInputProps {
   onMealParsed?: (
@@ -17,8 +19,17 @@ export const MealInput: React.FC<MealInputProps> = ({
 }) => {
   const [entryMode, setEntryMode] = useState<'ai' | 'manual'>('ai');
   const [mealText, setMealText] = useState<string>('');
+  const [attachedPhoto, setAttachedPhoto] = useState<CompressedMealPhoto | null>(null);
+  const [photoModalState, setPhotoModalState] = useState<{
+    open: boolean;
+    mode: 'camera' | 'upload_preview';
+    initialPhoto?: CompressedMealPhoto | null;
+  }>({ open: false, mode: 'camera', initialPhoto: null });
   const [isParsing, setIsParsing] = useState<boolean>(false);
+  const [isCompressingPhoto, setIsCompressingPhoto] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
 
   // Manual entry fields
   const [manualName, setManualName] = useState<string>('');
@@ -32,6 +43,7 @@ export const MealInput: React.FC<MealInputProps> = ({
   useEffect(() => {
     if (isExternalSaved) {
       setMealText('');
+      setAttachedPhoto(null);
       setManualName('');
       setManualCalories('');
       setManualProtein('');
@@ -40,6 +52,26 @@ export const MealInput: React.FC<MealInputProps> = ({
       setAutoCalcCal(true);
     }
   }, [isExternalSaved]);
+
+  const handleGalleryFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setErrorMessage(null);
+    setIsCompressingPhoto(true);
+    try {
+      const compressed = await compressImageFileForMeal(file);
+      setPhotoModalState({
+        open: true,
+        mode: 'upload_preview',
+        initialPhoto: compressed,
+      });
+    } catch (err: any) {
+      setErrorMessage(err?.message || 'Could not load the selected image.');
+    } finally {
+      setIsCompressingPhoto(false);
+    }
+  };
 
   const notifyParsedState = (items: ParsedFoodItem[], text: string) => {
     if (onMealParsed) {
@@ -57,16 +89,19 @@ export const MealInput: React.FC<MealInputProps> = ({
   };
 
   const handleParseMeal = async () => {
-    if (!mealText.trim()) return;
+    if (!mealText.trim() && !attachedPhoto) return;
     setIsParsing(true);
     setErrorMessage(null);
 
     try {
-      const response = await parseMealText(mealText);
-      notifyParsedState(response.foods, mealText);
+      const response = await parseMealMultimodal({
+        description: mealText,
+        image: attachedPhoto?.image,
+      });
+      notifyParsedState(response.foods, response.mealSummaryLabel);
     } catch (err: any) {
       console.error('Meal parse error:', err);
-      setErrorMessage(err.message || 'Error parsing meal text');
+      setErrorMessage(err.message || 'Error parsing meal');
     } finally {
       setIsParsing(false);
     }
@@ -183,13 +218,98 @@ export const MealInput: React.FC<MealInputProps> = ({
 
       {entryMode === 'ai' ? (
         <>
+          {/* Hidden Gallery Input */}
+          <input
+            ref={galleryInputRef}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            onChange={handleGalleryFileChange}
+          />
+
+          {/* Photo Capture / Upload Controls */}
+          <div className="nut-photo-triggers">
+            <button
+              type="button"
+              className="nut-photo-trigger-btn"
+              disabled={isParsing || isCompressingPhoto}
+              onClick={() => {
+                setErrorMessage(null);
+                setPhotoModalState({ open: true, mode: 'camera', initialPhoto: null });
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                <circle cx="12" cy="13" r="3" />
+              </svg>
+              <span>Take a Photo</span>
+            </button>
+
+            <button
+              type="button"
+              className="nut-photo-trigger-btn"
+              disabled={isParsing || isCompressingPhoto}
+              onClick={() => {
+                setErrorMessage(null);
+                galleryInputRef.current?.click();
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+              <span>{isCompressingPhoto ? 'Preparing...' : 'Upload Photo'}</span>
+            </button>
+          </div>
+
+          {/* Attached Photo Thumbnail Card */}
+          {attachedPhoto && (
+            <div className="nut-attached-photo-card">
+              <img
+                src={attachedPhoto.previewDataUrl}
+                alt="Attached meal preview"
+                className="nut-attached-photo-thumb"
+              />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <span className="nut-attached-mode-badge">
+                    {mealText.trim() ? 'Photo + Text Mode' : 'Photo Only Mode'}
+                  </span>
+                  <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
+                    {attachedPhoto.approxKb} KB
+                  </span>
+                </div>
+                <p style={{ margin: 0, fontSize: 12, color: 'var(--fb-text-secondary)', lineHeight: 1.35 }}>
+                  {mealText.trim()
+                    ? 'Photo scale and your written notes will be analyzed together.'
+                    : 'Ready to analyze photo directly, or add optional details below.'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="nut-remove-photo-btn"
+                onClick={() => setAttachedPhoto(null)}
+                aria-label="Remove attached photo"
+              >
+                Remove
+              </button>
+            </div>
+          )}
+
           <div>
-            <label className="nut-input-label">Describe Your Meal</label>
+            <label className="nut-input-label">
+              {attachedPhoto ? 'Meal Details (Optional)' : 'Describe Your Meal'}
+            </label>
             <textarea
               rows={3}
               value={mealText}
               onChange={(e) => setMealText(e.target.value)}
-              placeholder='e.g., "2 bananas", "250ml milk", "150g rice and paneer", "3 chapatis with dal"'
+              placeholder={
+                attachedPhoto
+                  ? 'Optional: add cooking oil/ghee, ingredients, or portion eaten (e.g., "home-cooked extra ghee", "ate half")'
+                  : 'e.g., "2 bananas", "250ml milk", "150g rice and paneer", "3 chapatis with dal"'
+              }
               className="nut-textarea"
             />
           </div>
@@ -197,7 +317,7 @@ export const MealInput: React.FC<MealInputProps> = ({
           <button
             type="button"
             onClick={handleParseMeal}
-            disabled={isParsing || !mealText.trim()}
+            disabled={isParsing || (!mealText.trim() && !attachedPhoto)}
             className="nut-parse-btn"
           >
             {isParsing ? (
@@ -214,12 +334,32 @@ export const MealInput: React.FC<MealInputProps> = ({
                   <circle cx="12" cy="12" r="10" strokeOpacity="0.25" />
                   <path d="M12 2a10 10 0 0 1 10 10" strokeLinecap="round" />
                 </svg>
-                Parsing Meal with Gemini...
+                {attachedPhoto && mealText.trim()
+                  ? 'Analyzing Photo & Notes with Gemini...'
+                  : attachedPhoto
+                  ? 'Analyzing Meal Photo with Gemini...'
+                  : 'Parsing Meal with Gemini...'}
               </span>
+            ) : attachedPhoto ? (
+              'Analyze Meal Photo & Calculate Nutrition'
             ) : (
               'Parse Meal & Calculate Nutrition'
             )}
           </button>
+
+          {photoModalState.open && (
+            <MealPhotoCaptureModal
+              mode={photoModalState.mode}
+              initialPhoto={photoModalState.initialPhoto}
+              onSelectPhoto={(photo) => {
+                setAttachedPhoto(photo);
+                setPhotoModalState({ open: false, mode: 'camera', initialPhoto: null });
+              }}
+              onClose={() =>
+                setPhotoModalState({ open: false, mode: 'camera', initialPhoto: null })
+              }
+            />
+          )}
         </>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

@@ -433,18 +433,105 @@ Do not include any other text. Return only the JSON object.
 }
 
 /**
- * 2. Natural Language Meal Parser
+ * 2. Natural Language & Multimodal Food Meal Parser
+ * Supports:
+ * - text_only -> routes to fast Free-Tier Lite models
+ * - image_only -> routes to strongest Free-Tier multimodal reasoning model (e.g. 4-hydrogen)
+ * - image_and_text -> routes to balanced Flash models combining plate scale + user overrides
  */
-export async function parseMealText(mealDescription: string): Promise<GeminiMealParseResponse> {
-  try {
-    const prompt = `
+export interface MultimodalMealInput {
+  description?: string;
+  image?: GeminiImagePayload;
+}
+
+export interface MultimodalMealParseResult extends GeminiMealParseResponse {
+  mealSummaryLabel: string;
+}
+
+export async function parseMealMultimodal(
+  input: MultimodalMealInput
+): Promise<MultimodalMealParseResult> {
+  const cleanDesc = (input.description || '').trim();
+  const hasText = cleanDesc.length > 0;
+  const hasImage = Boolean(input.image);
+
+  if (!hasText && !hasImage) {
+    throw new Error('Enter a meal description or attach a food photo.');
+  }
+
+  const taskMode: GeminiTaskMode = hasImage && hasText ? 'image_and_text' : hasImage ? 'image_only' : 'text_only';
+
+  let prompt: string;
+  if (hasImage && hasText) {
+    prompt = `
+You are a precision food nutrition analyzer combining visual plate inspection with user notes.
+Analyze the attached meal photo AND the user's description together.
+- Use the photo to identify every visible item, side dish, piece count, and approximate bowl/plate volume/grams.
+- Treat the user's written notes as authoritative ground truth for cooking method, hidden fats/oils/ghee/sugar, exact ingredient type, and portion eaten.
+
+User Notes: "${cleanDesc}"
+
+Output strict JSON matching:
+{
+  "is_food_present": true,
+  "meal_title": "Short 3-6 word meal summary",
+  "foods": [
+    {
+      "name": "Exact Food Name",
+      "quantity": "Estimated portion (e.g., 2 medium ~80g, 1 bowl ~220g)",
+      "calories": number (integer kcal),
+      "protein": number (integer g),
+      "carbs": number (integer g),
+      "fat": number (integer g)
+    }
+  ],
+  "totals": {
+    "calories": number,
+    "protein": number,
+    "carbs": number,
+    "fat": number
+  }
+}
+If the image contains no recognizable food or drink at all, return {"is_food_present": false, "meal_title": "No food detected", "foods": [], "totals": {"calories": 0, "protein": 0, "carbs": 0, "fat": 0}}.
+`;
+  } else if (hasImage) {
+    prompt = `
+You are a precision visual food nutrition analyzer.
+Examine the attached photo carefully: identify every distinct food or beverage item on the plate/bowl/cup, estimate realistic portion quantities using plate/utensil proportions as spatial scale, and compute calories and macronutrients per item.
+
+Output strict JSON matching:
+{
+  "is_food_present": true,
+  "meal_title": "Short descriptive meal title (e.g., Chicken Curry & 2 Rotis)",
+  "foods": [
+    {
+      "name": "Exact Food Name",
+      "quantity": "Estimated portion (e.g., 1 bowl ~200g, 2 rotis)",
+      "calories": number (integer kcal),
+      "protein": number (integer g),
+      "carbs": number (integer g),
+      "fat": number (integer g)
+    }
+  ],
+  "totals": {
+    "calories": number,
+    "protein": number,
+    "carbs": number,
+    "fat": number
+  }
+}
+If the image contains no recognizable food or drink at all, return {"is_food_present": false, "meal_title": "No food detected", "foods": [], "totals": {"calories": 0, "protein": 0, "carbs": 0, "fat": 0}}.
+`;
+  } else {
+    prompt = `
 You are a precision food nutrition database parser.
 Parse the user's meal description text into itemized food entries and calculate macro totals.
 
-Meal Description: "${mealDescription}"
+Meal Description: "${cleanDesc}"
 
 Output JSON schema strictly matching:
 {
+  "meal_title": "Short meal title",
   "foods": [
     {
       "name": "Exact Food Name",
@@ -463,8 +550,14 @@ Output JSON schema strictly matching:
   }
 }
 `;
+  }
 
-    const rawText = await generateContent(prompt);
+  try {
+    const rawText = await generateContent({
+      prompt,
+      image: input.image,
+      taskMode,
+    });
     const cleanedText = cleanJsonResponseText(rawText);
 
     if (!cleanedText) {
@@ -472,10 +565,14 @@ Output JSON schema strictly matching:
     }
 
     const parsedRaw = JSON.parse(cleanedText);
+    if (parsedRaw?.is_food_present === false) {
+      throw new Error('No recognizable food found in the photo. Please take a clearer meal photo or add text notes.');
+    }
+
     const rawFoods = parsedRaw?.foods || parsedRaw?.items || (Array.isArray(parsedRaw) ? parsedRaw : []);
 
     if (!Array.isArray(rawFoods) || rawFoods.length === 0) {
-      throw new Error('Gemini API did not return a valid list of food items.');
+      throw new Error('Gemini API did not detect any food items.');
     }
 
     const foods: GeminiParsedMealItem[] = rawFoods.map((f: any) => {
@@ -504,7 +601,16 @@ Output JSON schema strictly matching:
       fat: foods.reduce((sum, item) => sum + item.fat, 0),
     };
 
-    return { foods, totals };
+    const inferredTitle =
+      typeof parsedRaw?.meal_title === 'string' && parsedRaw.meal_title.trim()
+        ? parsedRaw.meal_title.trim()
+        : foods.map((f) => f.name).slice(0, 3).join(', ');
+
+    const mealSummaryLabel = hasText
+      ? cleanDesc
+      : inferredTitle || 'Photo Meal Entry';
+
+    return { foods, totals, mealSummaryLabel };
   } catch (error: any) {
     console.error('Gemini Meal Parsing Error details:', error);
 
@@ -524,6 +630,11 @@ Output JSON schema strictly matching:
 
     throw new Error(userFriendlyError);
   }
+}
+
+export async function parseMealText(mealDescription: string): Promise<GeminiMealParseResponse> {
+  const res = await parseMealMultimodal({ description: mealDescription });
+  return { foods: res.foods, totals: res.totals };
 }
 
 import type { WeeklyAdherenceSummary } from './nutritionHistoryService';
