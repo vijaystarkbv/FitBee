@@ -13,7 +13,7 @@ export const EMERGENCY_BOOTSTRAP_MODELS: Record<GeminiTaskMode, string[]> = {
 };
 
 const NON_GENERATIVE_RE =
-  /(-tts|-live|-transcribe|-image|nano-banana|embedding|imagen|veo|lyria|aqa|robotics|computer-use|decision|genie)/i;
+  /(-tts|-live|-transcribe|-image|nano-banana|embedding|imagen|veo|lyria|aqa|robotics|computer-use|decision|genie|omni|native-audio|translate)/i;
 
 // Paid-only frontier tiers on Google AI Studio (0 Free Tier RPD)
 const PAID_ONLY_RE = /(-pro\b|gemini-4-carbon|gemini-4-neon|gemini-4-argon|deep-think|\bultra\b)/i;
@@ -95,51 +95,57 @@ export function filterAndRankFreeModels(
     uniqueIds.add(id);
   }
 
-  // Drop deprecated gemini-2.5-flash when a 3.x+ model exists (Google auto-reroutes 2.5-flash
-  // to 3.5-flash-lite, which would double-hit the same quota bucket on fallback)
+  // Drop legacy gemini-2.5-* models when 3.x+ exists (2.5-flash reroutes to 3.5-flash-lite
+  // and 2.5-flash-lite returns 404 on newer Google AI Studio projects)
   const hasGen3OrNewer = Array.from(uniqueIds).some((id) => parseModelVersionScore(id) >= 300);
   if (hasGen3OrNewer) {
-    uniqueIds.delete('gemini-2.5-flash');
+    for (const id of Array.from(uniqueIds)) {
+      if (id.startsWith('gemini-2.5-')) {
+        uniqueIds.delete(id);
+      }
+    }
   }
 
-  const familyRank = (id: string): number => {
+  const tierWeight = (id: string): number => {
     const fam = classifyModelFamily(id);
+    const lower = id.toLowerCase();
+    // Stalled 3.5-3.8 non-lite non-preview Flash endpoints hang >15s on Free Tier; demote behind Hydrogen/Preview/Lite
+    const isLegacyNonPreviewFlash3 = /^gemini-3\.[5-8]-flash$/i.test(lower);
+
     if (taskMode === 'text_only') {
-      // Conserve flagship RPD: route pure text to Flash-Lite / Helium pool first
-      if (fam === 'lite') return 0;
-      if (fam === 'flash') return 1;
-      if (fam === 'hydrogen') return 2;
-      return 3;
+      if (fam === 'lite' && !isRollingAlias(id)) return isExperimentalOrPreview(id) ? 1 : 0;
+      if (fam === 'lite' && isRollingAlias(id)) return 2;
+      if (lower === 'gemini-3-flash-preview') return 3;
+      if (fam === 'hydrogen') return 4;
+      if (fam === 'flash' && !isLegacyNonPreviewFlash3 && !isRollingAlias(id)) return 5;
+      return isLegacyNonPreviewFlash3 ? 7 : 6;
     }
+
     if (taskMode === 'image_only') {
-      // Zero text anchor: use best reasoning Free model first (Hydrogen -> 3.x Flash -> Lite spillover)
-      if (fam === 'hydrogen') return 0;
-      if (fam === 'flash') return 1;
-      if (fam === 'lite') return 2;
-      return 3;
+      // Strongest fast Free multimodal model first -> 3-flash-preview -> Lite -> slow Flash fallback
+      if (fam === 'hydrogen') return isExperimentalOrPreview(id) ? 1 : 0;
+      if (lower === 'gemini-3-flash-preview') return 2;
+      if (fam === 'flash' && !isLegacyNonPreviewFlash3 && !isRollingAlias(id)) return 3;
+      if (fam === 'lite' && !isRollingAlias(id)) return isExperimentalOrPreview(id) ? 5 : 4;
+      if (fam === 'lite' && isRollingAlias(id)) return 6;
+      return isLegacyNonPreviewFlash3 ? 8 : 7;
     }
-    // image_and_text: balanced Flash tier first (conserves Hydrogen RPD for image_only!)
-    if (fam === 'flash') return 0;
-    if (fam === 'hydrogen') return 1;
-    if (fam === 'lite') return 2;
-    return 3;
+
+    // image_and_text: Fast multimodal Preview / Hydrogen / Lite split before stalled Flash-only endpoints
+    if (lower === 'gemini-3-flash-preview') return 0;
+    if (fam === 'hydrogen') return isExperimentalOrPreview(id) ? 2 : 1;
+    if (fam === 'flash' && !isLegacyNonPreviewFlash3 && !isRollingAlias(id)) return 3;
+    if (fam === 'lite' && !isRollingAlias(id)) return isExperimentalOrPreview(id) ? 5 : 4;
+    if (fam === 'lite' && isRollingAlias(id)) return 6;
+    return isLegacyNonPreviewFlash3 ? 8 : 7;
   };
 
   const candidates = Array.from(uniqueIds);
   candidates.sort((a, b) => {
-    const famDiff = familyRank(a) - familyRank(b);
-    if (famDiff !== 0) return famDiff;
+    const rankDiff = tierWeight(a) - tierWeight(b);
+    if (rankDiff !== 0) return rankDiff;
 
-    // Explicit versioned models beat rolling -latest aliases within the same family
-    // so distinct quota buckets aren't hit twice in a row
-    const aliasDiff = Number(isRollingAlias(a)) - Number(isRollingAlias(b));
-    if (aliasDiff !== 0) return aliasDiff;
-
-    // Stable GA beats preview/dated experimental variants when family matches
-    const expDiff = Number(isExperimentalOrPreview(a)) - Number(isExperimentalOrPreview(b));
-    if (expDiff !== 0) return expDiff;
-
-    // Higher semantic version wins (e.g. 4.2 > 4.0 > 3.8 > 3.6 > 3.5 > 2.5)
+    // Higher semantic version wins within same tier
     const verDiff = parseModelVersionScore(b) - parseModelVersionScore(a);
     if (verDiff !== 0) return verDiff;
 
@@ -172,7 +178,7 @@ export function filterAndRankFreeModels(
 export function buildGenerationConfig(
   modelId: string,
   hasMedia: boolean,
-  taskMode: GeminiTaskMode,
+  _taskMode: GeminiTaskMode,
   responseMimeType: string = 'application/json'
 ): Record<string, unknown> {
   const id = normalizeModelId(modelId).toLowerCase();
@@ -195,9 +201,9 @@ export function buildGenerationConfig(
   ) {
     cfg.thinkingConfig = { thinkingLevel: 'MINIMAL' };
   } else {
-    // gemini-4-hydrogen, gemini-3.8-flash, gemini-flash-latest reject MINIMAL & thinkingBudget
+    // Keep LOW thinking level across Hydrogen/3-flash-preview so vision responses stay fast (<6s)
     cfg.thinkingConfig = {
-      thinkingLevel: taskMode === 'image_only' ? 'MEDIUM' : 'LOW',
+      thinkingLevel: 'LOW',
     };
   }
 

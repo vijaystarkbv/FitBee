@@ -63,7 +63,7 @@ async function generateContent(input: string | GeminiContentRequest): Promise<st
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 30000);
+  const timeoutId = setTimeout(() => controller.abort(), 38000);
   try {
     const response = await fetch('/api/gemini', {
       method: 'POST',

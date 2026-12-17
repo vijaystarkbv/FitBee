@@ -200,8 +200,9 @@ async function callGemini(input: CallGeminiInput): Promise<{ text: string; model
     cooldownUntilInIsolate
   );
 
-  // Keep attempt budget crisp inside mobile HTTP timeout
-  const candidateQueue = rankedModels.slice(0, 5);
+  // Keep total wall-clock inside 24s so mobile client 38s timeout never clips fallbacks
+  const candidateQueue = rankedModels.slice(0, 4);
+  const overallDeadline = Date.now() + 24000;
   const hasMedia = Boolean(image);
   const parts: any[] = [];
   if (prompt) {
@@ -220,8 +221,12 @@ async function callGemini(input: CallGeminiInput): Promise<{ text: string; model
   let triggeredRefresh = false;
 
   for (const modelName of candidateQueue) {
+    const remainingMs = overallDeadline - Date.now();
+    if (remainingMs < 1500) break;
+
+    const perModelTimeoutMs = Math.min(8500, remainingMs);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 11000);
+    const timeoutId = setTimeout(() => controller.abort(), perModelTimeoutMs);
     try {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
       const response = await fetch(url, {
@@ -294,6 +299,10 @@ async function callGemini(input: CallGeminiInput): Promise<{ text: string; model
         throw err;
       }
       const isAbort = err?.name === 'AbortError';
+      if (isAbort) {
+        // Put hung/stalled model in a 5-minute cooldown so subsequent requests skip straight to healthy models
+        cooldownUntilInIsolate.set(modelName, Date.now() + 5 * 60 * 1000);
+      }
       lastError = new UpstreamGeminiError(
         isAbort ? `Gemini model ${modelName} timed out` : err?.message || String(err),
         isAbort ? 504 : 502
