@@ -7,6 +7,13 @@ import {
   DEFAULT_NOTIFICATION_SLOTS,
   isHourInQuietHours,
 } from './services/notificationEngine';
+import {
+  buildGenerationConfig,
+  DiscoveredGeminiModel,
+  filterAndRankFreeModels,
+  GeminiTaskMode,
+  inferTaskMode,
+} from './services/geminiModelRouter';
 
 export interface Env {
   ASSETS: {
@@ -38,13 +45,14 @@ const DEFAULT_VAPID_SUBJECT = 'mailto:support@fitbee.com';
 const DEFAULT_SUPABASE_URL = 'https://rbbaqzpfimffcgixyukr.supabase.co';
 const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_L9KrnrVHAkBfHOPospS55A_cQOTr8II';
 
-const VERIFIED_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-flash-latest',
-  'gemini-flash-lite-latest',
-  'gemini-2.0-flash',
-];
+const CATALOG_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+const CATALOG_CACHE_KEY = 'https://fitbee.internal/v1beta-models-catalog-v1';
+const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_IMAGE_BASE64_CHARS = 1_400_000; // ~1 MB binary payload guard for Workers Free CPU/RAM
+
+let isolateModelCatalog: { models: DiscoveredGeminiModel[]; expiresAt: number } | null = null;
+const deadModelsInIsolate = new Set<string>();
+const cooldownUntilInIsolate = new Map<string, number>();
 
 const ALLOWED_ORIGINS = new Set([
   'https://fitbee.veyro.workers.dev',
@@ -87,50 +95,204 @@ class UpstreamGeminiError extends Error {
   }
 }
 
-/**
- * Calls Gemini via Google Generative Language REST API with timeout & status preservation.
- */
-async function callGemini(
-  apiKey: string,
-  prompt: string,
-  responseMimeType: string = 'application/json'
-): Promise<string> {
-  let lastError: UpstreamGeminiError | null = null;
+async function fetchLiveGeminiCatalog(apiKey: string): Promise<DiscoveredGeminiModel[]> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 5000);
+  try {
+    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100', {
+      method: 'GET',
+      headers: {
+        'x-goog-api-key': apiKey,
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      return [];
+    }
+    const payload: any = await res.json();
+    if (!Array.isArray(payload?.models)) return [];
+    return payload.models.map((m: any) => ({
+      name: String(m?.name || ''),
+      supportedGenerationMethods: Array.isArray(m?.supportedGenerationMethods)
+        ? m.supportedGenerationMethods
+        : [],
+      displayName: m?.displayName,
+    }));
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
 
-  for (const modelName of VERIFIED_MODELS) {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+async function getCachedGeminiCatalog(
+  apiKey: string,
+  forceRefresh: boolean = false
+): Promise<DiscoveredGeminiModel[]> {
+  const now = Date.now();
+  if (!forceRefresh && isolateModelCatalog && isolateModelCatalog.expiresAt > now) {
+    return isolateModelCatalog.models;
+  }
+
+  const edgeCache = typeof caches !== 'undefined' ? (caches as any).default : null;
+  if (!forceRefresh && edgeCache) {
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const cachedRes = await edgeCache.match(CATALOG_CACHE_KEY);
+      if (cachedRes) {
+        const cachedModels = (await cachedRes.json()) as DiscoveredGeminiModel[];
+        if (Array.isArray(cachedModels) && cachedModels.length > 0) {
+          isolateModelCatalog = { models: cachedModels, expiresAt: now + CATALOG_TTL_MS };
+          return cachedModels;
+        }
+      }
+    } catch {
+      // Ignore edge cache read failures
+    }
+  }
+
+  const freshModels = await fetchLiveGeminiCatalog(apiKey);
+  if (freshModels.length > 0) {
+    isolateModelCatalog = { models: freshModels, expiresAt: now + CATALOG_TTL_MS };
+    if (edgeCache) {
+      try {
+        await edgeCache.put(
+          CATALOG_CACHE_KEY,
+          new Response(JSON.stringify(freshModels), {
+            headers: {
+              'Content-Type': 'application/json',
+              'Cache-Control': 'public, max-age=21600',
+            },
+          })
+        );
+      } catch {
+        // Ignore edge cache write failures
+      }
+    }
+    return freshModels;
+  }
+
+  return isolateModelCatalog?.models || [];
+}
+
+interface CallGeminiInput {
+  apiKey: string;
+  prompt: string;
+  image?: { mimeType: string; data: string };
+  taskMode: GeminiTaskMode;
+  responseMimeType?: string;
+  ctx?: ExecutionContext;
+}
+
+/**
+ * Smart Free-Tier Gemini Orchestra:
+ * - Discovers active Google AI Studio models dynamically (2-tier cache)
+ * - Routes strictly through Free-Tier eligible models tailored by taskMode
+ * - Uses `x-goog-api-key` header (required for modern `AQ.` keys + clean logs)
+ * - Distinguishes dead 404/410, rate-limited 429, and bad-payload 400 cleanly
+ */
+async function callGemini(input: CallGeminiInput): Promise<{ text: string; modelUsed: string }> {
+  const { apiKey, prompt, image, taskMode, responseMimeType = 'application/json', ctx } = input;
+  const catalog = await getCachedGeminiCatalog(apiKey);
+  const rankedModels = filterAndRankFreeModels(
+    catalog,
+    taskMode,
+    deadModelsInIsolate,
+    cooldownUntilInIsolate
+  );
+
+  // Keep attempt budget crisp inside mobile HTTP timeout
+  const candidateQueue = rankedModels.slice(0, 5);
+  const hasMedia = Boolean(image);
+  const parts: any[] = [];
+  if (prompt) {
+    parts.push({ text: prompt });
+  }
+  if (image) {
+    parts.push({
+      inlineData: {
+        mimeType: image.mimeType,
+        data: image.data,
+      },
+    });
+  }
+
+  let lastError: UpstreamGeminiError | null = null;
+  let triggeredRefresh = false;
+
+  for (const modelName of candidateQueue) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 11000);
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
       const response = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
         signal: controller.signal,
         body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            responseMimeType: responseMimeType || 'application/json',
-          },
+          contents: [{ parts }],
+          generationConfig: buildGenerationConfig(modelName, hasMedia, taskMode, responseMimeType),
         }),
       });
 
       if (!response.ok) {
         const errBody = await response.text().catch(() => '');
-        console.error(`Gemini model ${modelName} error (${response.status}):`, errBody);
+        const status = response.status;
+        console.error(`Gemini model ${modelName} error (${status})`);
         lastError = new UpstreamGeminiError(
-          `Gemini model ${modelName} returned HTTP ${response.status}: ${errBody}`,
-          response.status
+          `Gemini model ${modelName} returned HTTP ${status}: ${errBody}`,
+          status
         );
+
+        // Fail fast on global key errors
+        if (status === 400 && /API_KEY_INVALID|API key not valid/i.test(errBody)) {
+          throw lastError;
+        }
+
+        // Fail fast on genuinely malformed image/prompt payloads (except config-knob mismatches)
+        if (status === 400) {
+          const isConfigKnobIssue = /thinkingConfig|thinkingLevel|thinkingBudget|mediaResolution/i.test(errBody);
+          if (!isConfigKnobIssue) {
+            throw lastError;
+          }
+          continue;
+        }
+
+        // Retired/removed model -> blacklist in isolate + refresh catalog in background
+        if (status === 404 || status === 410) {
+          deadModelsInIsolate.add(modelName);
+          if (!triggeredRefresh && ctx?.waitUntil) {
+            triggeredRefresh = true;
+            ctx.waitUntil(getCachedGeminiCatalog(apiKey, true));
+          }
+          continue;
+        }
+
+        // Quota/Entitlement hit -> put into short or 30m cooldown and step immediately
+        if (status === 429 || status === 403) {
+          const isDailyOrZeroLimit = /limit:\s*0|PerDay|daily|RPD/i.test(errBody);
+          cooldownUntilInIsolate.set(
+            modelName,
+            Date.now() + (isDailyOrZeroLimit ? 30 * 60 * 1000 : 60 * 1000)
+          );
+          continue;
+        }
+
         continue;
       }
 
       const data: any = await response.json();
       const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (text) {
-        return text;
+        return { text, modelUsed: modelName };
       }
       lastError = new UpstreamGeminiError(`Gemini model ${modelName} returned empty candidate text`, 502);
     } catch (err: any) {
+      if (err instanceof UpstreamGeminiError && err.status === 400) {
+        throw err;
+      }
       const isAbort = err?.name === 'AbortError';
       lastError = new UpstreamGeminiError(
         isAbort ? `Gemini model ${modelName} timed out` : err?.message || String(err),
@@ -142,7 +304,7 @@ async function callGemini(
     }
   }
 
-  throw lastError || new UpstreamGeminiError('All verified Gemini models failed to respond', 502);
+  throw lastError || new UpstreamGeminiError('All available free-tier Gemini models failed to respond', 502);
 }
 
 /**
@@ -517,7 +679,7 @@ async function runScheduledNotifications(env: Env): Promise<{
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     // ── Handle CORS Preflight ──
@@ -661,15 +823,42 @@ export default {
         const responseMimeType =
           typeof body?.responseMimeType === 'string' ? body.responseMimeType : 'application/json';
 
-        if (!prompt) {
-          return jsonResponse(request, { error: 'Prompt is required.' }, 400);
+        const rawImage = body?.image;
+        let image: { mimeType: string; data: string } | undefined;
+        if (rawImage !== undefined && rawImage !== null) {
+          const mimeType = typeof rawImage?.mimeType === 'string' ? rawImage.mimeType.trim().toLowerCase() : '';
+          const data = typeof rawImage?.data === 'string' ? rawImage.data.trim() : '';
+          if (!ALLOWED_IMAGE_MIME_TYPES.has(mimeType) || !data) {
+            return jsonResponse(request, { error: 'Unsupported or empty image payload.' }, 400);
+          }
+          if (data.length > MAX_IMAGE_BASE64_CHARS) {
+            return jsonResponse(request, { error: 'Image exceeds 1 MB optimized upload limit.' }, 413);
+          }
+          image = { mimeType, data };
+        }
+
+        if (!prompt && !image) {
+          return jsonResponse(request, { error: 'Either prompt text or a meal photo is required.' }, 400);
         }
         if (prompt.length > 25000) {
           return jsonResponse(request, { error: 'Prompt exceeds maximum allowed length.' }, 413);
         }
 
-        const text = await callGemini(apiKey, prompt, responseMimeType);
-        return jsonResponse(request, { text }, 200);
+        const requestedMode = body?.taskMode;
+        const taskMode: GeminiTaskMode =
+          requestedMode === 'text_only' || requestedMode === 'image_only' || requestedMode === 'image_and_text'
+            ? requestedMode
+            : inferTaskMode(Boolean(prompt), Boolean(image));
+
+        const { text, modelUsed } = await callGemini({
+          apiKey,
+          prompt,
+          image,
+          taskMode,
+          responseMimeType,
+          ctx,
+        });
+        return jsonResponse(request, { text, modelUsed, taskMode }, 200);
       } catch (err: any) {
         console.error('FitBee Worker Gemini API error:', err?.message || 'Unknown error');
         const upstreamStatus = typeof err?.status === 'number' ? err.status : 502;

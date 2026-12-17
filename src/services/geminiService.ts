@@ -2,6 +2,7 @@ import { supabase } from './supabaseClient';
 import type { OnboardingFormState } from '../types/fitness.types';
 import type { GeminiMacroEstimationResponse, GeminiMealParseResponse, GeminiParsedMealItem } from '../types/gemini.types';
 import { formatStatementsForPrompt, PREDEFINED_STATEMENTS } from './nutritionStatementLibrary';
+import type { GeminiTaskMode } from './geminiModelRouter';
 
 // Helper to strip markdown code blocks / surrounding prose if returned by Gemini
 function cleanJsonResponseText(text: string): string {
@@ -34,11 +35,25 @@ export function getMinCalorieFloor(gender?: string | null): number {
   return 1350;
 }
 
+export interface GeminiImagePayload {
+  mimeType: 'image/jpeg' | 'image/png' | 'image/webp';
+  data: string; // raw base64 without data: prefix
+}
+
+export interface GeminiContentRequest {
+  prompt: string;
+  image?: GeminiImagePayload;
+  taskMode?: GeminiTaskMode;
+}
+
 /**
  * Executes a Gemini model call via the server-side /api/gemini endpoint
- * Includes Supabase user JWT + timeout + HTTP status preservation.
+ * Includes Supabase user JWT + timeout + HTTP status preservation + smart model routing.
  */
-async function generateContent(prompt: string): Promise<string> {
+async function generateContent(input: string | GeminiContentRequest): Promise<string> {
+  const reqPayload: GeminiContentRequest =
+    typeof input === 'string' ? { prompt: input, taskMode: 'text_only' } : input;
+
   const { data: { session } } = await supabase.auth.getSession();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -48,14 +63,16 @@ async function generateContent(prompt: string): Promise<string> {
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 25000);
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
   try {
     const response = await fetch('/api/gemini', {
       method: 'POST',
       headers,
       signal: controller.signal,
       body: JSON.stringify({
-        prompt,
+        prompt: reqPayload.prompt,
+        ...(reqPayload.image ? { image: reqPayload.image } : {}),
+        ...(reqPayload.taskMode ? { taskMode: reqPayload.taskMode } : {}),
         responseMimeType: 'application/json',
       }),
     });
