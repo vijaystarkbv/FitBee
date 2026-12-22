@@ -52,6 +52,7 @@ import {
   TargetIcon,
   TrashIcon,
 } from '../Habits/icons/HabitsIcons';
+import { TimelineAnalyticsView } from './TimelineAnalyticsView';
 import '../Habits/analysis/macroAnalysis.css';
 import '../Sleep/sleep.css';
 import './timeline.css';
@@ -87,7 +88,6 @@ const COLOR_OPTIONS = ['accent', 'protein', 'carbs', 'fat', 'success', 'info', '
 export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   profile,
   onBack,
-  onOpenAnalytics,
 }) => {
   const { todayKey } = useClock();
 
@@ -139,6 +139,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
 
   // Manage Categories & Presets Modal
   const [showManageModal, setShowManageModal] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [newCatColor, setNewCatColor] = useState('accent');
   const [newPresetName, setNewPresetName] = useState('');
@@ -451,6 +452,10 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
 
   const isToday = selectedDateStr === todayKey;
 
+  if (showAnalytics) {
+    return <TimelineAnalyticsView profile={profile} onBack={() => setShowAnalytics(false)} />;
+  }
+
   return (
     <div className="fb-tl-page">
       {/* Top Bar */}
@@ -491,12 +496,10 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
             <span>Categories</span>
           </button>
 
-          {onOpenAnalytics && (
-            <button type="button" className="fb-ghost-pill-btn" onClick={onOpenAnalytics}>
-              <ClockIcon size={14} />
-              <span>Analytics</span>
-            </button>
-          )}
+          <button type="button" className="fb-ghost-pill-btn" onClick={() => setShowAnalytics(true)}>
+            <ClockIcon size={14} />
+            <span>Analytics</span>
+          </button>
 
           <button type="button" className="fb-ghost-pill-btn" onClick={handleQuickStopwatch}>
             <StopwatchIcon size={14} />

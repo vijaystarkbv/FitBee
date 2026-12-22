@@ -128,10 +128,10 @@ export async function ensureAndFetchCategories(userId: string): Promise<Timeline
 
   const { data: inserted, error: insErr } = await supabase
     .from('timeline_categories')
-    .upsert(rowsToInsert, { onConflict: 'user_id,name', ignoreDuplicates: true })
+    .insert(rowsToInsert)
     .select('*');
 
-  if (insErr || !inserted) {
+  if (insErr || !inserted || inserted.length === 0) {
     // Re-fetch in case a concurrent tab seeded them
     const { data: retry } = await supabase
       .from('timeline_categories')
@@ -510,12 +510,13 @@ export function buildTimelineDayView(params: {
     .filter((b) => b.layer === 'background')
     .sort((a, b) => a.displayStartMs - b.displayStartMs);
 
-  // Merge Primary intervals to guarantee 24.0h strict ledger math (zero inflation!)
+  // Merge Primary intervals to guarantee strict local-day ledger math (DST-safe: 23h/24h/25h)
+  const dayLengthSeconds = Math.max(1, Math.round((dayEndMs - dayStartMs) / 1000));
   const mergedPrimary = mergeIntervals(primaryBlocks.map((b) => [b.displayStartMs, b.displayEndMs]));
   const primaryOccupiedSeconds = Math.round(
     mergedPrimary.reduce((sum, [s, e]) => sum + (e - s), 0) / 1000
   );
-  const unknownSeconds = Math.max(0, 86400 - primaryOccupiedSeconds);
+  const unknownSeconds = Math.max(0, dayLengthSeconds - primaryOccupiedSeconds);
 
   // Compute open Unknown gaps
   const gaps: TimelineGap[] = [];
@@ -984,8 +985,22 @@ export async function startActiveTimelineSession(
       autoStoppedTitle = existingPrimary.title || 'Previous activity';
       const elapsed = getActiveSessionElapsedSeconds(existingPrimary);
       if (elapsed >= 30) {
+        // Guard overdue countdowns against logging hours of accidental overrun during auto-handoff
+        let safeEndIso = nowIso;
+        if (
+          existingPrimary.recording_method === 'countdown' &&
+          existingPrimary.target_countdown_seconds &&
+          elapsed > existingPrimary.target_countdown_seconds
+        ) {
+          const plannedEndMs =
+            new Date(existingPrimary.started_at).getTime() +
+            existingPrimary.target_countdown_seconds * 1000;
+          if (plannedEndMs < Date.now()) {
+            safeEndIso = new Date(plannedEndMs).toISOString();
+          }
+        }
         await stopActiveTimelineSession(userId, existingPrimary, {
-          endedAtIso: nowIso,
+          endedAtIso: safeEndIso,
           title: existingPrimary.title || 'Quick Activity',
           category_id: existingPrimary.category_id,
           category_system_key: null,
