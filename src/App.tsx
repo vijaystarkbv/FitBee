@@ -461,6 +461,10 @@ export const App: React.FC = () => {
             setHabitsInitialShortcut('sleep');
             navigateTo('habits', 'main');
           }}
+          onOpenTimeline={() => {
+            setHabitsInitialShortcut('timeline');
+            navigateTo('habits', 'main');
+          }}
         />
         <main key={activeTab} className="fb-main-content fitbee-tab-content">
           {/* Home Dashboard */}

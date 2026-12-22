@@ -15,6 +15,13 @@ import { DailyHitlistPage } from './DailyHitlistPage';
 import { HitlistPreviewCard } from './hitlist/HitlistPreviewCard';
 import { SleepTrackingPage } from '../Sleep/SleepTrackingPage';
 import { SleepPreviewCard } from '../Sleep/SleepPreviewCard';
+import { DailyTimelinePage } from '../Timeline/DailyTimelinePage';
+import { TimelinePreviewCard } from '../Timeline/TimelinePreviewCard';
+import {
+  buildTimelineDayView,
+  fetchActiveTimelineSessions,
+  fetchTimelineDayData,
+} from '../../services/timelineService';
 import { fetchSleepSessionsByWakeDateRange } from '../../services/sleepService';
 import { fetchUserHabits, fetchHabitDataForDate } from '../../services/habitService';
 import { Habit, HabitLog, HabitSession, SleepSession } from '../../types/database.types';
@@ -53,6 +60,11 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   const [hitlistLogs, setHitlistLogs] = useState<Record<string, HabitLog>>({});
   const [hitlistSessions, setHitlistSessions] = useState<Record<string, HabitSession[]>>({});
   const [todaySleepSessions, setTodaySleepSessions] = useState<SleepSession[]>([]);
+  const [todayTimelineSummary, setTodayTimelineSummary] = useState<{
+    recordedSeconds: number;
+    downtimeSeconds: number;
+    hasActiveTimer: boolean;
+  }>({ recordedSeconds: 0, downtimeSeconds: 0, hasActiveTimer: false });
   const [todayWalking, setTodayWalking] = useState<DailyWalkingLog | null>(null);
 
   // Main navigation state: 'habit' | 'analysis'
@@ -66,6 +78,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     | 'extra_workout'
     | 'daily_hitlist'
     | 'sleep'
+    | 'timeline'
   >('main');
 
   // Touch coordinates for mobile horizontal swipe
@@ -92,6 +105,22 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     } catch (_) {}
   }, [profile?.id, todayKey]);
 
+  const loadTimelinePreview = useCallback(async () => {
+    if (!profile?.id) return;
+    try {
+      const [dayData, timers] = await Promise.all([
+        fetchTimelineDayData(profile.id, todayKey),
+        fetchActiveTimelineSessions(profile.id),
+      ]);
+      const view = buildTimelineDayView({ dateStr: todayKey, ...dayData });
+      setTodayTimelineSummary({
+        recordedSeconds: view.totals.recordedActivityPrimarySeconds,
+        downtimeSeconds: view.totals.downtimePrimarySeconds,
+        hasActiveTimer: timers.length > 0,
+      });
+    } catch (_) {}
+  }, [profile?.id, todayKey]);
+
   const loadWalking = useCallback(async () => {
     if (!profile?.id) return;
     try {
@@ -115,12 +144,14 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     fetchStreak();
     loadHitlistPreview();
     loadSleepPreview();
+    loadTimelinePreview();
     loadWalking();
 
     const handleSync = () => {
       fetchStreak();
       loadHitlistPreview();
       loadSleepPreview();
+      loadTimelinePreview();
       loadWalking();
     };
 
@@ -131,6 +162,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
+    window.addEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, handleSync);
 
     return () => {
       window.removeEventListener(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, handleSync);
@@ -140,8 +172,9 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
+      window.removeEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, handleSync);
     };
-  }, [fetchStreak, loadHitlistPreview, loadSleepPreview, loadWalking]);
+  }, [fetchStreak, loadHitlistPreview, loadSleepPreview, loadTimelinePreview, loadWalking]);
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -157,6 +190,10 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     } else if (initialShortcut === 'sleep') {
       setActiveTab('habit');
       setSubView('sleep');
+      onConsumeShortcut?.();
+    } else if (initialShortcut === 'timeline') {
+      setActiveTab('habit');
+      setSubView('timeline');
       onConsumeShortcut?.();
     }
   }, [initialShortcut, onConsumeShortcut]);
@@ -281,6 +318,18 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         onBack={() => {
           setSubView('main');
           loadSleepPreview();
+        }}
+      />
+    );
+  }
+
+  if (subView === 'timeline') {
+    return (
+      <DailyTimelinePage
+        profile={profile}
+        onBack={() => {
+          setSubView('main');
+          loadTimelinePreview();
         }}
       />
     );
@@ -676,7 +725,13 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
             }}
           />
 
-          <div style={{ marginTop: 14 }}>
+          <div className="fb-hub-preview-grid" style={{ marginTop: 14 }}>
+            <TimelinePreviewCard
+              recordedSeconds={todayTimelineSummary.recordedSeconds}
+              downtimeSeconds={todayTimelineSummary.downtimeSeconds}
+              hasActiveTimer={todayTimelineSummary.hasActiveTimer}
+              onOpen={() => setSubView('timeline')}
+            />
             <SleepPreviewCard
               todaySessions={todaySleepSessions}
               onOpen={() => setSubView('sleep')}
