@@ -3,6 +3,7 @@ import { MealInput } from './MealInput';
 import { MealReviewCard, EditableMacros } from './MealReviewCard';
 import { MealHistoryList } from './MealHistoryList';
 import { getRecentMealEntries } from '../../services/nutritionService';
+import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { Profile, NutritionLog, MealEntry, ParsedFoodItem } from '../../types/database.types';
 import './nutrition.css';
 
@@ -88,6 +89,19 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
 
   useEffect(() => {
     loadRecent();
+
+    const handleSync = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      loadRecent();
+    };
+    window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
+    window.addEventListener('focus', handleSync);
+    document.addEventListener('visibilitychange', handleSync);
+    return () => {
+      window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
+      window.removeEventListener('focus', handleSync);
+      document.removeEventListener('visibilitychange', handleSync);
+    };
   }, [loadRecent]);
 
   // Called when user parses text, enters manually, or taps Quick Re-Log

@@ -12,10 +12,12 @@ export const REALTIME_EVENTS = {
   WEIGHT_UPDATED: 'fitbee:weight_updated',
   SLEEP_UPDATED: 'fitbee:sleep_updated',
   TIMELINE_UPDATED: 'fitbee:timeline_updated',
+  PROFILE_UPDATED: 'fitbee:profile_updated',
 } as const;
 
 let currentChannel: RealtimeChannel | null = null;
 let currentUserId: string | null = null;
+let currentChannelStatus: string = 'INIT';
 let subscriberCount = 0;
 
 /**
@@ -227,7 +229,49 @@ export function initRealtime(userId: string): () => void {
     }
   );
 
+  // 10. Workout sets (no user_id column — RLS scopes events strictly to authenticated user)
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'workout_log_sets',
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.WORKOUT_UPDATED, { payload, userId });
+    }
+  );
+
+  // 11. Workout templates
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'workout_templates',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.WORKOUT_UPDATED, { payload, userId });
+    }
+  );
+
+  // 12. Profile updates (onboarding status, calorie targets, streaks)
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'profiles',
+      filter: `id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.PROFILE_UPDATED, { payload, userId });
+    }
+  );
+
   channel.subscribe((status, err) => {
+    currentChannelStatus = status;
     if (status === 'SUBSCRIBED') {
       // Channel active
     } else if (err) {
@@ -249,10 +293,30 @@ export function initRealtime(userId: string): () => void {
 }
 
 /**
+ * Re-establishes the Realtime WebSocket channel if a mobile/laptop wake dropped it silently.
+ */
+export function ensureRealtimeConnected(userId: string): void {
+  if (!userId) return;
+  const healthy =
+    currentChannel &&
+    currentUserId === userId &&
+    (currentChannelStatus === 'SUBSCRIBED' || currentChannelStatus === 'JOINING');
+  if (!healthy) {
+    if (currentChannel) {
+      supabase.removeChannel(currentChannel);
+      currentChannel = null;
+      currentUserId = null;
+    }
+    initRealtime(userId);
+  }
+}
+
+/**
  * Manually cleans up current Realtime channel on logout.
  */
 export function cleanupRealtime(): void {
   subscriberCount = 0;
+  currentChannelStatus = 'CLOSED';
   if (currentChannel) {
     supabase.removeChannel(currentChannel);
     currentChannel = null;

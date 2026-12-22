@@ -67,11 +67,20 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   useEffect(() => {
     loadWalking();
 
-    const handleWalkingUpdated = () => {
+    const handleSync = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
       loadWalking();
     };
-    window.addEventListener('fitbee:walking_updated', handleWalkingUpdated);
-    return () => window.removeEventListener('fitbee:walking_updated', handleWalkingUpdated);
+    window.addEventListener('fitbee:walking_updated', handleSync);
+    window.addEventListener('fitbee:workout_updated', handleSync);
+    window.addEventListener('focus', handleSync);
+    document.addEventListener('visibilitychange', handleSync);
+    return () => {
+      window.removeEventListener('fitbee:walking_updated', handleSync);
+      window.removeEventListener('fitbee:workout_updated', handleSync);
+      window.removeEventListener('focus', handleSync);
+      document.removeEventListener('visibilitychange', handleSync);
+    };
   }, [loadWalking]);
 
   // Bi-weekly weight check-in reminder state

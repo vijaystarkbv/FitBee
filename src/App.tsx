@@ -15,7 +15,7 @@ import { getOrCreateTodayNutritionLog, saveMealEntry, getTodayMeals } from './se
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ProfileSettings } from './components/Profile/ProfileSettings';
 import { NotificationSettings } from './components/Settings/NotificationSettings';
-import { initRealtime, cleanupRealtime, REALTIME_EVENTS } from './services/realtimeService';
+import { initRealtime, cleanupRealtime, ensureRealtimeConnected, REALTIME_EVENTS } from './services/realtimeService';
 import { useClock } from './hooks/useClock';
 import { getTodayDateString } from './utils/formatters';
 import {
@@ -30,6 +30,38 @@ const VALID_TABS: NavTab[] = ['home', 'meal', 'workout', 'settings', 'habits'];
 
 function getSavedTabKey(userId?: string | null): string {
   return userId ? `fitbee_active_tab_${userId}` : 'fitbee_active_tab';
+}
+
+function getCachedProfileKey(userId: string): string {
+  return `fitbee_cached_profile_${userId}`;
+}
+
+function readCachedProfile(userId: string): Profile | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(getCachedProfileKey(userId));
+    return raw ? (JSON.parse(raw) as Profile) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedProfile(userId: string, prof: Profile): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.setItem(getCachedProfileKey(userId), JSON.stringify(prof));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function clearCachedProfile(userId?: string | null): void {
+  if (!userId || typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(getCachedProfileKey(userId));
+  } catch {
+    // ignore
+  }
 }
 
 function parseRouteFromLocation(): { tab: NavTab | null; settingsSub: 'main' | 'profile' | 'notifications' } {
@@ -84,11 +116,18 @@ export const App: React.FC = () => {
 
   // Application Data States
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileFetchError, setProfileFetchError] = useState<string | null>(null);
   const [todayNutrition, setTodayNutrition] = useState<NutritionLog | null>(null);
   const [todayMeals, setTodayMeals] = useState<MealEntry[]>([]);
 
   const fetchInFlightRef = useRef<Promise<void> | null>(null);
+  const pendingRefetchRef = useRef<boolean>(false);
+  const profileRef = useRef<Profile | null>(null);
   const realtimeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    profileRef.current = profile;
+  }, [profile]);
 
   const navigateTo = useCallback(
     (
@@ -164,17 +203,56 @@ export const App: React.FC = () => {
 
   const fetchUserData = useCallback(async (userId: string, isInitialLoad = false) => {
     if (fetchInFlightRef.current) {
+      // Queue one trailing refetch so realtime events arriving mid-fetch are never dropped
+      pendingRefetchRef.current = true;
       return fetchInFlightRef.current;
     }
     if (isInitialLoad) setLoading(true);
 
     const task = (async () => {
       try {
-        const { data: prof } = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
-        setProfile(prof);
-        setProfileLoaded(true);
+        let { data: prof, error: profErr } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', userId)
+          .maybeSingle();
 
-        if (prof) {
+        const cached = profileRef.current?.id === userId ? profileRef.current : readCachedProfile(userId);
+
+        // If transient error or unexpected null for a previously onboarded user, refresh auth and retry once
+        if (profErr || (!prof && cached?.onboarding_completed)) {
+          try {
+            await supabase.auth.refreshSession();
+            const retry = await supabase.from('profiles').select('*').eq('id', userId).maybeSingle();
+            prof = retry.data;
+            profErr = retry.error;
+          } catch (_) {}
+        }
+
+        if (profErr) {
+          console.warn('Profile fetch error (preserving existing/cached profile):', profErr);
+          if (cached) {
+            setProfile(cached);
+            setProfileFetchError(null);
+          } else {
+            setProfileFetchError('Could not load your account right now. Please check your connection and retry.');
+          }
+          setProfileLoaded(true);
+        } else if (prof) {
+          const typedProf = prof as Profile;
+          setProfile(typedProf);
+          writeCachedProfile(userId, typedProf);
+          setProfileFetchError(null);
+          setProfileLoaded(true);
+        } else {
+          // Confirmed no profile row exists (genuinely brand new account)
+          setProfile(cached?.onboarding_completed ? cached : null);
+          setProfileFetchError(null);
+          setProfileLoaded(true);
+        }
+
+        const effectiveProfile = (prof as Profile | null) || cached;
+        if (effectiveProfile) {
           try {
             const currentToday = getTodayDateString();
             const nutLog = await getOrCreateTodayNutritionLog(userId, currentToday);
@@ -188,10 +266,21 @@ export const App: React.FC = () => {
         }
       } catch (err) {
         console.error('Fetch User Data Error:', err);
+        const fallback = profileRef.current?.id === userId ? profileRef.current : readCachedProfile(userId);
+        if (fallback) {
+          setProfile(fallback);
+          setProfileFetchError(null);
+        } else {
+          setProfileFetchError('Could not load your account right now. Please check your connection and retry.');
+        }
         setProfileLoaded(true);
       } finally {
         if (isInitialLoad) setLoading(false);
         fetchInFlightRef.current = null;
+        if (pendingRefetchRef.current) {
+          pendingRefetchRef.current = false;
+          void fetchUserData(userId, false);
+        }
       }
     })();
 
@@ -317,8 +406,10 @@ export const App: React.FC = () => {
           fetchUserData(nextSession.user.id, true);
         }
       } else {
+        clearCachedProfile(prevUserId);
         prevUserId = null;
         setProfile(null);
+        setProfileFetchError(null);
         setProfileLoaded(false);
         setTodayNutrition(null);
         setTodayMeals([]);
@@ -354,6 +445,17 @@ export const App: React.FC = () => {
     window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleDataUpdate);
     window.addEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleDataUpdate);
     window.addEventListener(REALTIME_EVENTS.WEIGHT_UPDATED, handleDataUpdate);
+    window.addEventListener(REALTIME_EVENTS.PROFILE_UPDATED, handleDataUpdate);
+
+    // Re-sync & verify WebSocket health whenever returning to tab / unlocking phone / regaining network
+    const handleResume = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      ensureRealtimeConnected(userId);
+      handleDataUpdate();
+    };
+    document.addEventListener('visibilitychange', handleResume);
+    window.addEventListener('focus', handleResume);
+    window.addEventListener('online', handleResume);
 
     return () => {
       if (realtimeTimerRef.current !== null) {
@@ -363,6 +465,10 @@ export const App: React.FC = () => {
       window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleDataUpdate);
       window.removeEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleDataUpdate);
       window.removeEventListener(REALTIME_EVENTS.WEIGHT_UPDATED, handleDataUpdate);
+      window.removeEventListener(REALTIME_EVENTS.PROFILE_UPDATED, handleDataUpdate);
+      document.removeEventListener('visibilitychange', handleResume);
+      window.removeEventListener('focus', handleResume);
+      window.removeEventListener('online', handleResume);
     };
   }, [session?.user?.id, fetchUserData]);
 
@@ -425,6 +531,31 @@ export const App: React.FC = () => {
   /* ── 1. Not Authenticated ── */
   if (!session) {
     return <LoginForm onSuccess={() => { /* auth state change will handle */ }} />;
+  }
+
+  /* ── 1b. Transient profile load failure (never falsely show Onboarding!) ── */
+  if (!profile && profileFetchError) {
+    return (
+      <div style={{
+        minHeight: '100vh', display: 'flex', flexDirection: 'column', gap: 14,
+        alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center',
+        background: 'var(--fb-bg)', color: 'var(--fb-text)', fontFamily: "var(--fb-font)",
+      }}>
+        <p style={{ margin: 0, maxWidth: 360, color: 'var(--fb-text-secondary)', fontSize: 14 }}>
+          {profileFetchError}
+        </p>
+        <button
+          type="button"
+          onClick={() => fetchUserData(session.user.id, true)}
+          style={{
+            padding: '10px 20px', borderRadius: 12, border: 'none', cursor: 'pointer',
+            background: 'var(--fb-accent)', color: 'var(--fb-accent-on)', fontWeight: 700, fontSize: 14,
+          }}
+        >
+          Retry
+        </button>
+      </div>
+    );
   }
 
   /* ── 2. Onboarding ── */

@@ -6,6 +6,7 @@ import { ExtraWorkoutFlow } from './ExtraWorkoutFlow';
 import { DailyWalkingCard } from './DailyWalkingCard';
 import { DeleteTemplateModal } from './DeleteTemplateModal';
 import { supabase } from '../../services/supabaseClient';
+import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { WorkoutTemplate, WorkoutTemplateDay, Profile } from '../../types/database.types';
 import './ExerciseLibrary/exerciseLibrary.css';
 
@@ -126,6 +127,19 @@ export const WorkoutPage: React.FC<WorkoutPageProps> = ({
 
   useEffect(() => {
     fetchTemplates();
+
+    const handleSync = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      fetchTemplates();
+    };
+    window.addEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleSync);
+    window.addEventListener('focus', handleSync);
+    document.addEventListener('visibilitychange', handleSync);
+    return () => {
+      window.removeEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleSync);
+      window.removeEventListener('focus', handleSync);
+      document.removeEventListener('visibilitychange', handleSync);
+    };
   }, [fetchTemplates]);
 
   if (inLibrary) {
