@@ -10,6 +10,8 @@ export const REALTIME_EVENTS = {
   WORKOUT_UPDATED: 'fitbee:workout_updated',
   NUTRITION_UPDATED: 'fitbee:nutrition_updated',
   WEIGHT_UPDATED: 'fitbee:weight_updated',
+  SLEEP_UPDATED: 'fitbee:sleep_updated',
+  TIMELINE_UPDATED: 'fitbee:timeline_updated',
 } as const;
 
 let currentChannel: RealtimeChannel | null = null;
@@ -31,7 +33,7 @@ export function dispatchSyncEvent(eventName: string, detail: any = {}) {
  * Subscribers strictly update local React state / memory cache and NEVER write back to Supabase.
  */
 export function initRealtime(userId: string): () => void {
-  if (!userId) return () => {};
+  if (!userId) return () => { };
 
   if (currentChannel && currentUserId === userId) {
     const channelRef = currentChannel;
@@ -181,6 +183,47 @@ export function initRealtime(userId: string): () => void {
     },
     (payload) => {
       dispatchSyncEvent(REALTIME_EVENTS.WEIGHT_UPDATED, { payload, userId });
+    }
+  );
+
+  // 8. Sleep sessions
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'sleep_sessions',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.SLEEP_UPDATED, { payload, userId });
+    }
+  );
+
+  // 9. Daily Timeline entries & active timers
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'timeline_entries',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { payload, userId });
+    }
+  );
+
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'active_timeline_sessions',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { payload, userId });
     }
   );
 

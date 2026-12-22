@@ -13,8 +13,11 @@ import { WorkoutProgressPage } from './WorkoutProgressPage';
 import { ExtraWorkoutFlow } from '../Workout/ExtraWorkoutFlow';
 import { DailyHitlistPage } from './DailyHitlistPage';
 import { HitlistPreviewCard } from './hitlist/HitlistPreviewCard';
+import { SleepTrackingPage } from '../Sleep/SleepTrackingPage';
+import { SleepPreviewCard } from '../Sleep/SleepPreviewCard';
+import { fetchSleepSessionsByWakeDateRange } from '../../services/sleepService';
 import { fetchUserHabits, fetchHabitDataForDate } from '../../services/habitService';
-import { Habit, HabitLog, HabitSession } from '../../types/database.types';
+import { Habit, HabitLog, HabitSession, SleepSession } from '../../types/database.types';
 import { useClock } from '../../hooks/useClock';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
 import '../Home/home.css';
@@ -26,7 +29,7 @@ interface HabitsPageProps {
   onNavigateWorkout?: () => void;
   onNavigateMeal?: () => void;
   resetSignal?: number;
-  initialShortcut?: 'hitlist' | null;
+  initialShortcut?: 'hitlist' | 'sleep' | 'timeline' | null;
   onConsumeShortcut?: () => void;
 }
 
@@ -49,13 +52,20 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   const [hitlistHabits, setHitlistHabits] = useState<Habit[]>([]);
   const [hitlistLogs, setHitlistLogs] = useState<Record<string, HabitLog>>({});
   const [hitlistSessions, setHitlistSessions] = useState<Record<string, HabitSession[]>>({});
+  const [todaySleepSessions, setTodaySleepSessions] = useState<SleepSession[]>([]);
   const [todayWalking, setTodayWalking] = useState<DailyWalkingLog | null>(null);
 
   // Main navigation state: 'habit' | 'analysis'
   const [activeTab, setActiveTab] = useState<'habit' | 'analysis'>('habit');
-  // Sub-view navigation state: 'main' | 'nutrition_history' | 'workout_history' | 'workout_progress' | 'extra_workout' | 'daily_hitlist'
+  // Sub-view navigation state
   const [subView, setSubView] = useState<
-    'main' | 'nutrition_history' | 'workout_history' | 'workout_progress' | 'extra_workout' | 'daily_hitlist'
+    | 'main'
+    | 'nutrition_history'
+    | 'workout_history'
+    | 'workout_progress'
+    | 'extra_workout'
+    | 'daily_hitlist'
+    | 'sleep'
   >('main');
 
   // Touch coordinates for mobile horizontal swipe
@@ -73,6 +83,14 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       console.warn('Could not load hitlist preview in Habits tab:', err);
     }
   }, [profile.id, todayKey]);
+
+  const loadSleepPreview = useCallback(async () => {
+    if (!profile?.id) return;
+    try {
+      const rows = await fetchSleepSessionsByWakeDateRange(profile.id, todayKey, todayKey);
+      setTodaySleepSessions(rows);
+    } catch (_) {}
+  }, [profile?.id, todayKey]);
 
   const loadWalking = useCallback(async () => {
     if (!profile?.id) return;
@@ -96,11 +114,13 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   useEffect(() => {
     fetchStreak();
     loadHitlistPreview();
+    loadSleepPreview();
     loadWalking();
 
     const handleSync = () => {
       fetchStreak();
       loadHitlistPreview();
+      loadSleepPreview();
       loadWalking();
     };
 
@@ -110,6 +130,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     window.addEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
+    window.addEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
 
     return () => {
       window.removeEventListener(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, handleSync);
@@ -118,8 +139,9 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       window.removeEventListener(REALTIME_EVENTS.WORKOUT_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.NUTRITION_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
+      window.removeEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
     };
-  }, [fetchStreak, loadHitlistPreview, loadWalking]);
+  }, [fetchStreak, loadHitlistPreview, loadSleepPreview, loadWalking]);
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -131,6 +153,10 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     if (initialShortcut === 'hitlist') {
       setActiveTab('habit');
       setSubView('daily_hitlist');
+      onConsumeShortcut?.();
+    } else if (initialShortcut === 'sleep') {
+      setActiveTab('habit');
+      setSubView('sleep');
       onConsumeShortcut?.();
     }
   }, [initialShortcut, onConsumeShortcut]);
@@ -243,6 +269,18 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         onBack={() => {
           setSubView('main');
           loadHitlistPreview();
+        }}
+      />
+    );
+  }
+
+  if (subView === 'sleep') {
+    return (
+      <SleepTrackingPage
+        profile={profile}
+        onBack={() => {
+          setSubView('main');
+          loadSleepPreview();
         }}
       />
     );
@@ -637,6 +675,13 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
               void loadHitlistPreview();
             }}
           />
+
+          <div style={{ marginTop: 14 }}>
+            <SleepPreviewCard
+              todaySessions={todaySleepSessions}
+              onOpen={() => setSubView('sleep')}
+            />
+          </div>
           </div>
 
           {/* Right column on Desktop: Today's Macronutrients Card */}

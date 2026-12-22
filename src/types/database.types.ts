@@ -239,9 +239,15 @@ export interface Habit {
   target_duration_seconds: number | null;
   notifications_enabled: boolean;
   reminder_hour?: number | null;
+  timeline_category_key?: string | null;
   is_active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+export interface ActiveTimeSegment {
+  started_at: string;
+  ended_at: string;
 }
 
 export interface HabitSession {
@@ -254,6 +260,8 @@ export interface HabitSession {
   ended_at: string;
   duration_seconds: number;
   note?: string | null;
+  is_unplaced?: boolean;
+  active_segments?: ActiveTimeSegment[] | null;
   created_at: string;
 }
 
@@ -269,6 +277,7 @@ export interface ActiveHabitSession {
   accumulated_seconds: number;
   last_resumed_at: string | null;
   note?: string | null;
+  active_segments?: ActiveTimeSegment[];
   created_at: string;
   updated_at: string;
 }
@@ -386,4 +395,106 @@ export interface WorkoutTemplateVersion {
   scheduled_days: string[];
   days_config: WorkoutTemplateVersionDayConfig[];
   created_at: string;
+}
+
+// ── Sleep Tracking & Daily Timeline Types ──
+
+export type SleepSource = 'sleep_tracker' | 'timeline';
+
+export interface SleepSession {
+  id: string;
+  user_id: string;
+  started_at: string;
+  ended_at: string;
+  duration_seconds: number;
+  wake_date: string; // YYYY-MM-DD (local wake-day attribution)
+  quality_rating: number | null; // 1..5 or null if unrated
+  notes: string | null;
+  source: SleepSource;
+  created_at: string;
+  updated_at: string;
+}
+
+export type TimelineColorToken =
+  | 'accent'
+  | 'info'
+  | 'warning'
+  | 'danger'
+  | 'protein'
+  | 'carbs'
+  | 'fat'
+  | 'success'
+  | 'muted'
+  | 'streak';
+
+export type TimelineEntryKind = 'activity' | 'downtime';
+export type TimelineLayer = 'primary' | 'background';
+export type TimelineRecordingMethod =
+  | 'activity_timer'
+  | 'stopwatch'
+  | 'countdown'
+  | 'manual'
+  | 'converted_from_hitlist';
+
+export interface TimelineCategory {
+  id: string;
+  user_id: string;
+  name: string;
+  color_token: TimelineColorToken | string;
+  icon_key: string;
+  system_key: string | null;
+  is_default: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TimelinePreset {
+  id: string;
+  user_id: string;
+  category_id: string | null;
+  name: string;
+  default_duration_seconds: number | null;
+  default_layer: TimelineLayer;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TimelineEntry {
+  id: string;
+  user_id: string;
+  category_id: string | null;
+  preset_id: string | null;
+  title: string;
+  entry_kind: TimelineEntryKind;
+  layer: TimelineLayer;
+  recording_method: TimelineRecordingMethod;
+  started_at: string;
+  ended_at: string;
+  duration_seconds: number;
+  active_segments?: ActiveTimeSegment[] | null;
+  target_countdown_seconds?: number | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ActiveTimelineSession {
+  id: string;
+  user_id: string;
+  category_id: string | null;
+  preset_id: string | null;
+  title: string | null;
+  entry_kind: TimelineEntryKind;
+  layer: TimelineLayer;
+  recording_method: 'activity_timer' | 'stopwatch' | 'countdown';
+  status: 'RUNNING' | 'PAUSED';
+  started_at: string;
+  last_resumed_at: string | null;
+  accumulated_seconds: number;
+  active_segments: ActiveTimeSegment[];
+  target_countdown_seconds: number | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
 }

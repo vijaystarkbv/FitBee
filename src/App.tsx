@@ -79,7 +79,7 @@ export const App: React.FC = () => {
   const [profileReturnTab, setProfileReturnTab] = useState<NavTab>('settings');
   const [tabResetNonce, setTabResetNonce] = useState<number>(0);
   const [workoutInitialShortcut, setWorkoutInitialShortcut] = useState<'walking' | null>(null);
-  const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | null>(null);
+  const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | 'sleep' | 'timeline' | null>(null);
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   // Application Data States
@@ -456,6 +456,10 @@ export const App: React.FC = () => {
             } else {
               navigateTo('settings', 'profile', { returnTab: activeTab });
             }
+          }}
+          onOpenSleep={() => {
+            setHabitsInitialShortcut('sleep');
+            navigateTo('habits', 'main');
           }}
         />
         <main key={activeTab} className="fb-main-content fitbee-tab-content">

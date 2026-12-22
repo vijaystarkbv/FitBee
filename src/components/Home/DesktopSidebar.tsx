@@ -8,6 +8,8 @@ interface DesktopSidebarProps {
   displayName: string;
   email: string;
   onOpenProfile: () => void;
+  onOpenSleep?: () => void;
+  onOpenTimeline?: () => void;
 }
 
 export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
@@ -16,6 +18,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   displayName,
   email,
   onOpenProfile,
+  onOpenSleep,
+  onOpenTimeline,
 }) => {
   const { preference, setTheme } = useTheme();
   const initial = (displayName || email || 'U')[0].toUpperCase();
@@ -100,6 +104,35 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             </svg>
             <span className="fb-sidebar-label">Workout</span>
           </button>
+
+          {onOpenTimeline && (
+            <button
+              type="button"
+              className="fb-sidebar-nav-btn"
+              onClick={onOpenTimeline}
+              title="Daily Timeline"
+            >
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span className="fb-sidebar-label">Daily Timeline</span>
+            </button>
+          )}
+
+          {onOpenSleep && (
+            <button
+              type="button"
+              className="fb-sidebar-nav-btn"
+              onClick={onOpenSleep}
+              title="Sleep Tracking"
+            >
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span className="fb-sidebar-label">Sleep Tracking</span>
+            </button>
+          )}
 
           <button
             type="button"
