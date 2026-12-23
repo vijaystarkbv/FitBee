@@ -517,7 +517,17 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   };
 
   if (showAnalytics) {
-    return <TimelineAnalyticsView profile={profile} onBack={() => setShowAnalytics(false)} />;
+    return (
+      <TimelineAnalyticsView
+        profile={profile}
+        onBack={() => setShowAnalytics(false)}
+        onSelectDate={(dateStr) => {
+          setSelectedDateStr(dateStr);
+          setSelectedBlock(null);
+          setShowAnalytics(false);
+        }}
+      />
+    );
   }
 
   return (
