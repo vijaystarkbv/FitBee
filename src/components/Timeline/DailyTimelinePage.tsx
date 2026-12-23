@@ -13,7 +13,6 @@ import {
 } from '../../types/database.types';
 import {
   buildTimelineDayView,
-  CATEGORY_COLOR_SWATCHES,
   createCustomCategory,
   createTimelinePreset,
   createTimelineRecord,
@@ -28,13 +27,27 @@ import {
   getDayLocalBounds,
   pauseActiveTimelineSession,
   ProjectedTimelineBlock,
-  resolveCategoryColorVar,
   resumeActiveTimelineSession,
   startActiveTimelineSession,
   stopActiveTimelineSession,
   updateCategoryColor,
   updateTimelineBlock,
 } from '../../services/timelineService';
+import {
+  buildSilkRibbonClusters,
+  getSavedAutoHarmonize,
+  getSavedTimelinePaletteId,
+  getSleepColorFromCategories,
+  isValidHexColor,
+  resolveTimelineColor,
+  setSavedAutoHarmonize,
+  setSavedTimelinePaletteId,
+  TIMELINE_PALETTE_PACKS,
+  TIMELINE_THEME_EVENT,
+  TimelinePaletteId,
+} from '../../services/timelineColorService';
+import { useTheme } from '../../services/themeService';
+import { TimelineColorPicker } from './TimelineColorPicker';
 import { formatDateKey } from '../../services/streakService';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { useClock } from '../../hooks/useClock';
@@ -97,6 +110,42 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   onViewModeChange,
 }) => {
   const { todayKey } = useClock();
+  const { resolvedTheme } = useTheme();
+  const themeMode: 'dark' | 'light' = resolvedTheme === 'light' ? 'light' : 'dark';
+
+  const [paletteId, setPaletteId] = useState<TimelinePaletteId>(() => getSavedTimelinePaletteId(profile?.id));
+  const [autoHarmonize, setAutoHarmonize] = useState<boolean>(() => getSavedAutoHarmonize(profile?.id));
+
+  useEffect(() => {
+    setPaletteId(getSavedTimelinePaletteId(profile?.id));
+    setAutoHarmonize(getSavedAutoHarmonize(profile?.id));
+  }, [profile?.id]);
+
+  useEffect(() => {
+    const onThemeChange = () => {
+      setPaletteId(getSavedTimelinePaletteId(profile?.id));
+      setAutoHarmonize(getSavedAutoHarmonize(profile?.id));
+    };
+    window.addEventListener(TIMELINE_THEME_EVENT, onThemeChange);
+    return () => window.removeEventListener(TIMELINE_THEME_EVENT, onThemeChange);
+  }, [profile?.id]);
+
+  const colorOpts = useMemo(
+    () => ({ themeMode, paletteId, autoHarmonize }),
+    [themeMode, paletteId, autoHarmonize]
+  );
+
+  const resolveColor = useCallback(
+    (tokenOrHex?: string | null, nameOrKey?: string | null) =>
+      resolveTimelineColor(tokenOrHex, nameOrKey, colorOpts),
+    [colorOpts]
+  );
+
+  const resolveBlockColor = useCallback(
+    (b: ProjectedTimelineBlock) =>
+      resolveTimelineColor(b.entryColorToken || b.colorToken, b.categoryName, colorOpts),
+    [colorOpts]
+  );
 
   const [selectedDateStr, setSelectedDateStr] = useState<string>(todayKey);
   const [entries, setEntries] = useState<TimelineEntry[]>([]);
@@ -120,6 +169,8 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   const [editStart, setEditStart] = useState('');
   const [editEnd, setEditEnd] = useState('');
   const [editNotes, setEditNotes] = useState('');
+  const [editColorOverride, setEditColorOverride] = useState<string | null>(null);
+  const [showEditColorPicker, setShowEditColorPicker] = useState(false);
   const [convertHitlist, setConvertHitlist] = useState(false);
 
   // Quick Add / Activity Timer / Countdown / Retrospective Modal
@@ -134,6 +185,8 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   const [addEnd, setAddEnd] = useState('');
   const [addCountdownMin, setAddCountdownMin] = useState(30);
   const [addNotes, setAddNotes] = useState('');
+  const [addColorOverride, setAddColorOverride] = useState<string | null>(null);
+  const [showAddColorPicker, setShowAddColorPicker] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Stop & Classify Modal (for Quick Stopwatch & Overrun Recovery)
@@ -269,6 +322,8 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
     setEditStart(toLocalDateTimeInput(new Date(b.originalStartedAt)));
     setEditEnd(toLocalDateTimeInput(new Date(b.originalEndedAt)));
     setEditNotes(b.notes || '');
+    setEditColorOverride(b.entryColorToken || null);
+    setShowEditColorPicker(false);
     setConvertHitlist(false);
     setErrorMsg(null);
   };
@@ -297,6 +352,8 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
     setAddCountdownMin(30);
     setAddNotes('');
     setShowAddNotes(false);
+    setAddColorOverride(null);
+    setShowAddColorPicker(false);
     setErrorMsg(null);
     setShowAddModal(true);
   };
@@ -402,6 +459,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
           recording_method: 'manual',
           started_at: new Date(addStart).toISOString(),
           ended_at: new Date(addEnd).toISOString(),
+          color_token: addColorOverride || null,
           notes: addNotes || null,
         });
         showToast(chosenCat?.system_key === 'sleep' ? 'Saved to Sleep Tracking & Timeline.' : 'Activity logged.');
@@ -483,6 +541,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
         layer: editLayer,
         started_at: new Date(editStart).toISOString(),
         ended_at: new Date(editEnd).toISOString(),
+        ...(selectedBlock.source === 'timeline' ? { color_token: editColorOverride } : {}),
         notes: editNotes || null,
         convertHitlistToStandalone: selectedBlock.source === 'hitlist' && convertHitlist,
       });
@@ -798,6 +857,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
           : dayLengthSec;
         const activePct = Math.round((activeNonSleepSeconds / activeDenom) * 100);
         const activeDenomLabel = hasSleep ? 'of waking day' : 'of 24h day';
+        const sleepColor = getSleepColorFromCategories(categories, colorOpts);
         return (
           <div className="fb-kpi-strip" style={{ marginBottom: 14 }}>
             <div className="fb-kpi-tile">
@@ -815,7 +875,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
             <div className="fb-kpi-tile">
               <div className="fb-tl-kpi-head">
                 <div className="fb-kpi-label">Sleep &amp; Downtime</div>
-                <span className="fb-tl-kpi-icon" style={{ background: 'rgba(99, 102, 241, 0.18)', color: 'var(--fb-text)' }}>
+                <span className="fb-tl-kpi-icon" style={{ background: sleepColor.soft, color: sleepColor.solid }}>
                   <MoonIcon size={13} />
                 </span>
               </div>
@@ -857,80 +917,138 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
         );
       })()}
 
-      {/* 24-Hour Interactive Overview Ribbon */}
-      <div className="fb-tl-card" style={{ marginBottom: 18, padding: '14px 18px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: 'var(--fb-text-muted)', marginBottom: isToday ? 18 : 6, fontVariantNumeric: 'tabular-nums' }}>
-          {[
-            { label: '12 AM', pct: 0 },
-            { label: '6 AM', pct: 25 },
-            { label: '12 PM', pct: 50 },
-            { label: '6 PM', pct: 75 },
-            { label: '12 AM', pct: 100 },
-          ].map((tick) => {
-            const hidesForNow = nowPct !== null && Math.abs(nowPct - tick.pct) < (isMobileViewport ? 14 : 7);
-            return (
-              <span key={`${tick.label}-${tick.pct}`} style={{ opacity: hidesForNow ? 0 : 1, transition: 'opacity 140ms ease' }}>
-                {tick.label}
-              </span>
-            );
-          })}
-        </div>
-        <div className="fb-tl-ribbon-wrap">
-          <div className="fb-tl-ribbon" role="group" aria-label="24-hour day distribution ribbon">
-            {dayView.primaryBlocks.map((b) => {
-              const leftPct = Math.max(0, Math.min(100, ((b.displayStartMs - dayStartMs) / 86_400_000) * 100));
-              const widthPct = Math.max(0.7, Math.min(100 - leftPct, ((b.displayEndMs - b.displayStartMs) / 86_400_000) * 100));
-              const colors = resolveCategoryColorVar(b.colorToken, b.categoryName);
-              return (
-                <button
-                  key={b.blockId}
-                  type="button"
-                  title={`${b.title} · ${formatClockTime(b.displayStartMs)} – ${formatClockTime(b.displayEndMs)} (${formatTimelineDuration(b.durationSeconds)})`}
-                  aria-label={`${b.title}, ${formatClockTime(b.displayStartMs)} to ${formatClockTime(b.displayEndMs)}`}
-                  className="fb-tl-ribbon-seg"
-                  onMouseEnter={() => setHoveredSeg(b)}
-                  onMouseLeave={() => setHoveredSeg(null)}
-                  onFocus={() => setHoveredSeg(b)}
-                  onBlur={() => setHoveredSeg(null)}
-                  onClick={() => jumpToBlock(b)}
-                  style={{
-                    left: `${leftPct}%`,
-                    width: `${widthPct}%`,
-                    background: b.entryKind === 'downtime' ? '#A16207' : colors.solid,
-                    opacity: b.entryKind === 'downtime' ? 0.65 : 0.94,
-                  }}
-                />
-              );
-            })}
+      {/* 24-Hour Hybrid "Luminous Silk" Ribbon */}
+      {(() => {
+        const sleepColor = getSleepColorFromCategories(categories, colorOpts);
+        const downtimeCatObj = categories.find((c) => c.system_key === 'downtime' || c.name.toLowerCase() === 'downtime');
+        const downtimeColor = resolveColor(downtimeCatObj?.color_token || 'brown', 'downtime');
+
+        const ribbonInputs = dayView.primaryBlocks.map((b) => {
+          const leftPct = Math.max(0, Math.min(100, ((b.displayStartMs - dayStartMs) / 86_400_000) * 100));
+          const endPct = Math.max(leftPct + 0.5, Math.min(100, ((b.displayEndMs - dayStartMs) / 86_400_000) * 100));
+          return {
+            id: b.blockId,
+            startPct: leftPct,
+            endPct,
+            color: resolveBlockColor(b).solid,
+            durationMinutes: Math.max(1, b.durationSeconds / 60),
+          };
+        });
+        const silkClusters = buildSilkRibbonClusters(ribbonInputs);
+        const hoveredBlockColor = hoveredSeg ? resolveBlockColor(hoveredSeg).solid : null;
+        const rulerTicks = [
+          { label: '12a', pct: 0 },
+          { label: '3a', pct: 12.5 },
+          { label: '6a', pct: 25 },
+          { label: '9a', pct: 37.5 },
+          { label: '12p', pct: 50 },
+          { label: '3p', pct: 62.5 },
+          { label: '6p', pct: 75 },
+          { label: '9p', pct: 87.5 },
+          { label: '12a', pct: 100 },
+        ];
+
+        return (
+          <div className="fb-tl-card" style={{ marginBottom: 18, padding: '12px 18px 14px' }}>
+            <div className="fb-tl-ribbon-wrap">
+              {nowPct !== null && (
+                <div
+                  className="fb-tl-ribbon-now-pill"
+                  style={{ left: `${Math.max(4, Math.min(96, nowPct))}%` }}
+                  aria-hidden="true"
+                >
+                  Now
+                </div>
+              )}
+
+              <div className="fb-tl-ribbon" role="group" aria-label="24-hour day distribution ribbon">
+                {/* Soft OKLCH-blended continuous silk clusters */}
+                <div className={`fb-tl-ribbon-silk-layer ${hoveredSeg ? 'is-dimmed' : ''}`}>
+                  {silkClusters.map((cl) => (
+                    <div
+                      key={cl.clusterKey}
+                      className="fb-tl-ribbon-cluster"
+                      style={{
+                        left: `${cl.leftPct}%`,
+                        width: `${cl.widthPct}%`,
+                        backgroundImage: cl.backgroundImage,
+                      }}
+                    />
+                  ))}
+                </div>
+
+                {/* Invisible timestamp-accurate interactive hit segments */}
+                {dayView.primaryBlocks.map((b) => {
+                  const leftPct = Math.max(0, Math.min(100, ((b.displayStartMs - dayStartMs) / 86_400_000) * 100));
+                  const widthPct = Math.max(0.6, Math.min(100 - leftPct, ((b.displayEndMs - b.displayStartMs) / 86_400_000) * 100));
+                  const isFocused = hoveredSeg?.blockId === b.blockId;
+                  const bColor = resolveBlockColor(b).solid;
+                  return (
+                    <button
+                      key={b.blockId}
+                      type="button"
+                      title={`${b.title} · ${formatClockTime(b.displayStartMs)} – ${formatClockTime(b.displayEndMs)} (${formatTimelineDuration(b.durationSeconds)})`}
+                      aria-label={`${b.title}, ${formatClockTime(b.displayStartMs)} to ${formatClockTime(b.displayEndMs)}`}
+                      className={`fb-tl-ribbon-hit ${isFocused ? 'is-focused' : ''}`}
+                      onMouseEnter={() => setHoveredSeg(b)}
+                      onMouseLeave={() => setHoveredSeg(null)}
+                      onFocus={() => setHoveredSeg(b)}
+                      onBlur={() => setHoveredSeg(null)}
+                      onClick={() => jumpToBlock(b)}
+                      style={{
+                        left: `${leftPct}%`,
+                        width: `${widthPct}%`,
+                        background: isFocused ? bColor : 'transparent',
+                        opacity: isFocused ? 1 : 0,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              {nowPct !== null && (
+                <div className="fb-tl-ribbon-now" style={{ left: `${nowPct}%` }} aria-hidden="true" />
+              )}
+            </div>
+
+            <div className="fb-tl-ribbon-ruler" aria-hidden="true">
+              {rulerTicks.map((tick, idx) => (
+                <span
+                  key={`${tick.label}-${idx}`}
+                  style={{ display: isMobileViewport && idx % 2 === 1 ? 'none' : undefined }}
+                >
+                  {tick.label}
+                </span>
+              ))}
+            </div>
+
+            <div className="fb-tl-ribbon-tooltip">
+              {hoveredSeg ? (
+                <span style={{ fontWeight: 700, color: 'var(--fb-text)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: hoveredBlockColor || 'var(--fb-accent)' }} />
+                  {hoveredSeg.title} · {formatClockTime(hoveredSeg.displayStartMs)} – {formatClockTime(hoveredSeg.displayEndMs)} ({formatTimelineDuration(hoveredSeg.durationSeconds)})
+                </span>
+              ) : (
+                <span>
+                  {dayView.primaryBlocks.length > 0
+                    ? 'Hover or tap to isolate any block.'
+                    : 'No blocks logged yet — the full 24h ribbon is open.'}
+                </span>
+              )}
+              <div style={{ display: 'flex', gap: 10, fontSize: 11 }}>
+                <span className="fb-dot-legend">
+                  <span className="fb-dot" style={{ background: sleepColor.solid }} />
+                  Sleep
+                </span>
+                <span className="fb-dot-legend">
+                  <span className="fb-dot" style={{ background: downtimeColor.solid }} />
+                  Downtime
+                </span>
+              </div>
+            </div>
           </div>
-          {nowPct !== null && (
-            <div className="fb-tl-ribbon-now" style={{ left: `${nowPct}%` }} aria-hidden="true" />
-          )}
-        </div>
-        <div className="fb-tl-ribbon-tooltip">
-          {hoveredSeg ? (
-            <span style={{ fontWeight: 700, color: 'var(--fb-text)' }}>
-              {hoveredSeg.title} · {formatClockTime(hoveredSeg.displayStartMs)} – {formatClockTime(hoveredSeg.displayEndMs)} ({formatTimelineDuration(hoveredSeg.durationSeconds)})
-            </span>
-          ) : (
-            <span>
-              {dayView.primaryBlocks.length > 0
-                ? 'Tap any block to edit. Colors match each category.'
-                : 'No blocks logged yet — the full 24h ribbon is open.'}
-            </span>
-          )}
-          <div style={{ display: 'flex', gap: 10, fontSize: 11 }}>
-            <span className="fb-dot-legend">
-              <span className="fb-dot" style={{ background: '#6366F1' }} />
-              Sleep
-            </span>
-            <span className="fb-dot-legend">
-              <span className="fb-dot" style={{ background: '#A16207' }} />
-              Downtime
-            </span>
-          </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* Unplaced Duration-Only Hitlist Sessions */}
       {dayView.unplacedHitlistSessions.length > 0 && (
@@ -1048,7 +1166,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                 }
 
                 const b = item.block;
-                const colors = resolveCategoryColorVar(b.colorToken, b.categoryName);
+                const colors = resolveBlockColor(b);
                 const isSelected = selectedBlock?.blockId === b.blockId;
                 const showSleepSourceBadge =
                   b.source === 'sleep' &&
@@ -1108,7 +1226,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               </div>
               <div className="fb-tl-stream">
                 {dayView.backgroundBlocks.map((b) => {
-                  const colors = resolveCategoryColorVar(b.colorToken, b.categoryName);
+                  const colors = resolveBlockColor(b);
                   return (
                     <button
                       key={b.blockId}
@@ -1238,6 +1356,42 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                 </div>
               )}
 
+              {selectedBlock.source === 'timeline' && (
+                <div>
+                  <button
+                    type="button"
+                    className={`fb-tl-toggle-pill ${showEditColorPicker ? 'is-active' : ''}`}
+                    onClick={() => setShowEditColorPicker((v) => !v)}
+                  >
+                    <span
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: '50%',
+                        background: resolveColor(
+                          editColorOverride || categories.find((c) => c.id === editCategoryId)?.color_token || selectedBlock.colorToken,
+                          categories.find((c) => c.id === editCategoryId)?.name || selectedBlock.categoryName
+                        ).solid,
+                      }}
+                    />
+                    <span>{editColorOverride ? 'Custom entry color' : 'Customize entry color'}</span>
+                  </button>
+                  {showEditColorPicker && (
+                    <div style={{ marginTop: 8, padding: 10, borderRadius: 12, background: 'var(--fb-surface-2)', border: '1px solid var(--fb-border)' }}>
+                      <TimelineColorPicker
+                        value={editColorOverride || categories.find((c) => c.id === editCategoryId)?.color_token || selectedBlock.colorToken}
+                        onChange={(tok) => setEditColorOverride(tok)}
+                        themeMode={themeMode}
+                        paletteId={paletteId}
+                        autoHarmonize={autoHarmonize}
+                        compact
+                        onReset={editColorOverride ? () => setEditColorOverride(null) : undefined}
+                      />
+                    </div>
+                  )}
+                </div>
+              )}
+
               <div>
                 <label className="fb-sleep-field-label" htmlFor="tl-edit-notes">Notes</label>
                 <textarea id="tl-edit-notes" name="tlEditNotes" rows={2} style={{ resize: 'none' }} className="fb-sleep-input" value={editNotes} onChange={(e) => setEditNotes(e.target.value)} />
@@ -1279,7 +1433,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                       ...dayView.totals.categoryBreakdown.map((r) => r.dedicatedSeconds + r.concurrentSeconds)
                     );
                     return dayView.totals.categoryBreakdown.map((row) => {
-                      const colors = resolveCategoryColorVar(row.colorToken, row.name);
+                      const colors = resolveColor(row.colorToken, row.name);
                       const total = row.dedicatedSeconds + row.concurrentSeconds;
                       const barPct = Math.max(4, Math.round((total / maxCatSec) * 100));
                       return (
@@ -1385,7 +1539,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {presets.map((p) => {
                   const pCat = categories.find((c) => c.id === p.category_id);
-                  const col = resolveCategoryColorVar(pCat?.color_token, pCat?.name);
+                  const col = resolveColor(pCat?.color_token, pCat?.name);
                   return (
                     <button
                       key={p.id}
@@ -1476,7 +1630,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               </span>
               <div className="fb-tl-cat-picker" role="group" aria-labelledby="tl-add-cat-label">
                 {activityCategories.map((c) => {
-                  const col = resolveCategoryColorVar(c.color_token, c.name);
+                  const col = resolveColor(c.color_token, c.name);
                   const active = addCategoryId === c.id;
                   return (
                     <button
@@ -1633,8 +1787,29 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               </div>
             )}
 
-            {/* Progressive Disclosure: Notes & Background Layer */}
+            {/* Progressive Disclosure: Notes, Background Layer & Optional Entry Color */}
             <div className="fb-tl-toggle-row">
+              {addMode === 'manual' && (
+                <button
+                  type="button"
+                  className={`fb-tl-toggle-pill ${showAddColorPicker || addColorOverride ? 'is-active' : ''}`}
+                  aria-pressed={showAddColorPicker}
+                  onClick={() => setShowAddColorPicker((v) => !v)}
+                >
+                  <span
+                    style={{
+                      width: 9,
+                      height: 9,
+                      borderRadius: '50%',
+                      background: resolveColor(
+                        addColorOverride || categories.find((c) => c.id === addCategoryId)?.color_token,
+                        categories.find((c) => c.id === addCategoryId)?.name
+                      ).solid,
+                    }}
+                  />
+                  <span>{addColorOverride ? 'Custom color' : 'Color'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 className={`fb-tl-toggle-pill ${showAddNotes ? 'is-active' : ''}`}
@@ -1653,6 +1828,19 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                 <span>Track in background</span>
               </button>
             </div>
+            {showAddColorPicker && addMode === 'manual' && (
+              <div style={{ padding: 11, borderRadius: 13, background: 'var(--fb-surface-2)', border: '1px solid var(--fb-border)' }}>
+                <TimelineColorPicker
+                  value={addColorOverride || categories.find((c) => c.id === addCategoryId)?.color_token || 'blue'}
+                  onChange={(tok) => setAddColorOverride(tok)}
+                  themeMode={themeMode}
+                  paletteId={paletteId}
+                  autoHarmonize={autoHarmonize}
+                  compact
+                  onReset={addColorOverride ? () => setAddColorOverride(null) : undefined}
+                />
+              </div>
+            )}
             {addLayer === 'background' && (
               <div style={{ fontSize: 11.5, color: 'var(--fb-text-muted)', marginTop: -6 }}>
                 Runs alongside a primary activity (e.g., podcast while commuting).
@@ -1805,17 +1993,78 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               </button>
             </div>
 
-            {/* Active Categories (tap any pill to recolor!) */}
-            <div>
+            {/* Theme Pack Selector + Auto-Harmonize Toggle */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="fb-sleep-field-label" style={{ marginBottom: 0 }}>
+                  Timeline Palette Theme
+                </span>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 11.5,
+                    fontWeight: 600,
+                    color: 'var(--fb-text-secondary)',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={autoHarmonize}
+                    onChange={(e) => {
+                      const next = e.target.checked;
+                      setAutoHarmonize(next);
+                      setSavedAutoHarmonize(profile.id, next);
+                    }}
+                  />
+                  Auto-harmonize custom hex
+                </label>
+              </div>
+              <div className="fb-tl-palette-grid" role="group" aria-label="Timeline color theme packs">
+                {TIMELINE_PALETTE_PACKS.map((pack) => {
+                  const active = paletteId === pack.id;
+                  const swatches = themeMode === 'dark' ? pack.dark : pack.light;
+                  return (
+                    <button
+                      key={pack.id}
+                      type="button"
+                      className={`fb-tl-palette-card ${active ? 'is-active' : ''}`}
+                      aria-pressed={active}
+                      onClick={() => {
+                        setPaletteId(pack.id);
+                        setSavedTimelinePaletteId(profile.id, pack.id);
+                      }}
+                    >
+                      <div style={{ fontSize: 12.5, fontWeight: 800, color: 'var(--fb-text)' }}>
+                        {pack.name}
+                      </div>
+                      <div className="fb-tl-palette-strip">
+                        {(['indigo', 'teal', 'green', 'yellow', 'orange', 'purple'] as const).map((tok) => (
+                          <span key={tok} style={{ flex: 1, background: swatches[tok], borderRadius: 999 }} />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
+                Switching theme remaps preset categories and keeps custom hex colors untouched.
+              </span>
+            </div>
+
+            {/* Active Categories (tap ANY pill — including Sleep & Downtime — to recolor!) */}
+            <div style={{ paddingTop: 12, borderTop: '1px solid var(--fb-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                 <span className="fb-sleep-field-label" style={{ marginBottom: 0 }}>
                   Active Categories ({categories.length})
                 </span>
-                <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>Tap to recolor</span>
+                <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>Tap any to recolor</span>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {categories.map((c) => {
-                  const col = resolveCategoryColorVar(c.color_token, c.name);
+                  const col = resolveColor(c.color_token, c.name);
                   const isEditing = editingCatId === c.id;
                   return (
                     <button
@@ -1827,6 +2076,9 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                     >
                       <span style={{ width: 9, height: 9, borderRadius: '50%', background: col.solid }} />
                       {c.name}
+                      {isValidHexColor(c.color_token) && (
+                        <span style={{ fontSize: 9.5, opacity: 0.7 }}>•</span>
+                      )}
                     </button>
                   );
                 })}
@@ -1835,7 +2087,6 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               {editingCatId && (() => {
                 const target = categories.find((c) => c.id === editingCatId);
                 if (!target) return null;
-                const currentTok = resolveCategoryColorVar(target.color_token, target.name).token;
                 return (
                   <div
                     style={{
@@ -1849,33 +2100,17 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                     <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text)', marginBottom: 8 }}>
                       Recolor “{target.name}”
                     </div>
-                    <div className="fb-tl-swatch-grid">
-                      {CATEGORY_COLOR_SWATCHES.map((sw) => {
-                        const active = currentTok === sw.token;
-                        return (
-                          <button
-                            key={sw.token}
-                            type="button"
-                            className={`fb-tl-swatch-circle-btn ${active ? 'is-active' : ''}`}
-                            aria-pressed={active}
-                            onClick={async () => {
-                              await updateCategoryColor(profile.id, target.id, sw.token);
-                              setEditingCatId(null);
-                              await loadAll();
-                            }}
-                          >
-                            <span className="fb-tl-swatch-dot" style={{ background: sw.solid }}>
-                              {active && (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              )}
-                            </span>
-                            <span>{sw.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                    <TimelineColorPicker
+                      value={target.color_token}
+                      previewLabel={target.name}
+                      themeMode={themeMode}
+                      paletteId={paletteId}
+                      autoHarmonize={autoHarmonize}
+                      onChange={async (tok) => {
+                        await updateCategoryColor(profile.id, target.id, tok);
+                        await loadAll();
+                      }}
+                    />
                   </div>
                 );
               })()}
@@ -1895,49 +2130,14 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                 onChange={(e) => setNewCatName(e.target.value)}
               />
 
-              {(() => {
-                const chosen = CATEGORY_COLOR_SWATCHES.find((s) => s.token === newCatColor) || CATEGORY_COLOR_SWATCHES[0];
-                return (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)' }}>
-                        Pick Color: <strong style={{ color: 'var(--fb-text)' }}>{chosen.label}</strong>
-                      </span>
-                      <span
-                        className="fb-tl-badge"
-                        style={{ background: chosen.soft, borderColor: 'transparent', color: chosen.text, padding: '3px 9px' }}
-                      >
-                        <span style={{ width: 8, height: 8, borderRadius: '50%', background: chosen.solid }} />
-                        {newCatName.trim() || 'Preview'}
-                      </span>
-                    </div>
-                    <div className="fb-tl-swatch-grid" role="group" aria-label="Category color swatches">
-                      {CATEGORY_COLOR_SWATCHES.map((sw) => {
-                        const active = newCatColor === sw.token;
-                        return (
-                          <button
-                            key={sw.token}
-                            type="button"
-                            className={`fb-tl-swatch-circle-btn ${active ? 'is-active' : ''}`}
-                            aria-pressed={active}
-                            onClick={() => setNewCatColor(sw.token)}
-                            title={sw.label}
-                          >
-                            <span className="fb-tl-swatch-dot" style={{ background: sw.solid }}>
-                              {active && (
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
-                                  <polyline points="20 6 9 17 4 12" />
-                                </svg>
-                              )}
-                            </span>
-                            <span>{sw.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
+              <TimelineColorPicker
+                value={newCatColor}
+                previewLabel={newCatName.trim() || 'Preview'}
+                themeMode={themeMode}
+                paletteId={paletteId}
+                autoHarmonize={autoHarmonize}
+                onChange={(tok) => setNewCatColor(tok)}
+              />
 
               <button
                 type="button"
