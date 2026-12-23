@@ -61,6 +61,8 @@ interface DailyTimelinePageProps {
   profile: Profile;
   onBack: () => void;
   onOpenAnalytics?: () => void;
+  initialViewMode?: 'day' | 'analytics';
+  onViewModeChange?: (mode: 'day' | 'analytics') => void;
 }
 
 function toLocalDateTimeInput(msOrDate: number | Date): string {
@@ -88,6 +90,8 @@ const COLOR_OPTIONS = ['accent', 'protein', 'carbs', 'fat', 'success', 'info', '
 export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   profile,
   onBack,
+  initialViewMode = 'day',
+  onViewModeChange,
 }) => {
   const { todayKey } = useClock();
 
@@ -139,7 +143,19 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
 
   // Manage Categories & Presets Modal
   const [showManageModal, setShowManageModal] = useState(false);
-  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showAnalytics, setShowAnalyticsState] = useState(initialViewMode === 'analytics');
+
+  const setShowAnalytics = useCallback(
+    (next: boolean) => {
+      setShowAnalyticsState(next);
+      onViewModeChange?.(next ? 'analytics' : 'day');
+    },
+    [onViewModeChange]
+  );
+
+  useEffect(() => {
+    setShowAnalyticsState(initialViewMode === 'analytics');
+  }, [initialViewMode]);
   const [newCatName, setNewCatName] = useState('');
   const [newCatColor, setNewCatColor] = useState('accent');
   const [newPresetName, setNewPresetName] = useState('');

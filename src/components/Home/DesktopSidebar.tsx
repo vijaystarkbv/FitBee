@@ -4,6 +4,7 @@ import { useTheme, ThemePreference } from '../../services/themeService';
 
 interface DesktopSidebarProps {
   activeTab: NavTab;
+  activeHabitsSubRoute?: string | null;
   onSelectTab: (tab: NavTab) => void;
   displayName: string;
   email: string;
@@ -14,6 +15,7 @@ interface DesktopSidebarProps {
 
 export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   activeTab,
+  activeHabitsSubRoute = 'main',
   onSelectTab,
   displayName,
   email,
@@ -21,6 +23,11 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   onOpenSleep,
   onOpenTimeline,
 }) => {
+  const isTimelineActive =
+    activeTab === 'habits' &&
+    (activeHabitsSubRoute === 'timeline' || activeHabitsSubRoute === 'timeline_analytics');
+  const isSleepActive = activeTab === 'habits' && activeHabitsSubRoute === 'sleep';
+  const isHabitsHubActive = activeTab === 'habits' && !isTimelineActive && !isSleepActive;
   const { preference, setTheme } = useTheme();
   const initial = (displayName || email || 'U')[0].toUpperCase();
 
@@ -62,8 +69,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
 
           <button
             type="button"
-            className={`fb-sidebar-nav-btn${activeTab === 'habits' ? ' active' : ''}`}
-            aria-current={activeTab === 'habits' ? 'page' : undefined}
+            className={`fb-sidebar-nav-btn${isHabitsHubActive ? ' active' : ''}`}
+            aria-current={isHabitsHubActive ? 'page' : undefined}
             onClick={() => onSelectTab('habits')}
             title="Habits & Insights"
           >
@@ -108,7 +115,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           {onOpenTimeline && (
             <button
               type="button"
-              className="fb-sidebar-nav-btn"
+              className={`fb-sidebar-nav-btn${isTimelineActive ? ' active' : ''}`}
+              aria-current={isTimelineActive ? 'page' : undefined}
               onClick={onOpenTimeline}
               title="Daily Timeline"
             >
@@ -123,7 +131,8 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
           {onOpenSleep && (
             <button
               type="button"
-              className="fb-sidebar-nav-btn"
+              className={`fb-sidebar-nav-btn${isSleepActive ? ' active' : ''}`}
+              aria-current={isSleepActive ? 'page' : undefined}
               onClick={onOpenSleep}
               title="Sleep Tracking"
             >

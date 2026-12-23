@@ -36,8 +36,9 @@ interface HabitsPageProps {
   onNavigateWorkout?: () => void;
   onNavigateMeal?: () => void;
   resetSignal?: number;
-  initialShortcut?: 'hitlist' | 'sleep' | 'timeline' | null;
+  initialShortcut?: 'hitlist' | 'sleep' | 'timeline' | 'timeline_analytics' | null;
   onConsumeShortcut?: () => void;
+  onSubRouteChange?: (subRoute: 'main' | 'daily_hitlist' | 'sleep' | 'timeline' | 'timeline_analytics') => void;
 }
 
 export const HabitsPage: React.FC<HabitsPageProps> = ({
@@ -49,6 +50,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   resetSignal = 0,
   initialShortcut = null,
   onConsumeShortcut,
+  onSubRouteChange,
 }) => {
   const { now } = useClock();
   const todayKey = formatDateKey(now);
@@ -176,27 +178,41 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     };
   }, [fetchStreak, loadHitlistPreview, loadSleepPreview, loadTimelinePreview, loadWalking]);
 
+  const [timelineInitialView, setTimelineInitialView] = useState<'day' | 'analytics'>('day');
+
   useEffect(() => {
     if (resetSignal > 0) {
       setSubView('main');
+      setTimelineInitialView('day');
+      onSubRouteChange?.('main');
     }
-  }, [resetSignal]);
+  }, [resetSignal, onSubRouteChange]);
 
   useEffect(() => {
     if (initialShortcut === 'hitlist') {
       setActiveTab('habit');
       setSubView('daily_hitlist');
+      onSubRouteChange?.('daily_hitlist');
       onConsumeShortcut?.();
     } else if (initialShortcut === 'sleep') {
       setActiveTab('habit');
       setSubView('sleep');
+      onSubRouteChange?.('sleep');
       onConsumeShortcut?.();
     } else if (initialShortcut === 'timeline') {
       setActiveTab('habit');
+      setTimelineInitialView('day');
       setSubView('timeline');
+      onSubRouteChange?.('timeline');
+      onConsumeShortcut?.();
+    } else if (initialShortcut === 'timeline_analytics') {
+      setActiveTab('habit');
+      setTimelineInitialView('analytics');
+      setSubView('timeline');
+      onSubRouteChange?.('timeline_analytics');
       onConsumeShortcut?.();
     }
-  }, [initialShortcut, onConsumeShortcut]);
+  }, [initialShortcut, onConsumeShortcut, onSubRouteChange]);
 
   const formattedToday = now.toLocaleDateString('en-US', {
     weekday: 'long',
@@ -305,6 +321,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         profile={profile}
         onBack={() => {
           setSubView('main');
+          onSubRouteChange?.('main');
           loadHitlistPreview();
         }}
       />
@@ -317,6 +334,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         profile={profile}
         onBack={() => {
           setSubView('main');
+          onSubRouteChange?.('main');
           loadSleepPreview();
         }}
       />
@@ -327,8 +345,15 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     return (
       <DailyTimelinePage
         profile={profile}
+        initialViewMode={timelineInitialView}
+        onViewModeChange={(mode) => {
+          setTimelineInitialView(mode);
+          onSubRouteChange?.(mode === 'analytics' ? 'timeline_analytics' : 'timeline');
+        }}
         onBack={() => {
           setSubView('main');
+          setTimelineInitialView('day');
+          onSubRouteChange?.('main');
           loadTimelinePreview();
         }}
       />
@@ -719,7 +744,10 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
             habits={hitlistHabits}
             logs={hitlistLogs}
             sessions={hitlistSessions}
-            onOpenWorkspace={() => setSubView('daily_hitlist')}
+            onOpenWorkspace={() => {
+              setSubView('daily_hitlist');
+              onSubRouteChange?.('daily_hitlist');
+            }}
             onRefresh={() => {
               void loadHitlistPreview();
             }}
@@ -730,11 +758,18 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
               recordedSeconds={todayTimelineSummary.recordedSeconds}
               downtimeSeconds={todayTimelineSummary.downtimeSeconds}
               hasActiveTimer={todayTimelineSummary.hasActiveTimer}
-              onOpen={() => setSubView('timeline')}
+              onOpen={() => {
+                setTimelineInitialView('day');
+                setSubView('timeline');
+                onSubRouteChange?.('timeline');
+              }}
             />
             <SleepPreviewCard
               todaySessions={todaySleepSessions}
-              onOpen={() => setSubView('sleep')}
+              onOpen={() => {
+                setSubView('sleep');
+                onSubRouteChange?.('sleep');
+              }}
             />
           </div>
           </div>

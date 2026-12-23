@@ -3,18 +3,26 @@ import { Profile, SleepSession } from '../../types/database.types';
 import {
   buildMonthlySleepSummary,
   computeSleepDurationSeconds,
+  computeSleepRhythmStats,
   computeWakeDateKey,
   createSleepSession,
   deleteSleepSession,
   fetchSleepSessionsByWakeDateRange,
+  findOverlappingSleepSessions,
   formatSleepDateRangeLabel,
   formatSleepDuration,
+  formatSleepQuality,
+  getElapsedDaysInMonth,
+  getSleepGoalHours,
   isNightSleepSession,
+  setSleepGoalHours,
+  SLEEP_QUALITY_LABELS,
   updateSleepSession,
 } from '../../services/sleepService';
 import { formatDateKey } from '../../services/streakService';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { useClock } from '../../hooks/useClock';
+import { PortalModal } from '../common/PortalModal';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -45,11 +53,22 @@ function parseDateKeyLocal(dateStr: string): Date {
   return new Date(y, (m || 1) - 1, d || 1);
 }
 
-function getSleepCellClass(totalSeconds: number): string {
+function getSleepCellClass(totalSeconds: number, goalHours: number): string {
   if (totalSeconds <= 0) return '';
-  if (totalSeconds >= 7 * 3600) return 'is-good';
-  if (totalSeconds >= 5.5 * 3600) return 'is-fair';
+  const goodSec = goalHours * 0.875 * 3600; // e.g. 7h for 8h goal
+  const fairSec = goalHours * 0.6875 * 3600; // e.g. 5.5h for 8h goal
+  if (totalSeconds >= goodSec) return 'is-good';
+  if (totalSeconds >= fairSec) return 'is-fair';
   return 'is-short';
+}
+
+function formatGoalLabel(hours: number): string {
+  return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
+}
+
+function formatShortMonthDay(dateStr: string): string {
+  const dt = parseDateKeyLocal(dateStr);
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, onBack }) => {
@@ -62,6 +81,22 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
   const [selectedDateStr, setSelectedDateStr] = useState<string>(todayKey);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [sleepGoalHours, setSleepGoalHoursState] = useState<number>(() => getSleepGoalHours(profile?.id));
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(
+    () => (typeof window !== 'undefined' ? window.innerWidth <= 520 : false)
+  );
+  const [pendingMonthSync, setPendingMonthSync] = useState<boolean>(false);
+
+  useEffect(() => {
+    setSleepGoalHoursState(getSleepGoalHours(profile?.id));
+  }, [profile?.id]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setIsMobileViewport(window.innerWidth <= 520);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Form state
   const [showForm, setShowForm] = useState(false);
@@ -86,12 +121,25 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
       const endStr = formatDateKey(new Date(year, month + 1, 0));
       const rows = await fetchSleepSessionsByWakeDateRange(profile.id, startStr, endStr);
       setSessions(rows);
+      if (pendingMonthSync) {
+        const isCurrentMonth =
+          year === currentDate.getFullYear() && month === currentDate.getMonth();
+        if (isCurrentMonth) {
+          setSelectedDateStr(todayKey);
+        } else if (rows.length > 0) {
+          const latestWake = rows.reduce((max, r) => (r.wake_date > max ? r.wake_date : max), rows[0].wake_date);
+          setSelectedDateStr(latestWake);
+        } else {
+          setSelectedDateStr(startStr);
+        }
+        setPendingMonthSync(false);
+      }
     } catch (err) {
       console.warn('Could not load sleep sessions:', err);
     } finally {
       setLoading(false);
     }
-  }, [profile?.id, year, month]);
+  }, [profile?.id, year, month, pendingMonthSync, currentDate, todayKey]);
 
   useEffect(() => {
     loadMonth();
@@ -107,6 +155,33 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
     () => buildMonthlySleepSummary(year, month, sessions),
     [year, month, sessions]
   );
+
+  const elapsedDays = useMemo(
+    () => getElapsedDaysInMonth(year, month, currentDate),
+    [year, month, currentDate]
+  );
+
+  const rhythmStats = useMemo(() => {
+    const refKey =
+      year === currentDate.getFullYear() && month === currentDate.getMonth()
+        ? todayKey
+        : formatDateKey(new Date(year, month + 1, 0));
+    return computeSleepRhythmStats(sessions, sleepGoalHours, refKey);
+  }, [sessions, sleepGoalHours, year, month, currentDate, todayKey]);
+
+  const goodThresholdHrs = Number((sleepGoalHours * 0.875).toFixed(1));
+  const fairThresholdHrs = Number((sleepGoalHours * 0.6875).toFixed(1));
+
+  const adjustSleepGoal = (delta: number) => {
+    if (!profile?.id) return;
+    const next = setSleepGoalHours(profile.id, sleepGoalHours + delta);
+    setSleepGoalHoursState(next);
+  };
+
+  const handleShiftMonth = (delta: number) => {
+    setPendingMonthSync(true);
+    setViewMonthDate(new Date(year, month + delta, 1));
+  };
 
   const monthDates = useMemo(() => {
     const count = new Date(year, month + 1, 0).getDate();
@@ -125,13 +200,14 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
   );
   const selectedDayTotalSec = summary.dailyTotalsSeconds[selectedDateStr] || 0;
 
-  const openNewForm = (preset: 'night' | 'afternoon' | 'power' = 'night') => {
+  const applyPresetToForm = (preset: 'night' | 'afternoon' | 'power') => {
     const base = parseDateKeyLocal(selectedDateStr);
     let sDate: Date;
     let eDate: Date;
     if (preset === 'night') {
-      sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1, 23, 0);
-      eDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 7, 0);
+      const startHour = 23;
+      sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1, startHour, 0);
+      eDate = new Date(sDate.getTime() + sleepGoalHours * 3600 * 1000);
     } else if (preset === 'afternoon') {
       sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 14, 0);
       eDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 15, 0);
@@ -139,9 +215,14 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
       sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 18, 0);
       eDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 18, 30);
     }
-    setEditingId(null);
     setStartInput(toLocalDateTimeInput(sDate));
     setEndInput(toLocalDateTimeInput(eDate));
+    setErrorMsg(null);
+  };
+
+  const openNewForm = (preset: 'night' | 'afternoon' | 'power' = 'night') => {
+    setEditingId(null);
+    applyPresetToForm(preset);
     setQualityRating(null);
     setNotesInput('');
     setErrorMsg(null);
@@ -167,6 +248,16 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
     if (!endInput) return selectedDateStr;
     return computeWakeDateKey(new Date(endInput).toISOString());
   }, [endInput, selectedDateStr]);
+
+  const overlappingSessions = useMemo(() => {
+    if (!showForm || !startInput || !endInput || previewDurationSec <= 0) return [];
+    return findOverlappingSleepSessions(
+      new Date(startInput).toISOString(),
+      new Date(endInput).toISOString(),
+      sessions,
+      editingId
+    );
+  }, [showForm, startInput, endInput, previewDurationSec, sessions, editingId]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -270,7 +361,7 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
             <button
               type="button"
               className="fb-week-nav-btn"
-              onClick={() => setViewMonthDate(new Date(year, month - 1, 1))}
+              onClick={() => handleShiftMonth(-1)}
               aria-label="Previous month"
             >
               <ChevronLeftIcon size={15} />
@@ -279,7 +370,7 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
             <button
               type="button"
               className="fb-week-nav-btn"
-              onClick={() => setViewMonthDate(new Date(year, month + 1, 1))}
+              onClick={() => handleShiftMonth(1)}
               disabled={isCurrentOrFutureMonth}
               aria-label="Next month"
             >
@@ -289,7 +380,7 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
 
           <button type="button" className="fb-sleep-primary-btn" onClick={() => openNewForm('night')}>
             <PlusIcon size={14} />
-            <span>Log Sleep</span>
+            <span>{showForm && !editingId ? 'Logging…' : 'Log Sleep'}</span>
           </button>
         </div>
       </div>
@@ -307,9 +398,13 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
         <div className="fb-kpi-tile">
           <div className="fb-kpi-label">Days Logged</div>
           <div className="fb-kpi-value">
-            {summary.daysLogged} / {monthDates.length}
+            {summary.daysLogged} / {elapsedDays}
           </div>
-          <div className="fb-kpi-sub">Manual sleep records</div>
+          <div className="fb-kpi-sub">
+            {year === currentDate.getFullYear() && month === currentDate.getMonth()
+              ? 'Elapsed days this month'
+              : `Days in ${viewMonthDate.toLocaleDateString('en-US', { month: 'short' })}`}
+          </div>
         </div>
 
         <div className="fb-kpi-tile">
@@ -318,13 +413,17 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
             {summary.avgQualityRating !== null ? (
               <>
                 <StarIcon size={16} filled style={{ color: 'var(--fb-warning)' }} />
-                <span>{summary.avgQualityRating} / 5</span>
+                <span>{summary.avgQualityRating}/5</span>
               </>
             ) : (
               '—'
             )}
           </div>
-          <div className="fb-kpi-sub">Optional self-rating</div>
+          <div className="fb-kpi-sub">
+            {summary.avgQualityRating !== null
+              ? SLEEP_QUALITY_LABELS[Math.round(summary.avgQualityRating)] || 'Self-rating'
+              : 'Optional self-rating'}
+          </div>
         </div>
 
         <div className="fb-kpi-tile">
@@ -343,14 +442,14 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
         {/* Left Pane: Calendar + 14-Day Duration Strip */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
           <div className="fb-sleep-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 12 }}>
               <div>
-                <p className="fb-analysis-eyebrow">Wake-Day Calendar</p>
+                <p className="fb-analysis-eyebrow">Monthly Overview</p>
                 <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--fb-text)' }}>
-                  {monthTitle}
+                  Wake-Day Calendar
                 </h2>
               </div>
-              <span style={{ fontSize: 11.5, color: 'var(--fb-text-muted)' }}>
+              <span style={{ fontSize: 11.5, color: 'var(--fb-text-muted)', textAlign: 'right' }}>
                 Night sleep counts on wake day
               </span>
             </div>
@@ -380,14 +479,15 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                 const totalSec = summary.dailyTotalsSeconds[dateStr] || 0;
                 const isSelected = dateStr === selectedDateStr;
                 const isToday = dateStr === todayKey;
-                const hrs = totalSec > 0 ? (totalSec / 3600).toFixed(1) : '';
-                const cls = getSleepCellClass(totalSec);
+                const compactDuration = totalSec > 0 ? formatSleepDuration(totalSec) : '';
+                const cls = getSleepCellClass(totalSec, sleepGoalHours);
 
                 return (
                   <button
                     key={dateStr}
                     type="button"
                     onClick={() => setSelectedDateStr(dateStr)}
+                    title={totalSec > 0 ? `${formatShortMonthDay(dateStr)}: ${compactDuration}` : formatShortMonthDay(dateStr)}
                     className={`fb-sleep-cal-cell ${cls} ${isSelected ? 'is-selected' : ''} ${
                       dateStr > todayKey ? 'is-future' : ''
                     }`}
@@ -404,12 +504,13 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                     </span>
                     <span
                       style={{
-                        fontSize: 10,
+                        fontSize: 9.5,
                         fontWeight: 700,
                         color: totalSec > 0 ? 'var(--fb-text-secondary)' : 'var(--fb-text-muted)',
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      {hrs ? `${hrs}h` : '—'}
+                      {compactDuration || '—'}
                     </span>
                   </button>
                 );
@@ -430,110 +531,140 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
             >
               <span className="fb-dot-legend">
                 <span className="fb-dot" style={{ background: 'var(--fb-success)' }} />
-                7h+
+                {goodThresholdHrs}h+ (near {formatGoalLabel(sleepGoalHours)} goal)
               </span>
               <span className="fb-dot-legend">
                 <span className="fb-dot" style={{ background: 'var(--fb-info)' }} />
-                5.5–7h
+                {fairThresholdHrs}–{goodThresholdHrs}h
               </span>
               <span className="fb-dot-legend">
                 <span className="fb-dot" style={{ background: 'var(--fb-warning)' }} />
-                Under 5.5h
+                Under {fairThresholdHrs}h
               </span>
             </div>
           </div>
 
           {/* 14-Day Duration Bar Strip */}
           <div className="fb-sleep-card">
-            <p className="fb-analysis-eyebrow">Recent Trend</p>
-            <h3 style={{ margin: '0 0 10px', fontSize: 15.5, fontWeight: 800, color: 'var(--fb-text)' }}>
-              Daily Total Sleep
-            </h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
+              <div>
+                <p className="fb-analysis-eyebrow">Recent Trend (14 Days)</p>
+                <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 800, color: 'var(--fb-text)' }}>
+                  Daily Total Sleep
+                </h3>
+              </div>
+              <span style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
+                Goal: {formatGoalLabel(sleepGoalHours)}
+              </span>
+            </div>
             <div className="fb-chart-shell">
-              <svg viewBox="0 0 600 135" className="fb-chart-svg is-compact" role="img" aria-label="Daily sleep duration bars">
-                <line x1={38} y1={18} x2={586} y2={18} stroke="var(--fb-border)" strokeDasharray="2 4" />
-                <line x1={38} y1={62} x2={586} y2={62} stroke="var(--fb-border)" strokeDasharray="2 4" />
-                <line x1={38} y1={106} x2={586} y2={106} stroke="var(--fb-border)" />
-                <text x={30} y={22} textAnchor="end" fontSize={10} fill="var(--fb-text-muted)">10h</text>
-                <text x={30} y={66} textAnchor="end" fontSize={10} fill="var(--fb-text-muted)">5h</text>
-                <text x={30} y={110} textAnchor="end" fontSize={10} fill="var(--fb-text-muted)">0h</text>
+              {(() => {
+                const maxAxisHrs = Math.max(10, Math.ceil(sleepGoalHours + 2));
+                const chartTop = 20;
+                const chartBottom = 114;
+                const chartH = chartBottom - chartTop;
+                const goalY = chartBottom - (Math.min(maxAxisHrs, sleepGoalHours) / maxAxisHrs) * chartH;
+                const goodSec = sleepGoalHours * 0.875 * 3600;
+                const fairSec = sleepGoalHours * 0.6875 * 3600;
+                return (
+                  <svg viewBox="0 0 600 148" className="fb-chart-svg is-compact" role="img" aria-label="Daily sleep duration bars">
+                    <line x1={38} y1={chartTop} x2={586} y2={chartTop} stroke="var(--fb-border)" strokeDasharray="2 4" />
+                    <line x1={38} y1={chartTop + chartH / 2} x2={586} y2={chartTop + chartH / 2} stroke="var(--fb-border)" strokeDasharray="2 4" />
+                    <line x1={38} y1={chartBottom} x2={586} y2={chartBottom} stroke="var(--fb-border)" />
+                    <text x={30} y={chartTop + 4} textAnchor="end" fontSize={10.5} fill="var(--fb-text-muted)">{maxAxisHrs}h</text>
+                    <text x={30} y={chartTop + chartH / 2 + 4} textAnchor="end" fontSize={10.5} fill="var(--fb-text-muted)">{maxAxisHrs / 2}h</text>
+                    <text x={30} y={chartBottom + 4} textAnchor="end" fontSize={10.5} fill="var(--fb-text-muted)">0h</text>
 
-                {/* 8h subtle guide line */}
-                <line x1={38} y1={106 - 0.8 * 88} x2={586} y2={106 - 0.8 * 88} stroke="var(--fb-accent)" strokeDasharray="4 4" opacity={0.65} />
+                    {/* Labeled configurable sleep goal line */}
+                    <line x1={38} y1={goalY} x2={586} y2={goalY} stroke="var(--fb-accent)" strokeDasharray="4 4" opacity={0.75} />
+                    <rect x={516} y={goalY - 14} width={68} height={15} rx={4} fill="var(--fb-surface)" opacity={0.92} />
+                    <text x={550} y={goalY - 3.5} textAnchor="middle" fontSize={9.5} fontWeight={700} fill="var(--fb-accent-text)">
+                      {formatGoalLabel(sleepGoalHours)} goal
+                    </text>
 
-                {barDays.map((m, idx) => {
-                  const slotW = (586 - 38) / Math.max(1, barDays.length);
-                  const barW = Math.min(22, slotW * 0.58);
-                  const cx = 38 + idx * slotW + slotW / 2;
-                  const hrs = (summary.dailyTotalsSeconds[m.dateStr] || 0) / 3600;
-                  const barH = hrs > 0 ? Math.max(4, Math.min(10, hrs) / 10 * 88) : 0;
-                  const isSel = m.dateStr === selectedDateStr;
-                  return (
-                    <g
-                      key={m.dateStr}
-                      className="fb-chart-day-col"
-                      onClick={() => setSelectedDateStr(m.dateStr)}
-                    >
-                      <rect x={38 + idx * slotW} y={12} width={slotW} height={116} fill="transparent" />
-                      {barH > 0 ? (
-                        <rect
-                          x={cx - barW / 2}
-                          y={106 - barH}
-                          width={barW}
-                          height={barH}
-                          rx={4}
-                          fill={hrs >= 7 ? 'var(--fb-success)' : hrs >= 5.5 ? 'var(--fb-info)' : 'var(--fb-warning)'}
-                          opacity={isSel ? 1 : 0.78}
-                        />
-                      ) : (
-                        <rect x={cx - barW / 2} y={103} width={barW} height={3} rx={1.5} fill="var(--fb-border-strong)" opacity={0.55} />
-                      )}
-                      <text
-                        x={cx}
-                        y={124}
-                        textAnchor="middle"
-                        fontSize={10}
-                        fontWeight={isSel ? 800 : 600}
-                        fill={isSel ? 'var(--fb-accent)' : 'var(--fb-text-muted)'}
-                      >
-                        {m.dayNumber}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
+                    {barDays.map((m, idx) => {
+                      const slotW = (586 - 38) / Math.max(1, barDays.length);
+                      const barW = Math.min(22, slotW * 0.58);
+                      const cx = 38 + idx * slotW + slotW / 2;
+                      const totalSec = summary.dailyTotalsSeconds[m.dateStr] || 0;
+                      const hrs = totalSec / 3600;
+                      const barH = hrs > 0 ? Math.max(4, (Math.min(maxAxisHrs, hrs) / maxAxisHrs) * chartH) : 0;
+                      const isSel = m.dateStr === selectedDateStr;
+                      const fill = totalSec >= goodSec ? 'var(--fb-success)' : totalSec >= fairSec ? 'var(--fb-info)' : 'var(--fb-warning)';
+                      const showLabel = isSel || idx === barDays.length - 1 || idx % 2 === 0;
+                      const shortLbl = m.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                      return (
+                        <g
+                          key={m.dateStr}
+                          className="fb-chart-day-col"
+                          onClick={() => setSelectedDateStr(m.dateStr)}
+                          style={{ cursor: 'pointer' }}
+                        >
+                          <title>
+                            {shortLbl}: {totalSec > 0 ? formatSleepDuration(totalSec) : 'No sleep logged'}
+                          </title>
+                          <rect x={38 + idx * slotW} y={12} width={slotW} height={128} fill="transparent" />
+                          {barH > 0 ? (
+                            <rect
+                              x={cx - barW / 2}
+                              y={chartBottom - barH}
+                              width={barW}
+                              height={barH}
+                              rx={4}
+                              fill={fill}
+                              opacity={isSel ? 1 : 0.8}
+                            />
+                          ) : (
+                            <rect x={cx - barW / 2} y={chartBottom - 3} width={barW} height={3} rx={1.5} fill="var(--fb-border-strong)" opacity={0.5} />
+                          )}
+                          {showLabel && (
+                            <text
+                              x={cx}
+                              y={134}
+                              textAnchor="middle"
+                              fontSize={10}
+                              fontWeight={isSel ? 800 : 600}
+                              fill={isSel ? 'var(--fb-accent)' : 'var(--fb-text-muted)'}
+                            >
+                              {idx === barDays.length - 1 || idx === 0 || isSel ? shortLbl : m.dayNumber}
+                            </text>
+                          )}
+                        </g>
+                      );
+                    })}
+                  </svg>
+                );
+              })()}
             </div>
           </div>
         </div>
 
-        {/* Right Pane: Sticky Day Inspector & Log/Edit Form */}
-        <aside className="fb-sleep-card fb-sleep-inspector">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
-            <div>
-              <p className="fb-analysis-eyebrow">Day Inspector</p>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--fb-text)' }}>
-                {selectedDateLabel}
-              </h2>
-              <div style={{ fontSize: 12.5, color: 'var(--fb-text-secondary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
-                {selectedDayTotalSec > 0
-                  ? `${formatSleepDuration(selectedDayTotalSec)} total · ${selectedDaySessions.length} ${selectedDaySessions.length === 1 ? 'session' : 'sessions'}`
-                  : 'No sleep logged for this wake day'}
+        {/* Right Pane: Sticky Day Inspector + Sleep Rhythm Card */}
+        <div className="fb-sleep-inspector" style={{ display: 'flex', flexDirection: 'column', gap: 16, minWidth: 0 }}>
+          <aside className="fb-sleep-card">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 14 }}>
+              <div>
+                <p className="fb-analysis-eyebrow">Day Inspector</p>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--fb-text)' }}>
+                  {selectedDateLabel}
+                </h2>
+                <div style={{ fontSize: 12.5, color: 'var(--fb-text-secondary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                  {selectedDayTotalSec > 0
+                    ? `${formatSleepDuration(selectedDayTotalSec)} total · ${selectedDaySessions.length} ${selectedDaySessions.length === 1 ? 'session' : 'sessions'}`
+                    : 'No sessions recorded yet'}
+                </div>
               </div>
-            </div>
 
-            {!showForm && (
               <button type="button" className="fb-ghost-pill-btn" onClick={() => openNewForm('night')}>
                 <PlusIcon size={13} />
                 <span>Add</span>
               </button>
-            )}
-          </div>
+            </div>
 
-          {/* Quick presets */}
-          {!showForm && (
+            {/* Quick presets always accessible */}
             <div className="fb-sleep-preset-row" style={{ marginBottom: 14 }}>
               <button type="button" className="fb-sleep-preset-btn" onClick={() => openNewForm('night')}>
-                + Night Sleep (11 PM–7 AM)
+                + Night Sleep ({formatGoalLabel(sleepGoalHours)})
               </button>
               <button type="button" className="fb-sleep-preset-btn" onClick={() => openNewForm('afternoon')}>
                 + Afternoon Nap
@@ -542,54 +673,307 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                 + Evening Nap (30m)
               </button>
             </div>
-          )}
 
-          {errorMsg && (
-            <div
-              style={{
-                padding: '9px 12px',
-                borderRadius: 10,
-                background: 'var(--fb-danger-bg)',
-                border: '1px solid var(--fb-danger-border)',
-                color: 'var(--fb-danger-text)',
-                fontSize: 12.5,
-                marginBottom: 12,
-              }}
-            >
-              {errorMsg}
-            </div>
-          )}
+            {errorMsg && !showForm && (
+              <div
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 10,
+                  background: 'var(--fb-danger-bg)',
+                  border: '1px solid var(--fb-danger-border)',
+                  color: 'var(--fb-danger-text)',
+                  fontSize: 12.5,
+                  marginBottom: 12,
+                }}
+              >
+                {errorMsg}
+              </div>
+            )}
 
-          {showForm && (
-            <form className="fb-sleep-form" onSubmit={handleSave}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--fb-text)' }}>
-                  {editingId ? 'Edit Sleep Session' : 'Log Sleep Session'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowForm(false);
-                    setEditingId(null);
-                    setErrorMsg(null);
-                  }}
-                  style={{
-                    border: 'none',
-                    background: 'transparent',
-                    color: 'var(--fb-text-muted)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Cancel
+            {/* Sessions List */}
+            {loading && sessions.length === 0 ? (
+              <div style={{ padding: '28px 0', textAlign: 'center', fontSize: 13, color: 'var(--fb-text-muted)' }}>
+                Loading sleep sessions…
+              </div>
+            ) : selectedDaySessions.length === 0 ? (
+              <div
+                style={{
+                  padding: '22px 14px',
+                  borderRadius: 14,
+                  border: '1px dashed var(--fb-border)',
+                  background: 'var(--fb-surface-2)',
+                  textAlign: 'center',
+                  fontSize: 12.5,
+                  color: 'var(--fb-text-muted)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 10,
+                }}
+              >
+                <span>Tap a preset above or log a custom sleep window.</span>
+                <button type="button" className="fb-sleep-primary-btn" onClick={() => openNewForm('night')}>
+                  <PlusIcon size={13} />
+                  <span>Log Sleep for {formatShortMonthDay(selectedDateStr)}</span>
                 </button>
               </div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {selectedDaySessions.map((s) => {
+                  const isNight = isNightSleepSession(s);
+                  return (
+                    <div key={s.id} className="fb-sleep-session-card">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span
+                            style={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: 9,
+                              background: isNight ? 'var(--fb-info-soft)' : 'var(--fb-accent-soft)',
+                              color: isNight ? 'var(--fb-info-text)' : 'var(--fb-accent-text)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {isNight ? <MoonIcon size={15} /> : <SunIcon size={15} />}
+                          </span>
+                          <div>
+                            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--fb-text)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                              <span>{isNight ? 'Night Sleep' : 'Nap'}</span>
+                              <span style={{ color: 'var(--fb-accent)', fontVariantNumeric: 'tabular-nums' }}>
+                                {formatSleepDuration(s.duration_seconds)}
+                              </span>
+                              {s.source === 'timeline' && (
+                                <span
+                                  style={{
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    padding: '1px 6px',
+                                    borderRadius: 999,
+                                    background: 'var(--fb-surface)',
+                                    border: '1px solid var(--fb-border)',
+                                    color: 'var(--fb-text-secondary)',
+                                  }}
+                                >
+                                  From Timeline
+                                </span>
+                              )}
+                            </div>
+                            <div style={{ fontSize: 11.5, color: 'var(--fb-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
+                              {formatSleepDateRangeLabel(s.started_at, s.ended_at)}
+                            </div>
+                          </div>
+                        </div>
 
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(s)}
+                            aria-label="Edit sleep session"
+                            style={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: 8,
+                              border: '1px solid var(--fb-border)',
+                              background: 'var(--fb-surface)',
+                              color: 'var(--fb-text-secondary)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <PencilIcon size={13} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(s.id)}
+                            aria-label="Delete sleep session"
+                            style={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: 8,
+                              border: '1px solid var(--fb-border)',
+                              background: 'var(--fb-surface)',
+                              color: 'var(--fb-danger-text)',
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            <TrashIcon size={13} />
+                          </button>
+                        </div>
+                      </div>
+
+                      {s.quality_rating !== null && (
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11.5, color: 'var(--fb-warning-text)', fontWeight: 700 }}>
+                          {Array.from({ length: 5 }).map((_, idx) => (
+                            <StarIcon key={idx} size={12} filled={idx < (s.quality_rating || 0)} style={{ color: 'var(--fb-warning)' }} />
+                          ))}
+                          <span style={{ marginLeft: 4 }}>{formatSleepQuality(s.quality_rating)}</span>
+                        </div>
+                      )}
+
+                      {s.notes && (
+                        <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', lineHeight: 1.4 }}>
+                          {s.notes}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </aside>
+
+          {/* Sleep Rhythm & Goal Card (balances right column) */}
+          <section className="fb-sleep-card">
+            <p className="fb-analysis-eyebrow">Consistency &amp; Target</p>
+            <h3 style={{ margin: '0 0 12px', fontSize: 15.5, fontWeight: 800, color: 'var(--fb-text)' }}>
+              Sleep Rhythm
+            </h3>
+
+            <div className="fb-sleep-rhythm-grid">
+              <div className="fb-sleep-rhythm-tile">
+                <span className="fb-sleep-rhythm-label">Avg Bedtime</span>
+                <span className="fb-sleep-rhythm-val">{rhythmStats.avgBedtimeLabel || '—'}</span>
+              </div>
+
+              <div className="fb-sleep-rhythm-tile">
+                <span className="fb-sleep-rhythm-label">Avg Wake Time</span>
+                <span className="fb-sleep-rhythm-val">{rhythmStats.avgWakeTimeLabel || '—'}</span>
+              </div>
+
+              <div className="fb-sleep-rhythm-tile">
+                <span className="fb-sleep-rhythm-label">Daily Goal</span>
+                <div className="fb-sleep-goal-row">
+                  <span className="fb-sleep-rhythm-val">{formatGoalLabel(sleepGoalHours)}</span>
+                  <div style={{ display: 'inline-flex', gap: 4 }}>
+                    <button
+                      type="button"
+                      className="fb-sleep-goal-btn"
+                      onClick={() => adjustSleepGoal(-0.5)}
+                      disabled={sleepGoalHours <= 5}
+                      aria-label="Decrease sleep goal by 30 minutes"
+                    >
+                      −
+                    </button>
+                    <button
+                      type="button"
+                      className="fb-sleep-goal-btn"
+                      onClick={() => adjustSleepGoal(0.5)}
+                      disabled={sleepGoalHours >= 12}
+                      aria-label="Increase sleep goal by 30 minutes"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="fb-sleep-rhythm-tile">
+                <span className="fb-sleep-rhythm-label">7-Day Balance</span>
+                <span
+                  className="fb-sleep-rhythm-val"
+                  style={{
+                    color:
+                      rhythmStats.daysLoggedInWindow === 0
+                        ? 'var(--fb-text-muted)'
+                        : rhythmStats.weeklyBalanceSeconds >= 0
+                        ? 'var(--fb-success-text)'
+                        : 'var(--fb-warning-text)',
+                  }}
+                >
+                  {rhythmStats.daysLoggedInWindow === 0
+                    ? '—'
+                    : `${rhythmStats.weeklyBalanceSeconds >= 0 ? '+' : '−'}${formatSleepDuration(
+                        Math.abs(rhythmStats.weeklyBalanceSeconds)
+                      )}`}
+                </span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Log / Edit Sleep Modal Sheet (portaled above mobile bottom nav) */}
+      {showForm && (
+        <PortalModal
+          onClose={() => {
+            setShowForm(false);
+            setEditingId(null);
+            setErrorMsg(null);
+          }}
+          labelledBy="sleep-modal-title"
+          align={isMobileViewport ? 'bottom' : 'center'}
+        >
+          <form className="fb-sleep-modal" onSubmit={handleSave}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 id="sleep-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--fb-text)' }}>
+                {editingId ? 'Edit Sleep Session' : 'Log Sleep Session'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForm(false);
+                  setEditingId(null);
+                  setErrorMsg(null);
+                }}
+                aria-label="Close sleep dialog"
+                style={{
+                  border: '1px solid var(--fb-border)',
+                  background: 'var(--fb-surface-2)',
+                  color: 'var(--fb-text-secondary)',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  padding: '5px 10px',
+                  borderRadius: 9,
+                  cursor: 'pointer',
+                }}
+              >
+                Close
+              </button>
+            </div>
+
+            {/* Presets remain visible inside the composer */}
+            <div className="fb-sleep-preset-row">
+              <button type="button" className="fb-sleep-preset-btn" onClick={() => applyPresetToForm('night')}>
+                Night ({formatGoalLabel(sleepGoalHours)})
+              </button>
+              <button type="button" className="fb-sleep-preset-btn" onClick={() => applyPresetToForm('afternoon')}>
+                Afternoon Nap (1h)
+              </button>
+              <button type="button" className="fb-sleep-preset-btn" onClick={() => applyPresetToForm('power')}>
+                Evening Nap (30m)
+              </button>
+            </div>
+
+            {errorMsg && (
+              <div
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 10,
+                  background: 'var(--fb-danger-bg)',
+                  border: '1px solid var(--fb-danger-border)',
+                  color: 'var(--fb-danger-text)',
+                  fontSize: 12.5,
+                }}
+              >
+                {errorMsg}
+              </div>
+            )}
+
+            <div className="fb-sleep-modal-grid">
               <div>
                 <label className="fb-sleep-field-label" htmlFor="sleep-start">Went to Sleep</label>
                 <input
                   id="sleep-start"
+                  name="sleepStart"
                   type="datetime-local"
                   className="fb-sleep-input"
                   value={startInput}
@@ -602,6 +986,7 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                 <label className="fb-sleep-field-label" htmlFor="sleep-end">Woke Up</label>
                 <input
                   id="sleep-end"
+                  name="sleepEnd"
                   type="datetime-local"
                   className="fb-sleep-input"
                   value={endInput}
@@ -609,217 +994,109 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                   required
                 />
               </div>
+            </div>
 
-              {previewDurationSec > 0 && (
-                <div
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    padding: '7px 10px',
-                    borderRadius: 9,
-                    background: 'var(--fb-surface)',
-                    border: '1px solid var(--fb-border)',
-                    color: 'var(--fb-accent-text)',
-                    fontVariantNumeric: 'tabular-nums',
-                  }}
-                >
-                  Duration: {formatSleepDuration(previewDurationSec)} • Counted in{' '}
-                  {parseDateKeyLocal(previewWakeDate).toLocaleDateString('en-US', {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric',
-                  })}{' '}
-                  Sleep
-                </div>
-              )}
-
-              <div>
-                <label className="fb-sleep-field-label">Quality Rating (Optional)</label>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const active = (qualityRating || 0) >= star;
-                    return (
-                      <button
-                        key={star}
-                        type="button"
-                        onClick={() => setQualityRating(qualityRating === star ? null : star)}
-                        aria-label={`Rate ${star} out of 5`}
-                        style={{
-                          width: 34,
-                          height: 34,
-                          borderRadius: 9,
-                          border: `1px solid ${active ? 'var(--fb-warning-border)' : 'var(--fb-border)'}`,
-                          background: active ? 'var(--fb-warning-bg)' : 'var(--fb-surface)',
-                          color: active ? 'var(--fb-warning)' : 'var(--fb-text-muted)',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        <StarIcon size={16} filled={active} />
-                      </button>
-                    );
-                  })}
-                  {qualityRating && (
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)', marginLeft: 4 }}>
-                      {qualityRating}/5
-                    </span>
-                  )}
-                </div>
+            {previewDurationSec > 0 && (
+              <div
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  padding: '8px 11px',
+                  borderRadius: 10,
+                  background: 'var(--fb-surface-2)',
+                  border: '1px solid var(--fb-border)',
+                  color: 'var(--fb-accent-text)',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                Duration: {formatSleepDuration(previewDurationSec)} • Counted in{' '}
+                {formatShortMonthDay(previewWakeDate)} Sleep
               </div>
+            )}
 
-              <div>
-                <label className="fb-sleep-field-label" htmlFor="sleep-notes">Notes (Optional)</label>
-                <textarea
-                  id="sleep-notes"
-                  rows={2}
-                  className="fb-sleep-input"
-                  placeholder="How did you feel waking up?"
-                  value={notesInput}
-                  onChange={(e) => setNotesInput(e.target.value)}
-                />
+            {overlappingSessions.length > 0 && (
+              <div className="fb-sleep-warn-banner" role="alert">
+                Overlaps with an existing session ({formatSleepDateRangeLabel(
+                  overlappingSessions[0].started_at,
+                  overlappingSessions[0].ended_at
+                )}). Adjust times or edit that session instead to avoid double-counting.
               </div>
+            )}
 
-              <button type="submit" className="fb-sleep-primary-btn" disabled={saving || previewDurationSec <= 0}>
-                {saving ? 'Saving…' : editingId ? 'Save Changes' : 'Save Sleep Session'}
+            <div>
+              <span className="fb-sleep-field-label" id="sleep-quality-label">Quality Rating (Optional)</span>
+              <div
+                role="group"
+                aria-labelledby="sleep-quality-label"
+                style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}
+              >
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const active = (qualityRating || 0) >= star;
+                  return (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setQualityRating(qualityRating === star ? null : star)}
+                      aria-label={`Rate ${star} out of 5 — ${SLEEP_QUALITY_LABELS[star]}`}
+                      aria-pressed={qualityRating === star}
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: 10,
+                        border: `1px solid ${active ? 'var(--fb-warning-border)' : 'var(--fb-border)'}`,
+                        background: active ? 'var(--fb-warning-bg)' : 'var(--fb-surface-2)',
+                        color: active ? 'var(--fb-warning)' : 'var(--fb-text-muted)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <StarIcon size={17} filled={active} />
+                    </button>
+                  );
+                })}
+                {qualityRating && (
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--fb-text-secondary)', marginLeft: 4 }}>
+                    {formatSleepQuality(qualityRating)}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label className="fb-sleep-field-label" htmlFor="sleep-notes">Notes (Optional)</label>
+              <textarea
+                id="sleep-notes"
+                name="sleepNotes"
+                rows={2}
+                className="fb-sleep-input"
+                style={{ resize: 'none' }}
+                placeholder="How did you feel waking up?"
+                value={notesInput}
+                onChange={(e) => setNotesInput(e.target.value)}
+              />
+            </div>
+
+            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', marginTop: 2 }}>
+              <button
+                type="button"
+                className="fb-ghost-pill-btn"
+                onClick={() => {
+                  setShowForm(false);
+                  setEditingId(null);
+                  setErrorMsg(null);
+                }}
+              >
+                Cancel
               </button>
-            </form>
-          )}
-
-          {/* Sessions List */}
-          {loading && sessions.length === 0 ? (
-            <div style={{ padding: '28px 0', textAlign: 'center', fontSize: 13, color: 'var(--fb-text-muted)' }}>
-              Loading sleep sessions…
+              <button type="submit" className="fb-sleep-primary-btn" disabled={saving || previewDurationSec <= 0}>
+                {saving ? 'Saving…' : editingId ? 'Save Changes' : 'Save Sleep'}
+              </button>
             </div>
-          ) : selectedDaySessions.length === 0 ? (
-            <div
-              style={{
-                padding: '22px 14px',
-                borderRadius: 14,
-                border: '1px dashed var(--fb-border)',
-                background: 'var(--fb-surface-2)',
-                textAlign: 'center',
-                fontSize: 12.5,
-                color: 'var(--fb-text-muted)',
-              }}
-            >
-              No sleep sessions recorded for {selectedDateLabel}.
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {selectedDaySessions.map((s) => {
-                const isNight = isNightSleepSession(s);
-                return (
-                  <div key={s.id} className="fb-sleep-session-card">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span
-                          style={{
-                            width: 30,
-                            height: 30,
-                            borderRadius: 9,
-                            background: isNight ? 'var(--fb-info-soft)' : 'var(--fb-accent-soft)',
-                            color: isNight ? 'var(--fb-info-text)' : 'var(--fb-accent-text)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0,
-                          }}
-                        >
-                          {isNight ? <MoonIcon size={15} /> : <SunIcon size={15} />}
-                        </span>
-                        <div>
-                          <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--fb-text)', display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <span>{isNight ? 'Night Sleep' : 'Nap'}</span>
-                            <span style={{ color: 'var(--fb-accent)', fontVariantNumeric: 'tabular-nums' }}>
-                              {formatSleepDuration(s.duration_seconds)}
-                            </span>
-                            {s.source === 'timeline' && (
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 700,
-                                  padding: '1px 6px',
-                                  borderRadius: 999,
-                                  background: 'var(--fb-surface)',
-                                  border: '1px solid var(--fb-border)',
-                                  color: 'var(--fb-text-secondary)',
-                                }}
-                              >
-                                From Timeline
-                              </span>
-                            )}
-                          </div>
-                          <div style={{ fontSize: 11.5, color: 'var(--fb-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
-                            {formatSleepDateRangeLabel(s.started_at, s.ended_at)}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <button
-                          type="button"
-                          onClick={() => openEditForm(s)}
-                          aria-label="Edit sleep session"
-                          style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 8,
-                            border: '1px solid var(--fb-border)',
-                            background: 'var(--fb-surface)',
-                            color: 'var(--fb-text-secondary)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <PencilIcon size={13} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(s.id)}
-                          aria-label="Delete sleep session"
-                          style={{
-                            width: 28,
-                            height: 28,
-                            borderRadius: 8,
-                            border: '1px solid var(--fb-border)',
-                            background: 'var(--fb-surface)',
-                            color: 'var(--fb-danger-text)',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <TrashIcon size={13} />
-                        </button>
-                      </div>
-                    </div>
-
-                    {s.quality_rating !== null && (
-                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11.5, color: 'var(--fb-warning-text)', fontWeight: 700 }}>
-                        {Array.from({ length: 5 }).map((_, idx) => (
-                          <StarIcon key={idx} size={12} filled={idx < (s.quality_rating || 0)} style={{ color: 'var(--fb-warning)' }} />
-                        ))}
-                        <span style={{ marginLeft: 4 }}>{s.quality_rating}/5 quality</span>
-                      </div>
-                    )}
-
-                    {s.notes && (
-                      <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', lineHeight: 1.4 }}>
-                        {s.notes}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </aside>
-      </div>
+          </form>
+        </PortalModal>
+      )}
     </div>
   );
 };

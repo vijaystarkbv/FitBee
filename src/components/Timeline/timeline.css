@@ -1,10 +1,17 @@
 /* Daily Timeline — Botanical (Light) & Forest (Dark) */
 
 .fb-tl-page {
+  box-sizing: border-box;
   width: 100%;
   max-width: 1220px;
   margin: 0 auto;
-  padding: 16px 16px 96px;
+  padding: 16px 16px 24px;
+}
+
+.fb-tl-page *,
+.fb-tl-page *::before,
+.fb-tl-page *::after {
+  box-sizing: border-box;
 }
 
 @media (min-width: 960px) {

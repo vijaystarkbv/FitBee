@@ -4,6 +4,169 @@ import { formatDateKey } from './streakService';
 import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
 
 const SLEEP_LOCAL_PREFIX = 'FITBEE_SLEEP_STORE_';
+const SLEEP_GOAL_PREFIX = 'FITBEE_SLEEP_GOAL_HOURS_';
+
+export const DEFAULT_SLEEP_GOAL_HOURS = 8;
+
+export const SLEEP_QUALITY_LABELS: Record<number, string> = {
+  1: 'Restless',
+  2: 'Poor',
+  3: 'Fair',
+  4: 'Good',
+  5: 'Restorative',
+};
+
+export function formatSleepQuality(rating: number | null | undefined): string {
+  if (!rating || rating < 1) return '';
+  const clamped = Math.min(5, Math.max(1, Math.round(rating)));
+  const label = SLEEP_QUALITY_LABELS[clamped] || '';
+  return label ? `${clamped}/5 · ${label}` : `${clamped}/5`;
+}
+
+export function getSleepGoalHours(userId?: string | null): number {
+  if (!userId || typeof localStorage === 'undefined') return DEFAULT_SLEEP_GOAL_HOURS;
+  try {
+    const raw = Number(localStorage.getItem(`${SLEEP_GOAL_PREFIX}${userId}`));
+    if (Number.isFinite(raw) && raw >= 5 && raw <= 12) return raw;
+  } catch {
+    // ignore
+  }
+  return DEFAULT_SLEEP_GOAL_HOURS;
+}
+
+export function setSleepGoalHours(userId: string, hours: number): number {
+  const clamped = Math.min(12, Math.max(5, Math.round(hours * 2) / 2));
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.setItem(`${SLEEP_GOAL_PREFIX}${userId}`, String(clamped));
+    } catch {
+      // ignore
+    }
+  }
+  return clamped;
+}
+
+/**
+ * Returns existing sleep sessions whose interval overlaps [candidateStartIso, candidateEndIso).
+ */
+export function findOverlappingSleepSessions(
+  candidateStartIso: string,
+  candidateEndIso: string,
+  existingSessions: SleepSession[],
+  excludeId?: string | null
+): SleepSession[] {
+  const cStart = new Date(candidateStartIso).getTime();
+  const cEnd = new Date(candidateEndIso).getTime();
+  if (!Number.isFinite(cStart) || !Number.isFinite(cEnd) || cEnd <= cStart) return [];
+  return existingSessions.filter((s) => {
+    if (excludeId && s.id === excludeId) return false;
+    const sStart = new Date(s.started_at).getTime();
+    const sEnd = new Date(s.ended_at).getTime();
+    return Number.isFinite(sStart) && Number.isFinite(sEnd) && cStart < sEnd && cEnd > sStart;
+  });
+}
+
+function formatMinutesOfDay(mins: number): string {
+  const wrapped = ((Math.round(mins) % 1440) + 1440) % 1440;
+  const h24 = Math.floor(wrapped / 60);
+  const m = wrapped % 60;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+}
+
+export interface SleepRhythmStats {
+  avgBedtimeLabel: string | null;
+  avgWakeTimeLabel: string | null;
+  daysLoggedInWindow: number;
+  windowTotalSec: number;
+  weeklyBalanceSeconds: number;
+  targetHours: number;
+}
+
+/**
+ * Computes bedtime/wake-time averages (circular mean across midnight) from main night sleep
+ * sessions, plus sleep balance against target over logged days in the last 7-day window.
+ */
+export function computeSleepRhythmStats(
+  sessions: SleepSession[],
+  targetHours: number = DEFAULT_SLEEP_GOAL_HOURS,
+  referenceDateKey?: string
+): SleepRhythmStats {
+  const nightSessions = sessions.filter((s) => isNightSleepSession(s));
+  let bedSin = 0;
+  let bedCos = 0;
+  let wakeSin = 0;
+  let wakeCos = 0;
+
+  for (const s of nightSessions) {
+    const start = new Date(s.started_at);
+    const end = new Date(s.ended_at);
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) continue;
+    const startMin = start.getHours() * 60 + start.getMinutes();
+    const endMin = end.getHours() * 60 + end.getMinutes();
+    const sRad = (startMin / 1440) * Math.PI * 2;
+    const eRad = (endMin / 1440) * Math.PI * 2;
+    bedSin += Math.sin(sRad);
+    bedCos += Math.cos(sRad);
+    wakeSin += Math.sin(eRad);
+    wakeCos += Math.cos(eRad);
+  }
+
+  let avgBedtimeLabel: string | null = null;
+  let avgWakeTimeLabel: string | null = null;
+  if (nightSessions.length > 0) {
+    const bedAngle = Math.atan2(bedSin, bedCos);
+    const bedMin = ((bedAngle / (Math.PI * 2)) * 1440 + 1440) % 1440;
+    const wakeAngle = Math.atan2(wakeSin, wakeCos);
+    const wakeMin = ((wakeAngle / (Math.PI * 2)) * 1440 + 1440) % 1440;
+    avgBedtimeLabel = formatMinutesOfDay(bedMin);
+    avgWakeTimeLabel = formatMinutesOfDay(wakeMin);
+  }
+
+  // Last 7 days ending at referenceDateKey (or today)
+  const ref = referenceDateKey
+    ? (() => {
+        const [y, m, d] = referenceDateKey.split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1);
+      })()
+    : new Date();
+  const minDate = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 6);
+  const minKey = formatDateKey(minDate);
+  const maxKey = formatDateKey(ref);
+
+  const byDay: Record<string, number> = {};
+  let windowTotalSec = 0;
+  for (const s of sessions) {
+    if (s.wake_date >= minKey && s.wake_date <= maxKey) {
+      byDay[s.wake_date] = (byDay[s.wake_date] || 0) + s.duration_seconds;
+      windowTotalSec += s.duration_seconds;
+    }
+  }
+  const daysLoggedInWindow = Object.keys(byDay).length;
+  const targetSecForLogged = daysLoggedInWindow * targetHours * 3600;
+  const weeklyBalanceSeconds = daysLoggedInWindow > 0 ? windowTotalSec - targetSecForLogged : 0;
+
+  return {
+    avgBedtimeLabel,
+    avgWakeTimeLabel,
+    daysLoggedInWindow,
+    windowTotalSec,
+    weeklyBalanceSeconds,
+    targetHours,
+  };
+}
+
+export function getElapsedDaysInMonth(year: number, month: number, today: Date): number {
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  if (year < today.getFullYear() || (year === today.getFullYear() && month < today.getMonth())) {
+    return daysInMonth;
+  }
+  if (year === today.getFullYear() && month === today.getMonth()) {
+    return Math.max(1, Math.min(daysInMonth, today.getDate()));
+  }
+  return daysInMonth;
+}
 
 function getLocalSleep(userId: string): SleepSession[] {
   if (typeof localStorage === 'undefined') return [];

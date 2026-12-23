@@ -64,13 +64,19 @@ function clearCachedProfile(userId?: string | null): void {
   }
 }
 
-function parseRouteFromLocation(): { tab: NavTab | null; settingsSub: 'main' | 'profile' | 'notifications' } {
-  if (typeof window === 'undefined') return { tab: null, settingsSub: 'main' };
+export type HabitsSubRoute = 'main' | 'daily_hitlist' | 'sleep' | 'timeline' | 'timeline_analytics';
+
+function parseRouteFromLocation(): {
+  tab: NavTab | null;
+  settingsSub: 'main' | 'profile' | 'notifications';
+  habitsSub: HabitsSubRoute;
+} {
+  if (typeof window === 'undefined') return { tab: null, settingsSub: 'main', habitsSub: 'main' };
   try {
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get('tab') as NavTab | null;
     if (tabParam && VALID_TABS.includes(tabParam)) {
-      return { tab: tabParam, settingsSub: 'main' };
+      return { tab: tabParam, settingsSub: 'main', habitsSub: 'main' };
     }
 
     const hash = window.location.hash || '';
@@ -79,19 +85,38 @@ function parseRouteFromLocation(): { tab: NavTab | null; settingsSub: 'main' | '
       const tabPart = parts[0] as NavTab | undefined;
       if (tabPart && VALID_TABS.includes(tabPart)) {
         const sub = parts[1];
+        const sub2 = parts[2];
         if (tabPart === 'settings' && (sub === 'profile' || sub === 'notifications')) {
-          return { tab: 'settings', settingsSub: sub };
+          return { tab: 'settings', settingsSub: sub, habitsSub: 'main' };
         }
-        return { tab: tabPart, settingsSub: 'main' };
+        if (tabPart === 'habits') {
+          if (sub === 'sleep') return { tab: 'habits', settingsSub: 'main', habitsSub: 'sleep' };
+          if (sub === 'timeline' && sub2 === 'analytics') {
+            return { tab: 'habits', settingsSub: 'main', habitsSub: 'timeline_analytics' };
+          }
+          if (sub === 'timeline') return { tab: 'habits', settingsSub: 'main', habitsSub: 'timeline' };
+          if (sub === 'hitlist') return { tab: 'habits', settingsSub: 'main', habitsSub: 'daily_hitlist' };
+        }
+        return { tab: tabPart, settingsSub: 'main', habitsSub: 'main' };
       }
     }
   } catch (_) {}
-  return { tab: null, settingsSub: 'main' };
+  return { tab: null, settingsSub: 'main', habitsSub: 'main' };
 }
 
-function buildHashUrl(tab: NavTab, settingsSub: 'main' | 'profile' | 'notifications' = 'main'): string {
+function buildHashUrl(
+  tab: NavTab,
+  settingsSub: 'main' | 'profile' | 'notifications' = 'main',
+  habitsSub: HabitsSubRoute = 'main'
+): string {
   if (tab === 'settings' && settingsSub !== 'main') {
     return `#/settings/${settingsSub}`;
+  }
+  if (tab === 'habits') {
+    if (habitsSub === 'sleep') return '#/habits/sleep';
+    if (habitsSub === 'timeline_analytics') return '#/habits/timeline/analytics';
+    if (habitsSub === 'timeline') return '#/habits/timeline';
+    if (habitsSub === 'daily_hitlist') return '#/habits/hitlist';
   }
   return `#/${tab}`;
 }
@@ -108,10 +133,23 @@ export const App: React.FC = () => {
   const [settingsSubView, setSettingsSubView] = useState<'main' | 'profile' | 'notifications'>(
     () => parseRouteFromLocation().settingsSub
   );
+  const [habitsSubRoute, setHabitsSubRoute] = useState<HabitsSubRoute>(
+    () => parseRouteFromLocation().habitsSub
+  );
   const [profileReturnTab, setProfileReturnTab] = useState<NavTab>('settings');
   const [tabResetNonce, setTabResetNonce] = useState<number>(0);
   const [workoutInitialShortcut, setWorkoutInitialShortcut] = useState<'walking' | null>(null);
-  const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | 'sleep' | 'timeline' | null>(null);
+  const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | 'sleep' | 'timeline' | 'timeline_analytics' | null>(
+    () => {
+      const initial = parseRouteFromLocation();
+      if (initial.tab !== 'habits') return null;
+      if (initial.habitsSub === 'sleep') return 'sleep';
+      if (initial.habitsSub === 'timeline') return 'timeline';
+      if (initial.habitsSub === 'timeline_analytics') return 'timeline_analytics';
+      if (initial.habitsSub === 'daily_hitlist') return 'hitlist';
+      return null;
+    }
+  );
   const [showOnboarding, setShowOnboarding] = useState(false);
 
   // Application Data States
@@ -133,13 +171,22 @@ export const App: React.FC = () => {
     (
       tab: NavTab,
       subView: 'main' | 'profile' | 'notifications' = 'main',
-      options?: { replace?: boolean; returnTab?: NavTab }
+      options?: { replace?: boolean; returnTab?: NavTab; habitsSub?: HabitsSubRoute }
     ) => {
-      if (tab === activeTab && subView === settingsSubView && !options?.replace) {
+      const nextHabitsSub: HabitsSubRoute =
+        tab === 'habits' ? (options?.habitsSub ?? 'main') : 'main';
+
+      if (
+        tab === activeTab &&
+        subView === settingsSubView &&
+        nextHabitsSub === habitsSubRoute &&
+        !options?.replace
+      ) {
         setTabResetNonce((n) => n + 1);
       }
       setActiveTabState(tab);
       setSettingsSubView(subView);
+      setHabitsSubRoute(nextHabitsSub);
       if (options?.returnTab) {
         setProfileReturnTab(options.returnTab);
       } else if (tab === 'settings' && subView === 'main') {
@@ -152,34 +199,51 @@ export const App: React.FC = () => {
       } catch (_) {}
 
       if (typeof window !== 'undefined') {
-        const nextHash = buildHashUrl(tab, subView);
+        const nextHash = buildHashUrl(tab, subView, nextHabitsSub);
         const targetUrl = `${window.location.pathname}${nextHash}`;
         if (window.location.search || window.location.hash !== nextHash) {
           try {
             if (options?.replace) {
-              window.history.replaceState({ tab, subView }, '', targetUrl);
+              window.history.replaceState({ tab, subView, habitsSub: nextHabitsSub }, '', targetUrl);
             } else {
-              window.history.pushState({ tab, subView }, '', targetUrl);
+              window.history.pushState({ tab, subView, habitsSub: nextHabitsSub }, '', targetUrl);
             }
           } catch (_) {}
         }
       }
     },
-    [activeTab, settingsSubView, session?.user?.id]
+    [activeTab, settingsSubView, habitsSubRoute, session?.user?.id]
+  );
+
+  const handleHabitsSubRouteChange = useCallback(
+    (nextSub: HabitsSubRoute) => {
+      setHabitsSubRoute(nextSub);
+      if (typeof window !== 'undefined') {
+        const nextHash = buildHashUrl('habits', 'main', nextSub);
+        const targetUrl = `${window.location.pathname}${nextHash}`;
+        if (window.location.hash !== nextHash) {
+          try {
+            window.history.replaceState({ tab: 'habits', subView: 'main', habitsSub: nextSub }, '', targetUrl);
+          } catch (_) {}
+        }
+      }
+    },
+    []
   );
 
   const handleBottomNavSelect = useCallback(
     (tab: NavTab) => {
       if (tab === activeTab) {
         setSettingsSubView('main');
+        setHabitsSubRoute('main');
         setTabResetNonce((n) => n + 1);
-        const nextHash = buildHashUrl(tab, 'main');
+        const nextHash = buildHashUrl(tab, 'main', 'main');
         try {
-          window.history.replaceState({ tab, subView: 'main' }, '', `${window.location.pathname}${nextHash}`);
+          window.history.replaceState({ tab, subView: 'main', habitsSub: 'main' }, '', `${window.location.pathname}${nextHash}`);
         } catch (_) {}
         return;
       }
-      navigateTo(tab, 'main');
+      navigateTo(tab, 'main', { habitsSub: 'main' });
     },
     [activeTab, navigateTo]
   );
@@ -191,6 +255,14 @@ export const App: React.FC = () => {
       if (parsed.tab) {
         setActiveTabState(parsed.tab);
         setSettingsSubView(parsed.settingsSub);
+        setHabitsSubRoute(parsed.habitsSub);
+        if (parsed.tab === 'habits') {
+          if (parsed.habitsSub === 'sleep') setHabitsInitialShortcut('sleep');
+          else if (parsed.habitsSub === 'timeline') setHabitsInitialShortcut('timeline');
+          else if (parsed.habitsSub === 'timeline_analytics') setHabitsInitialShortcut('timeline_analytics');
+          else if (parsed.habitsSub === 'daily_hitlist') setHabitsInitialShortcut('hitlist');
+          else setHabitsInitialShortcut(null);
+        }
       }
     };
     window.addEventListener('popstate', handlePopOrHash);
@@ -367,9 +439,14 @@ export const App: React.FC = () => {
       }
       setActiveTabState(initialTab);
       setSettingsSubView(fromUrl.settingsSub);
+      setHabitsSubRoute(fromUrl.habitsSub);
+      if (initialTab === 'habits' && fromUrl.habitsSub !== 'main') {
+        if (fromUrl.habitsSub === 'daily_hitlist') setHabitsInitialShortcut('hitlist');
+        else setHabitsInitialShortcut(fromUrl.habitsSub);
+      }
       try {
-        const cleanHash = buildHashUrl(initialTab, fromUrl.settingsSub);
-        window.history.replaceState({ tab: initialTab, subView: fromUrl.settingsSub }, '', `${window.location.pathname}${cleanHash}`);
+        const cleanHash = buildHashUrl(initialTab, fromUrl.settingsSub, fromUrl.habitsSub);
+        window.history.replaceState({ tab: initialTab, subView: fromUrl.settingsSub, habitsSub: fromUrl.habitsSub }, '', `${window.location.pathname}${cleanHash}`);
       } catch (_) {}
     };
 
@@ -578,6 +655,7 @@ export const App: React.FC = () => {
       <div className="fb-app-shell">
         <DesktopSidebar
           activeTab={activeTab}
+          activeHabitsSubRoute={habitsSubRoute}
           onSelectTab={handleBottomNavSelect}
           displayName={profile.display_name || 'FitBee User'}
           email={session.user.email || ''}
@@ -590,11 +668,11 @@ export const App: React.FC = () => {
           }}
           onOpenSleep={() => {
             setHabitsInitialShortcut('sleep');
-            navigateTo('habits', 'main');
+            navigateTo('habits', 'main', { habitsSub: 'sleep' });
           }}
           onOpenTimeline={() => {
             setHabitsInitialShortcut('timeline');
-            navigateTo('habits', 'main');
+            navigateTo('habits', 'main', { habitsSub: 'timeline' });
           }}
         />
         <main key={activeTab} className="fb-main-content fitbee-tab-content">
@@ -657,6 +735,7 @@ export const App: React.FC = () => {
             resetSignal={tabResetNonce}
             initialShortcut={habitsInitialShortcut}
             onConsumeShortcut={() => setHabitsInitialShortcut(null)}
+            onSubRouteChange={handleHabitsSubRouteChange}
           />
         )}
 
