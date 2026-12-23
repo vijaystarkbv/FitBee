@@ -34,7 +34,6 @@ import {
   updateTimelineBlock,
 } from '../../services/timelineService';
 import {
-  buildSilkRibbonClusters,
   getSavedAutoHarmonize,
   getSavedTimelinePaletteId,
   getSleepColorFromCategories,
@@ -917,71 +916,36 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
         );
       })()}
 
-      {/* 24-Hour Hybrid "Luminous Silk" Ribbon */}
+      {/* 24-Hour Crisp Segmented Overview Ribbon (uses dynamic theme/category/entry colors) */}
       {(() => {
         const sleepColor = getSleepColorFromCategories(categories, colorOpts);
         const downtimeCatObj = categories.find((c) => c.system_key === 'downtime' || c.name.toLowerCase() === 'downtime');
         const downtimeColor = resolveColor(downtimeCatObj?.color_token || 'brown', 'downtime');
-
-        const ribbonInputs = dayView.primaryBlocks.map((b) => {
-          const leftPct = Math.max(0, Math.min(100, ((b.displayStartMs - dayStartMs) / 86_400_000) * 100));
-          const endPct = Math.max(leftPct + 0.5, Math.min(100, ((b.displayEndMs - dayStartMs) / 86_400_000) * 100));
-          return {
-            id: b.blockId,
-            startPct: leftPct,
-            endPct,
-            color: resolveBlockColor(b).solid,
-            durationMinutes: Math.max(1, b.durationSeconds / 60),
-          };
-        });
-        const silkClusters = buildSilkRibbonClusters(ribbonInputs);
         const hoveredBlockColor = hoveredSeg ? resolveBlockColor(hoveredSeg).solid : null;
-        const rulerTicks = [
-          { label: '12a', pct: 0 },
-          { label: '3a', pct: 12.5 },
-          { label: '6a', pct: 25 },
-          { label: '9a', pct: 37.5 },
-          { label: '12p', pct: 50 },
-          { label: '3p', pct: 62.5 },
-          { label: '6p', pct: 75 },
-          { label: '9p', pct: 87.5 },
-          { label: '12a', pct: 100 },
-        ];
 
         return (
-          <div className="fb-tl-card" style={{ marginBottom: 18, padding: '12px 18px 14px' }}>
+          <div className="fb-tl-card" style={{ marginBottom: 18, padding: '14px 18px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: 'var(--fb-text-muted)', marginBottom: isToday ? 18 : 6, fontVariantNumeric: 'tabular-nums' }}>
+              {[
+                { label: '12 AM', pct: 0 },
+                { label: '6 AM', pct: 25 },
+                { label: '12 PM', pct: 50 },
+                { label: '6 PM', pct: 75 },
+                { label: '12 AM', pct: 100 },
+              ].map((tick) => {
+                const hidesForNow = nowPct !== null && Math.abs(nowPct - tick.pct) < (isMobileViewport ? 14 : 7);
+                return (
+                  <span key={`${tick.label}-${tick.pct}`} style={{ opacity: hidesForNow ? 0 : 1, transition: 'opacity 140ms ease' }}>
+                    {tick.label}
+                  </span>
+                );
+              })}
+            </div>
             <div className="fb-tl-ribbon-wrap">
-              {nowPct !== null && (
-                <div
-                  className="fb-tl-ribbon-now-pill"
-                  style={{ left: `${Math.max(4, Math.min(96, nowPct))}%` }}
-                  aria-hidden="true"
-                >
-                  Now
-                </div>
-              )}
-
               <div className="fb-tl-ribbon" role="group" aria-label="24-hour day distribution ribbon">
-                {/* Soft OKLCH-blended continuous silk clusters */}
-                <div className={`fb-tl-ribbon-silk-layer ${hoveredSeg ? 'is-dimmed' : ''}`}>
-                  {silkClusters.map((cl) => (
-                    <div
-                      key={cl.clusterKey}
-                      className="fb-tl-ribbon-cluster"
-                      style={{
-                        left: `${cl.leftPct}%`,
-                        width: `${cl.widthPct}%`,
-                        backgroundImage: cl.backgroundImage,
-                      }}
-                    />
-                  ))}
-                </div>
-
-                {/* Invisible timestamp-accurate interactive hit segments */}
                 {dayView.primaryBlocks.map((b) => {
                   const leftPct = Math.max(0, Math.min(100, ((b.displayStartMs - dayStartMs) / 86_400_000) * 100));
-                  const widthPct = Math.max(0.6, Math.min(100 - leftPct, ((b.displayEndMs - b.displayStartMs) / 86_400_000) * 100));
-                  const isFocused = hoveredSeg?.blockId === b.blockId;
+                  const widthPct = Math.max(0.7, Math.min(100 - leftPct, ((b.displayEndMs - b.displayStartMs) / 86_400_000) * 100));
                   const bColor = resolveBlockColor(b).solid;
                   return (
                     <button
@@ -989,7 +953,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                       type="button"
                       title={`${b.title} · ${formatClockTime(b.displayStartMs)} – ${formatClockTime(b.displayEndMs)} (${formatTimelineDuration(b.durationSeconds)})`}
                       aria-label={`${b.title}, ${formatClockTime(b.displayStartMs)} to ${formatClockTime(b.displayEndMs)}`}
-                      className={`fb-tl-ribbon-hit ${isFocused ? 'is-focused' : ''}`}
+                      className="fb-tl-ribbon-seg"
                       onMouseEnter={() => setHoveredSeg(b)}
                       onMouseLeave={() => setHoveredSeg(null)}
                       onFocus={() => setHoveredSeg(b)}
@@ -998,30 +962,17 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                       style={{
                         left: `${leftPct}%`,
                         width: `${widthPct}%`,
-                        background: isFocused ? bColor : 'transparent',
-                        opacity: isFocused ? 1 : 0,
+                        background: bColor,
+                        opacity: b.entryKind === 'downtime' ? 0.78 : 0.94,
                       }}
                     />
                   );
                 })}
               </div>
-
               {nowPct !== null && (
                 <div className="fb-tl-ribbon-now" style={{ left: `${nowPct}%` }} aria-hidden="true" />
               )}
             </div>
-
-            <div className="fb-tl-ribbon-ruler" aria-hidden="true">
-              {rulerTicks.map((tick, idx) => (
-                <span
-                  key={`${tick.label}-${idx}`}
-                  style={{ display: isMobileViewport && idx % 2 === 1 ? 'none' : undefined }}
-                >
-                  {tick.label}
-                </span>
-              ))}
-            </div>
-
             <div className="fb-tl-ribbon-tooltip">
               {hoveredSeg ? (
                 <span style={{ fontWeight: 700, color: 'var(--fb-text)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
@@ -1031,7 +982,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               ) : (
                 <span>
                   {dayView.primaryBlocks.length > 0
-                    ? 'Hover or tap to isolate any block.'
+                    ? 'Tap any block to edit. Colors match each category.'
                     : 'No blocks logged yet — the full 24h ribbon is open.'}
                 </span>
               )}
