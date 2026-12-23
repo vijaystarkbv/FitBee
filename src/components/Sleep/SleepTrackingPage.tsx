@@ -20,6 +20,14 @@ import {
   updateSleepSession,
 } from '../../services/sleepService';
 import { formatDateKey } from '../../services/streakService';
+import { ensureAndFetchCategories } from '../../services/timelineService';
+import {
+  getSavedAutoHarmonize,
+  getSavedTimelinePaletteId,
+  getSleepColorFromCategories,
+  TIMELINE_THEME_EVENT,
+} from '../../services/timelineColorService';
+import { useTheme } from '../../services/themeService';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { useClock } from '../../hooks/useClock';
 import { PortalModal } from '../common/PortalModal';
@@ -73,6 +81,39 @@ function formatShortMonthDay(dateStr: string): string {
 
 export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, onBack }) => {
   const { now: currentDate, todayKey } = useClock();
+  const { resolvedTheme } = useTheme();
+  const themeMode: 'dark' | 'light' = resolvedTheme === 'light' ? 'light' : 'dark';
+  const [sleepAccent, setSleepAccent] = useState<{ solid: string; soft: string }>(() =>
+    getSleepColorFromCategories([], {
+      themeMode,
+      paletteId: getSavedTimelinePaletteId(profile?.id),
+      autoHarmonize: getSavedAutoHarmonize(profile?.id),
+    })
+  );
+
+  const loadSleepCategoryColor = useCallback(async () => {
+    if (!profile?.id) return;
+    try {
+      const cats = await ensureAndFetchCategories(profile.id);
+      const col = getSleepColorFromCategories(cats, {
+        themeMode,
+        paletteId: getSavedTimelinePaletteId(profile.id),
+        autoHarmonize: getSavedAutoHarmonize(profile.id),
+      });
+      setSleepAccent({ solid: col.solid, soft: col.soft });
+    } catch (_) {}
+  }, [profile?.id, themeMode]);
+
+  useEffect(() => {
+    loadSleepCategoryColor();
+    const onSync = () => loadSleepCategoryColor();
+    window.addEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, onSync);
+    window.addEventListener(TIMELINE_THEME_EVENT, onSync);
+    return () => {
+      window.removeEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, onSync);
+      window.removeEventListener(TIMELINE_THEME_EVENT, onSync);
+    };
+  }, [loadSleepCategoryColor]);
 
   const [viewMonthDate, setViewMonthDate] = useState<Date>(
     () => new Date(currentDate.getFullYear(), currentDate.getMonth(), 1)
@@ -824,8 +865,8 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                               width: 30,
                               height: 30,
                               borderRadius: 9,
-                              background: isNight ? 'var(--fb-info-soft)' : 'var(--fb-accent-soft)',
-                              color: isNight ? 'var(--fb-info-text)' : 'var(--fb-accent-text)',
+                              background: isNight ? sleepAccent.soft : 'var(--fb-accent-soft)',
+                              color: isNight ? sleepAccent.solid : 'var(--fb-accent-text)',
                               display: 'inline-flex',
                               alignItems: 'center',
                               justifyContent: 'center',
@@ -1116,7 +1157,13 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                 )}
               </div>
 
-              <div className="fb-sleep-span-bar" aria-hidden="true" />
+              <div
+                className="fb-sleep-span-bar"
+                style={{
+                  background: `linear-gradient(90deg, ${sleepAccent.solid} 0%, ${sleepAccent.solid}AA 55%, var(--fb-accent) 100%)`,
+                }}
+                aria-hidden="true"
+              />
 
               <div className="fb-sleep-time-grid">
                 <div className="fb-sleep-time-col">

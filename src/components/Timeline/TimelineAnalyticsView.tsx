@@ -5,9 +5,16 @@ import {
   fetchTimelineRangeData,
   formatTimelineDuration,
   getDayLocalBounds,
-  resolveCategoryColorVar,
   TimelineDayView,
 } from '../../services/timelineService';
+import {
+  getSavedAutoHarmonize,
+  getSavedTimelinePaletteId,
+  resolveTimelineColor,
+  TIMELINE_THEME_EVENT,
+  TimelinePaletteId,
+} from '../../services/timelineColorService';
+import { useTheme } from '../../services/themeService';
 import { formatDateKey } from '../../services/streakService';
 import { useClock } from '../../hooks/useClock';
 import { ChevronLeftIcon, ClockIcon, HourglassIcon, MoonIcon, TargetIcon } from '../Habits/icons/HabitsIcons';
@@ -23,8 +30,11 @@ interface TimelineAnalyticsViewProps {
 type RangeMode = '1d' | '7d' | '30d';
 type LensMode = 'full_24h' | 'waking' | 'logged_only';
 
-const SLEEP_COLOR = '#6366F1'; // Indigo
-const DOWNTIME_COLOR = '#A16207'; // Brown
+type ColorResolveOpts = {
+  themeMode: 'dark' | 'light';
+  paletteId: TimelinePaletteId;
+  autoHarmonize: boolean;
+};
 
 function buildDateKeys(endDateStr: string, count: number): string[] {
   const [y, m, d] = endDateStr.split('-').map(Number);
@@ -64,7 +74,11 @@ interface DayPartBucket {
   totalSeconds: number;
 }
 
-function computeDayPartsByCategory(dayView: TimelineDayView, includeSleep: boolean): DayPartBucket[] {
+function computeDayPartsByCategory(
+  dayView: TimelineDayView,
+  includeSleep: boolean,
+  colorOpts: ColorResolveOpts
+): DayPartBucket[] {
   const { startMs: dayStartMs } = getDayLocalBounds(dayView.dateStr);
   const defs = [
     { id: 'night', label: 'Night', rangeLabel: '12 AM – 6 AM', startH: 0, endH: 6 },
@@ -85,11 +99,8 @@ function computeDayPartsByCategory(dayView: TimelineDayView, includeSleep: boole
       const oEnd = Math.min(bEnd, blk.displayEndMs);
       if (oEnd <= oStart) continue;
       const overlapSec = Math.round((oEnd - oStart) / 1000);
-      const color = isSleep
-        ? SLEEP_COLOR
-        : blk.entryKind === 'downtime'
-        ? DOWNTIME_COLOR
-        : resolveCategoryColorVar(blk.colorToken, blk.categoryName).solid;
+      // Analytics always rolls up by Category color (ignoring per-entry overrides for coherent legends)
+      const color = resolveTimelineColor(blk.colorToken, blk.categoryName, colorOpts).solid;
 
       const existing = byCat.get(blk.categoryName);
       if (existing) {
@@ -116,16 +127,16 @@ function computeDayPartsByCategory(dayView: TimelineDayView, includeSleep: boole
   });
 }
 
-function getDayCategorySegments(dayView: TimelineDayView, includeSleep: boolean): StackedSeg[] {
+function getDayCategorySegments(
+  dayView: TimelineDayView,
+  includeSleep: boolean,
+  colorOpts: ColorResolveOpts
+): StackedSeg[] {
   const byCat = new Map<string, StackedSeg>();
   for (const blk of dayView.primaryBlocks) {
     const isSleep = blk.source === 'sleep' || blk.categoryName.toLowerCase() === 'sleep';
     if (isSleep && !includeSleep) continue;
-    const color = isSleep
-      ? SLEEP_COLOR
-      : blk.entryKind === 'downtime'
-      ? DOWNTIME_COLOR
-      : resolveCategoryColorVar(blk.colorToken, blk.categoryName).solid;
+    const color = resolveTimelineColor(blk.colorToken, blk.categoryName, colorOpts).solid;
     const existing = byCat.get(blk.categoryName);
     if (existing) {
       existing.seconds += blk.durationSeconds;
@@ -153,6 +164,29 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
   onSelectDate,
 }) => {
   const { todayKey } = useClock();
+  const { resolvedTheme } = useTheme();
+  const themeMode: 'dark' | 'light' = resolvedTheme === 'light' ? 'light' : 'dark';
+  const [paletteId, setPaletteId] = useState<TimelinePaletteId>(() => getSavedTimelinePaletteId(profile?.id));
+  const [autoHarmonize, setAutoHarmonize] = useState<boolean>(() => getSavedAutoHarmonize(profile?.id));
+
+  useEffect(() => {
+    setPaletteId(getSavedTimelinePaletteId(profile?.id));
+    setAutoHarmonize(getSavedAutoHarmonize(profile?.id));
+  }, [profile?.id]);
+
+  useEffect(() => {
+    const onTheme = () => {
+      setPaletteId(getSavedTimelinePaletteId(profile?.id));
+      setAutoHarmonize(getSavedAutoHarmonize(profile?.id));
+    };
+    window.addEventListener(TIMELINE_THEME_EVENT, onTheme);
+    return () => window.removeEventListener(TIMELINE_THEME_EVENT, onTheme);
+  }, [profile?.id]);
+
+  const colorOpts = useMemo<ColorResolveOpts>(
+    () => ({ themeMode, paletteId, autoHarmonize }),
+    [themeMode, paletteId, autoHarmonize]
+  );
 
   const [rangeMode, setRangeMode] = useState<RangeMode>('7d');
   const [lensMode, setLensMode] = useState<LensMode>('waking');
@@ -236,13 +270,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
       backgroundTotal += v.totals.backgroundConcurrentSeconds;
 
       for (const c of v.totals.categoryBreakdown) {
-        const isSleep = c.name.toLowerCase() === 'sleep';
-        const isDowntime = c.name.toLowerCase() === 'downtime';
-        const color = isSleep
-          ? SLEEP_COLOR
-          : isDowntime
-          ? DOWNTIME_COLOR
-          : resolveCategoryColorVar(c.colorToken, c.name).solid;
+        const color = resolveTimelineColor(c.colorToken, c.name, colorOpts).solid;
         if (!byCat.has(c.name)) {
           byCat.set(c.name, {
             name: c.name,
@@ -282,6 +310,13 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
 
     const maxRowSec = Math.max(1, ...rows.map((r) => r.dedicated));
 
+    const sleepCatRow = byCat.get('Sleep');
+    const downtimeCatRow = byCat.get('Downtime');
+    const sleepColor =
+      sleepCatRow?.color || resolveTimelineColor('indigo', 'sleep', colorOpts).solid;
+    const downtimeColor =
+      downtimeCatRow?.color || resolveTimelineColor('brown', 'downtime', colorOpts).solid;
+
     return {
       trackedCount,
       avgDenomDays,
@@ -297,14 +332,16 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
       lensDenominator,
       maxRowSec,
       rows,
+      sleepColor,
+      downtimeColor,
     };
-  }, [dayViews, lensMode, includeSleep, dayCount]);
+  }, [dayViews, lensMode, includeSleep, dayCount, colorOpts]);
 
   // Day-part breakdown for single-day ("Today") view — colored by actual category!
   const todayDayParts = useMemo(() => {
     if (rangeMode !== '1d' || dayViews.length === 0) return [];
-    return computeDayPartsByCategory(dayViews[0], includeSleep);
-  }, [rangeMode, dayViews, includeSleep]);
+    return computeDayPartsByCategory(dayViews[0], includeSleep, colorOpts);
+  }, [rangeMode, dayViews, includeSleep, colorOpts]);
 
   // Dynamic Y-axis scaling
   const chartAxisMaxHrs = useMemo(() => {
@@ -587,7 +624,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                     const x = cx - barW / 2;
                     const chartH = 152;
                     const axisSec = chartAxisMaxHrs * 3600;
-                    const segs = getDayCategorySegments(v, includeSleep);
+                    const segs = getDayCategorySegments(v, includeSleep, colorOpts);
 
                     let cursorY = 172;
                     const rects = segs.map((seg) => {
@@ -701,7 +738,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                   {coverageStrip.sleepPct > 0 && (
                     <div
                       title={`Sleep ${formatSharePct(aggregated.sleepClock, aggregated.lensDenominator)}`}
-                      style={{ width: `${coverageStrip.sleepPct}%`, background: SLEEP_COLOR }}
+                      style={{ width: `${coverageStrip.sleepPct}%`, background: aggregated.sleepColor }}
                     />
                   )}
                   {coverageStrip.activePct > 0 && (
@@ -713,7 +750,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                   {coverageStrip.downPct > 0 && (
                     <div
                       title={`Downtime ${formatSharePct(aggregated.downtimePrimary, aggregated.lensDenominator)}`}
-                      style={{ width: `${coverageStrip.downPct}%`, background: DOWNTIME_COLOR }}
+                      style={{ width: `${coverageStrip.downPct}%`, background: aggregated.downtimeColor }}
                     />
                   )}
                 </div>
