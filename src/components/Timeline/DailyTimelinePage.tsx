@@ -32,6 +32,7 @@ import {
   resumeActiveTimelineSession,
   startActiveTimelineSession,
   stopActiveTimelineSession,
+  updateCategoryColor,
   updateTimelineBlock,
 } from '../../services/timelineService';
 import { formatDateKey } from '../../services/streakService';
@@ -63,6 +64,7 @@ interface DailyTimelinePageProps {
   profile: Profile;
   onBack: () => void;
   onOpenAnalytics?: () => void;
+  onOpenSleep?: () => void;
   initialViewMode?: 'day' | 'analytics';
   onViewModeChange?: (mode: 'day' | 'analytics') => void;
 }
@@ -90,6 +92,7 @@ function parseDateKeyLocal(dateStr: string): Date {
 export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
   profile,
   onBack,
+  onOpenSleep,
   initialViewMode = 'day',
   onViewModeChange,
 }) => {
@@ -157,18 +160,21 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
     setShowAnalyticsState(initialViewMode === 'analytics');
   }, [initialViewMode]);
   const [newCatName, setNewCatName] = useState('');
-  const [newCatColor, setNewCatColor] = useState('accent');
+  const [newCatColor, setNewCatColor] = useState('purple');
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
   const [newPresetName, setNewPresetName] = useState('');
   const [newPresetCatId, setNewPresetCatId] = useState('');
   const [newPresetMin, setNewPresetMin] = useState('');
+  const [showAddNotes, setShowAddNotes] = useState(false);
+  const [addDateStr, setAddDateStr] = useState<string>(todayKey);
   const [hoveredSeg, setHoveredSeg] = useState<ProjectedTimelineBlock | null>(null);
   const [isMobileViewport, setIsMobileViewport] = useState<boolean>(
-    () => (typeof window !== 'undefined' ? window.innerWidth <= 520 : false)
+    () => (typeof window !== 'undefined' ? window.innerWidth < 640 : false)
   );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const onResize = () => setIsMobileViewport(window.innerWidth <= 520);
+    const onResize = () => setIsMobileViewport(window.innerWidth < 640);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -282,39 +288,71 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
     setAddMode(opts.mode || 'manual');
     setAddKind(opts.kind || 'activity');
     setAddTitle(opts.kind === 'downtime' ? 'Downtime' : '');
-    setAddCategoryId(defaultCat?.id || '');
+    setAddCategoryId(opts.mode === 'timer' ? '' : (defaultCat?.id || ''));
     setAddPresetId('');
     setAddLayer('primary');
+    setAddDateStr(formatDateKey(new Date(sMs)));
     setAddStart(toLocalDateTimeInput(sMs));
     setAddEnd(toLocalDateTimeInput(eMs));
     setAddCountdownMin(30);
     setAddNotes('');
+    setShowAddNotes(false);
     setErrorMsg(null);
     setShowAddModal(true);
   };
 
-  // Method D: Capture-First 1-tap Quick Stopwatch (no upfront picking!)
-  const handleQuickStopwatch = async () => {
-    if (!profile?.id) return;
-    try {
-      const { autoStoppedTitle } = await startActiveTimelineSession(profile.id, {
-        category_id: null,
-        title: null,
-        entry_kind: 'activity',
-        layer: 'primary',
-        recording_method: 'stopwatch',
-        autoStopExistingPrimary: true,
-      });
-      if (autoStoppedTitle) {
-        showToast(`Stopped "${autoStoppedTitle}" and started Quick Stopwatch.`);
-      } else {
-        showToast('Quick Stopwatch started — categorize when you stop.');
-      }
-      await loadAll();
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Could not start Quick Stopwatch.');
+  // Activity-only categories for Log Activity (Sleep lives cleanly in Sleep Tracking)
+  const activityCategories = useMemo(
+    () => categories.filter((c) => c.system_key !== 'sleep' && c.name.toLowerCase() !== 'sleep'),
+    [categories]
+  );
+
+  const extractHHMM = (dtLocal: string): string => {
+    const idx = dtLocal.indexOf('T');
+    return idx >= 0 ? dtLocal.slice(idx + 1, idx + 6) : '09:00';
+  };
+
+  const applyWhenDateChange = (nextDateStr: string) => {
+    setAddDateStr(nextDateStr);
+    const sTime = extractHHMM(addStart);
+    const eTime = extractHHMM(addEnd);
+    const [y, m, d] = nextDateStr.split('-').map(Number);
+    const [sh, sm] = sTime.split(':').map(Number);
+    const [eh, em] = eTime.split(':').map(Number);
+    const sDt = new Date(y, (m || 1) - 1, d || 1, sh || 0, sm || 0);
+    const eDt = new Date(y, (m || 1) - 1, d || 1, eh || 0, em || 0);
+    if (eDt.getTime() <= sDt.getTime()) {
+      eDt.setDate(eDt.getDate() + 1);
+    }
+    setAddStart(toLocalDateTimeInput(sDt));
+    setAddEnd(toLocalDateTimeInput(eDt));
+  };
+
+  const applyWhenTimeChange = (which: 'start' | 'end', hhmm: string) => {
+    const [hh, mm] = hhmm.split(':').map(Number);
+    if (!Number.isFinite(hh) || !Number.isFinite(mm)) return;
+    const [y, m, d] = addDateStr.split('-').map(Number);
+    if (which === 'start') {
+      const sDt = new Date(y, (m || 1) - 1, d || 1, hh, mm);
+      const prevEnd = addEnd ? new Date(addEnd) : new Date(sDt.getTime() + 30 * 60 * 1000);
+      const eDt = new Date(y, (m || 1) - 1, d || 1, prevEnd.getHours(), prevEnd.getMinutes());
+      if (eDt.getTime() <= sDt.getTime()) eDt.setDate(eDt.getDate() + 1);
+      setAddStart(toLocalDateTimeInput(sDt));
+      setAddEnd(toLocalDateTimeInput(eDt));
+    } else {
+      const sDt = addStart ? new Date(addStart) : new Date(y, (m || 1) - 1, d || 1, 9, 0);
+      const eDt = new Date(y, (m || 1) - 1, d || 1, hh, mm);
+      if (eDt.getTime() <= sDt.getTime()) eDt.setDate(eDt.getDate() + 1);
+      setAddEnd(toLocalDateTimeInput(eDt));
     }
   };
+
+  const isOvernightSpan = useMemo(() => {
+    if (!addStart || !addEnd) return false;
+    return formatDateKey(new Date(addStart)) !== formatDateKey(new Date(addEnd));
+  }, [addStart, addEnd]);
+
+  const titleLooksLikeSleep = /\b(sleep|nap|bedtime|slumber)\b/i.test(addTitle);
 
   // Quick 1-tap Downtime fill for an Unknown gap
   const handleQuickDowntimeGap = async (startMs: number, endMs: number) => {
@@ -344,7 +382,13 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
     setSaving(true);
     setErrorMsg(null);
     const chosenCat = categories.find((c) => c.id === addCategoryId);
-    const finalTitle = addTitle.trim() || (addKind === 'downtime' ? 'Downtime' : chosenCat?.name || 'Activity');
+    const finalTitle =
+      addTitle.trim() ||
+      (addMode === 'timer' && !chosenCat
+        ? 'Unclassified Activity'
+        : addKind === 'downtime'
+        ? 'Downtime'
+        : chosenCat?.name || 'Activity');
 
     try {
       if (addMode === 'manual') {
@@ -575,7 +619,11 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
             <span>Analytics</span>
           </button>
 
-          <button type="button" className="fb-ghost-pill-btn" onClick={handleQuickStopwatch}>
+          <button
+            type="button"
+            className="fb-ghost-pill-btn"
+            onClick={() => openAddModalWithDefaults({ mode: 'timer' })}
+          >
             <StopwatchIcon size={14} />
             <span>Start Timer</span>
           </button>
@@ -742,71 +790,90 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
         );
       })}
 
-      {/* 4 Icon-Accented Summary KPIs (separating Active Time from Sleep) */}
-      <div className="fb-kpi-strip" style={{ marginBottom: 14 }}>
-        <div className="fb-kpi-tile">
-          <div className="fb-tl-kpi-head">
-            <div className="fb-kpi-label">Active Time</div>
-            <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)' }}>
-              <ClockIcon size={13} />
-            </span>
+      {/* 4 Icon-Accented Summary KPIs (accurate waking vs 24h denominator) */}
+      {(() => {
+        const hasSleep = dayView.totals.sleepClockSeconds > 0;
+        const activeDenom = hasSleep
+          ? Math.max(1, dayLengthSec - dayView.totals.sleepClockSeconds)
+          : dayLengthSec;
+        const activePct = Math.round((activeNonSleepSeconds / activeDenom) * 100);
+        const activeDenomLabel = hasSleep ? 'of waking day' : 'of 24h day';
+        return (
+          <div className="fb-kpi-strip" style={{ marginBottom: 14 }}>
+            <div className="fb-kpi-tile">
+              <div className="fb-tl-kpi-head">
+                <div className="fb-kpi-label">Active Time</div>
+                <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)' }}>
+                  <ClockIcon size={13} />
+                </span>
+              </div>
+              <div className="fb-kpi-value">{formatTimelineDuration(activeNonSleepSeconds)}</div>
+              <div className="fb-kpi-sub">
+                {activePct}% {activeDenomLabel}
+              </div>
+            </div>
+            <div className="fb-kpi-tile">
+              <div className="fb-tl-kpi-head">
+                <div className="fb-kpi-label">Sleep &amp; Downtime</div>
+                <span className="fb-tl-kpi-icon" style={{ background: 'rgba(99, 102, 241, 0.18)', color: 'var(--fb-text)' }}>
+                  <MoonIcon size={13} />
+                </span>
+              </div>
+              <div className="fb-kpi-value">
+                {formatTimelineDuration(dayView.totals.sleepClockSeconds + dayView.totals.downtimePrimarySeconds)}
+              </div>
+              <div className="fb-kpi-sub">
+                {formatTimelineDuration(dayView.totals.sleepClockSeconds)} sleep ·{' '}
+                {formatTimelineDuration(dayView.totals.downtimePrimarySeconds)} downtime
+              </div>
+            </div>
+            <div className="fb-kpi-tile">
+              <div className="fb-tl-kpi-head">
+                <div className="fb-kpi-label">Untracked Gap</div>
+                <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-surface-subtle)', color: 'var(--fb-text-muted)' }}>
+                  <HourglassIcon size={13} />
+                </span>
+              </div>
+              <div className="fb-kpi-value">{formatTimelineDuration(dayView.totals.unknownSeconds)}</div>
+              <div className="fb-kpi-sub">
+                {Math.round((dayView.totals.unknownSeconds / activeDenom) * 100)}% {activeDenomLabel}
+              </div>
+            </div>
+            <div className="fb-kpi-tile">
+              <div className="fb-tl-kpi-head">
+                <div className="fb-kpi-label">Hitlist Focus</div>
+                <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-success-bg)', color: 'var(--fb-success-text)' }}>
+                  <TargetIcon size={13} />
+                </span>
+              </div>
+              <div className="fb-kpi-value">{formatTimelineDuration(dayView.totals.hitlistClockSeconds)}</div>
+              <div className="fb-kpi-sub">
+                {dayView.totals.backgroundConcurrentSeconds > 0
+                  ? `+${formatTimelineDuration(dayView.totals.backgroundConcurrentSeconds)} background`
+                  : 'Synced from Hitlist'}
+              </div>
+            </div>
           </div>
-          <div className="fb-kpi-value">{formatTimelineDuration(activeNonSleepSeconds)}</div>
-          <div className="fb-kpi-sub">
-            {Math.round((activeNonSleepSeconds / dayLengthSec) * 100)}% of day (excl. sleep)
-          </div>
-        </div>
-        <div className="fb-kpi-tile">
-          <div className="fb-tl-kpi-head">
-            <div className="fb-kpi-label">Sleep &amp; Downtime</div>
-            <span className="fb-tl-kpi-icon" style={{ background: 'rgba(108, 122, 224, 0.17)', color: 'var(--fb-text)' }}>
-              <MoonIcon size={13} />
-            </span>
-          </div>
-          <div className="fb-kpi-value">
-            {formatTimelineDuration(dayView.totals.sleepClockSeconds + dayView.totals.downtimePrimarySeconds)}
-          </div>
-          <div className="fb-kpi-sub">
-            {formatTimelineDuration(dayView.totals.sleepClockSeconds)} sleep ·{' '}
-            {formatTimelineDuration(dayView.totals.downtimePrimarySeconds)} downtime
-          </div>
-        </div>
-        <div className="fb-kpi-tile">
-          <div className="fb-tl-kpi-head">
-            <div className="fb-kpi-label">Untracked Gap</div>
-            <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-surface-subtle)', color: 'var(--fb-text-muted)' }}>
-              <HourglassIcon size={13} />
-            </span>
-          </div>
-          <div className="fb-kpi-value">{formatTimelineDuration(dayView.totals.unknownSeconds)}</div>
-          <div className="fb-kpi-sub">
-            {Math.round((dayView.totals.unknownSeconds / dayLengthSec) * 100)}% open canvas
-          </div>
-        </div>
-        <div className="fb-kpi-tile">
-          <div className="fb-tl-kpi-head">
-            <div className="fb-kpi-label">Hitlist Focus</div>
-            <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-success-bg)', color: 'var(--fb-success-text)' }}>
-              <TargetIcon size={13} />
-            </span>
-          </div>
-          <div className="fb-kpi-value">{formatTimelineDuration(dayView.totals.hitlistClockSeconds)}</div>
-          <div className="fb-kpi-sub">
-            {dayView.totals.backgroundConcurrentSeconds > 0
-              ? `+${formatTimelineDuration(dayView.totals.backgroundConcurrentSeconds)} background`
-              : 'Synced from Hitlist'}
-          </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* 24-Hour Interactive Overview Ribbon */}
       <div className="fb-tl-card" style={{ marginBottom: 18, padding: '14px 18px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: 'var(--fb-text-muted)', marginBottom: isToday ? 16 : 6, fontVariantNumeric: 'tabular-nums' }}>
-          <span>12 AM</span>
-          <span>6 AM</span>
-          <span>12 PM</span>
-          <span>6 PM</span>
-          <span>12 AM</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, fontWeight: 700, color: 'var(--fb-text-muted)', marginBottom: isToday ? 18 : 6, fontVariantNumeric: 'tabular-nums' }}>
+          {[
+            { label: '12 AM', pct: 0 },
+            { label: '6 AM', pct: 25 },
+            { label: '12 PM', pct: 50 },
+            { label: '6 PM', pct: 75 },
+            { label: '12 AM', pct: 100 },
+          ].map((tick) => {
+            const hidesForNow = nowPct !== null && Math.abs(nowPct - tick.pct) < (isMobileViewport ? 14 : 7);
+            return (
+              <span key={`${tick.label}-${tick.pct}`} style={{ opacity: hidesForNow ? 0 : 1, transition: 'opacity 140ms ease' }}>
+                {tick.label}
+              </span>
+            );
+          })}
         </div>
         <div className="fb-tl-ribbon-wrap">
           <div className="fb-tl-ribbon" role="group" aria-label="24-hour day distribution ribbon">
@@ -829,8 +896,8 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                   style={{
                     left: `${leftPct}%`,
                     width: `${widthPct}%`,
-                    background: b.entryKind === 'downtime' ? '#7C8A82' : colors.solid,
-                    opacity: b.entryKind === 'downtime' ? 0.6 : 0.94,
+                    background: b.entryKind === 'downtime' ? '#A16207' : colors.solid,
+                    opacity: b.entryKind === 'downtime' ? 0.65 : 0.94,
                   }}
                 />
               );
@@ -848,21 +915,17 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
           ) : (
             <span>
               {dayView.primaryBlocks.length > 0
-                ? 'Tap any colored block to inspect or edit it below.'
+                ? 'Tap any block to edit. Colors match each category.'
                 : 'No blocks logged yet — the full 24h ribbon is open.'}
             </span>
           )}
           <div style={{ display: 'flex', gap: 10, fontSize: 11 }}>
             <span className="fb-dot-legend">
-              <span className="fb-dot" style={{ background: 'var(--fb-accent)' }} />
-              Activity
-            </span>
-            <span className="fb-dot-legend">
-              <span className="fb-dot" style={{ background: '#6C7AE0' }} />
+              <span className="fb-dot" style={{ background: '#6366F1' }} />
               Sleep
             </span>
             <span className="fb-dot-legend">
-              <span className="fb-dot" style={{ background: '#7C8A82' }} />
+              <span className="fb-dot" style={{ background: '#A16207' }} />
               Downtime
             </span>
           </div>
@@ -897,22 +960,9 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                 {selectedDateLabel}
               </h2>
             </div>
-            <div style={{ display: 'flex', gap: 6 }}>
-              <button
-                type="button"
-                className="fb-tl-gap-btn"
-                onClick={() => openAddModalWithDefaults({ mode: 'timer' })}
-              >
-                + Activity Timer
-              </button>
-              <button
-                type="button"
-                className="fb-tl-gap-btn"
-                onClick={() => openAddModalWithDefaults({ mode: 'countdown' })}
-              >
-                + Countdown
-              </button>
-            </div>
+            <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--fb-text-muted)' }}>
+              {dayView.primaryBlocks.length} {dayView.primaryBlocks.length === 1 ? 'block' : 'blocks'}
+            </span>
           </div>
 
           {loading && chronologicalItems.length === 0 ? (
@@ -1058,7 +1108,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               </div>
               <div className="fb-tl-stream">
                 {dayView.backgroundBlocks.map((b) => {
-                  const colors = resolveCategoryColorVar(b.colorToken);
+                  const colors = resolveCategoryColorVar(b.colorToken, b.categoryName);
                   return (
                     <button
                       key={b.blockId}
@@ -1223,86 +1273,41 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                 </p>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {dayView.totals.categoryBreakdown.map((row) => {
-                    const colors = resolveCategoryColorVar(row.colorToken, row.name);
-                    const total = row.dedicatedSeconds + row.concurrentSeconds;
-                    const pct = Math.min(100, Math.round((row.dedicatedSeconds / 86400) * 100));
-                    return (
-                      <div key={row.key}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
-                          <span style={{ fontWeight: 700, color: 'var(--fb-text)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                            <span style={{ width: 8, height: 8, borderRadius: 2, background: colors.solid }} />
-                            {row.name}
-                          </span>
-                          <span style={{ color: 'var(--fb-text-secondary)', fontWeight: 700 }}>
-                            {formatTimelineDuration(total)}
-                            {row.concurrentSeconds > 0 && ` (${formatTimelineDuration(row.concurrentSeconds)} bg)`}
-                          </span>
-                        </div>
-                        <div className="fb-progress-track">
-                          <div className="fb-progress-fill" style={{ width: `${Math.max(2, pct)}%`, background: colors.solid }} />
-                        </div>
-                      </div>
+                  {(() => {
+                    const maxCatSec = Math.max(
+                      1,
+                      ...dayView.totals.categoryBreakdown.map((r) => r.dedicatedSeconds + r.concurrentSeconds)
                     );
-                  })}
-                </div>
-              )}
-
-              {/* Open Gaps Quick-Fill */}
-              {dayView.gaps.length > 0 && dayView.primaryBlocks.length > 0 && (
-                <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--fb-border)' }}>
-                  <p className="fb-analysis-eyebrow" style={{ marginBottom: 8 }}>Open Gaps Quick-Fill</p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {dayView.gaps.slice(0, 2).map((g) => (
-                      <div
-                        key={`qf-${g.startMs}`}
-                        style={{
-                          padding: '9px 11px',
-                          borderRadius: 11,
-                          background: 'var(--fb-surface-2)',
-                          border: '1px solid var(--fb-border)',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 6,
-                          fontSize: 12,
-                        }}
-                      >
-                        <div style={{ fontWeight: 700, color: 'var(--fb-text)', fontVariantNumeric: 'tabular-nums' }}>
-                          {formatClockTime(g.startMs)} – {formatClockTime(g.endMs)} ({formatTimelineDuration(g.durationSeconds)})
+                    return dayView.totals.categoryBreakdown.map((row) => {
+                      const colors = resolveCategoryColorVar(row.colorToken, row.name);
+                      const total = row.dedicatedSeconds + row.concurrentSeconds;
+                      const barPct = Math.max(4, Math.round((total / maxCatSec) * 100));
+                      return (
+                        <div key={row.key}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, fontVariantNumeric: 'tabular-nums' }}>
+                            <span style={{ fontWeight: 700, color: 'var(--fb-text)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                              <span style={{ width: 9, height: 9, borderRadius: 3, background: colors.solid }} />
+                              {row.name}
+                            </span>
+                            <span style={{ color: 'var(--fb-text-secondary)', fontWeight: 700 }}>
+                              {formatTimelineDuration(total)}
+                              {row.concurrentSeconds > 0 && ` (${formatTimelineDuration(row.concurrentSeconds)} bg)`}
+                            </span>
+                          </div>
+                          <div className="fb-progress-track">
+                            <div className="fb-progress-fill" style={{ width: `${barPct}%`, background: colors.solid }} />
+                          </div>
                         </div>
-                        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            className="fb-tl-gap-btn"
-                            onClick={() => handleQuickDowntimeGap(g.startMs, g.endMs)}
-                          >
-                            Downtime
-                          </button>
-                          <button
-                            type="button"
-                            className="fb-tl-gap-btn"
-                            onClick={() =>
-                              openAddModalWithDefaults({
-                                mode: 'manual',
-                                kind: 'activity',
-                                startMs: g.startMs,
-                                endMs: g.endMs,
-                              })
-                            }
-                          >
-                            + Log Activity
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                      );
+                    });
+                  })()}
                 </div>
               )}
 
               {/* Quick Preset Launchers */}
               {presets.length > 0 && (
                 <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--fb-border)' }}>
-                  <p className="fb-analysis-eyebrow" style={{ marginBottom: 8 }}>Reusable Presets</p>
+                  <p className="fb-analysis-eyebrow" style={{ marginBottom: 8 }}>1-Tap Presets</p>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                     {presets.map((p) => (
                       <button
@@ -1331,7 +1336,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
         </aside>
       </div>
 
-      {/* Add Activity / Start Timer / Countdown Modal (portaled above mobile bottom nav) */}
+      {/* Redesigned Log Activity / Unified Timer Composer (520px desktop / flush 100vw mobile sheet) */}
       {showAddModal && (
         <PortalModal
           onClose={() => setShowAddModal(false)}
@@ -1339,32 +1344,27 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
           align={isMobileViewport ? 'bottom' : 'center'}
         >
           <form className="fb-tl-modal" onSubmit={handleSubmitAdd}>
+            <div className="fb-sheet-handle" aria-hidden="true" />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 id="tl-add-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--fb-text)' }}>
-                {addMode === 'manual' ? 'Log Activity' : addMode === 'countdown' ? 'Start Countdown' : 'Start Stopwatch'}
+              <h2 id="tl-add-modal-title" style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--fb-text)' }}>
+                {addMode === 'manual' ? 'Log Activity' : addMode === 'countdown' ? 'Start Countdown' : 'Start Timer'}
               </h2>
               <button
                 type="button"
+                className="fb-sheet-close-btn"
                 onClick={() => setShowAddModal(false)}
                 aria-label="Close activity dialog"
-                style={{
-                  border: '1px solid var(--fb-border)',
-                  background: 'var(--fb-surface-2)',
-                  color: 'var(--fb-text-secondary)',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  padding: '5px 10px',
-                  borderRadius: 9,
-                  cursor: 'pointer',
-                }}
               >
-                Close
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
 
             <div className="fb-segmented-pills" style={{ width: '100%', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
               {[
-                { id: 'manual' as const, label: 'Log Past' },
+                { id: 'manual' as const, label: 'Log Time' },
                 { id: 'timer' as const, label: 'Stopwatch' },
                 { id: 'countdown' as const, label: 'Countdown' },
               ].map((m) => (
@@ -1373,12 +1373,46 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                   type="button"
                   className={`fb-segmented-pill ${addMode === m.id ? 'is-active' : ''}`}
                   onClick={() => setAddMode(m.id)}
-                  style={{ width: '100%', textAlign: 'center' }}
+                  style={{ width: '100%', textAlign: 'center', minHeight: 34 }}
                 >
                   {m.label}
                 </button>
               ))}
             </div>
+
+            {/* 1-Tap Presets Strip */}
+            {presets.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {presets.map((p) => {
+                  const pCat = categories.find((c) => c.id === p.category_id);
+                  const col = resolveCategoryColorVar(pCat?.color_token, pCat?.name);
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={`fb-tl-chip-btn ${addPresetId === p.id ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setAddPresetId(p.id);
+                        setAddTitle(p.name);
+                        setAddCategoryId(p.category_id || '');
+                        setAddLayer(p.default_layer);
+                        if (p.default_duration_seconds) {
+                          if (addMode === 'countdown') {
+                            setAddCountdownMin(Math.max(1, Math.round(p.default_duration_seconds / 60)));
+                          } else if (addMode === 'manual') {
+                            applyQuickManualDuration(Math.round(p.default_duration_seconds / 60));
+                          }
+                        }
+                      }}
+                    >
+                      <span style={{ width: 7, height: 7, borderRadius: '50%', background: col.solid }} />
+                      {p.name}
+                      {p.default_duration_seconds ? ` · ${formatTimelineDuration(p.default_duration_seconds)}` : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {errorMsg && (
               <div style={{ padding: '8px 10px', borderRadius: 9, background: 'var(--fb-danger-bg)', color: 'var(--fb-danger-text)', fontSize: 12 }}>
@@ -1387,21 +1421,61 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
             )}
 
             <div>
-              <label className="fb-sleep-field-label" htmlFor="tl-add-title">Activity Title</label>
               <input
                 id="tl-add-title"
                 name="tlAddTitle"
-                className="fb-sleep-input"
-                placeholder="e.g., Badminton, Cooking, Deep Work"
+                aria-label="Activity title"
+                className="fb-tl-title-input"
+                placeholder={addMode === 'timer' ? 'What are you starting? (Optional)' : 'What did you do?'}
                 value={addTitle}
                 onChange={(e) => setAddTitle(e.target.value)}
               />
+              {titleLooksLikeSleep && onOpenSleep && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddModal(false);
+                    onOpenSleep();
+                  }}
+                  style={{
+                    marginTop: 6,
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'var(--fb-accent-text)',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    padding: 0,
+                  }}
+                >
+                  Logging sleep? Open Log Sleep →
+                </button>
+              )}
             </div>
 
+            {addMode === 'timer' && (
+              <div
+                style={{
+                  fontSize: 12.5,
+                  color: 'var(--fb-text-secondary)',
+                  background: 'var(--fb-surface-2)',
+                  border: '1px solid var(--fb-border)',
+                  borderRadius: 12,
+                  padding: '10px 12px',
+                  lineHeight: 1.45,
+                }}
+              >
+                Starts right away — title and category are optional and can be filled in while running or when you stop.
+              </div>
+            )}
+
+            {/* Zero-truncation flex-wrap Category Pills (Sleep excluded) */}
             <div>
-              <span className="fb-sleep-field-label" id="tl-add-cat-label">Category</span>
+              <span className="fb-sleep-field-label" id="tl-add-cat-label" style={{ marginBottom: 6 }}>
+                Category {addMode === 'timer' ? '(Optional)' : ''}
+              </span>
               <div className="fb-tl-cat-picker" role="group" aria-labelledby="tl-add-cat-label">
-                {categories.map((c) => {
+                {activityCategories.map((c) => {
                   const col = resolveCategoryColorVar(c.color_token, c.name);
                   const active = addCategoryId === c.id;
                   return (
@@ -1410,83 +1484,134 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                       type="button"
                       className={`fb-tl-cat-option ${active ? 'is-active' : ''}`}
                       aria-pressed={active}
-                      onClick={() => setAddCategoryId(c.id)}
+                      onClick={() => setAddCategoryId(active && addMode === 'timer' ? '' : c.id)}
                     >
                       <span style={{ width: 9, height: 9, borderRadius: '50%', background: col.solid, flexShrink: 0 }} />
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
+                      <span>{c.name}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div>
-              <label className="fb-sleep-field-label" htmlFor="tl-add-layer">Layer</label>
-              <select
-                id="tl-add-layer"
-                name="tlAddLayer"
-                className="fb-sleep-input"
-                value={addLayer}
-                onChange={(e) => setAddLayer(e.target.value as TimelineLayer)}
-              >
-                <option value="primary">Primary (24h clock)</option>
-                <option value="background">Background (concurrent)</option>
-              </select>
-            </div>
-
+            {/* Mode-Adaptive Timing Card */}
             {addMode === 'manual' && (
-              <>
-                <div className="fb-tl-modal-grid">
-                  <div>
-                    <label className="fb-sleep-field-label" htmlFor="tl-add-start">Start Time</label>
-                    <input id="tl-add-start" name="tlAddStart" type="datetime-local" className="fb-sleep-input" value={addStart} onChange={(e) => setAddStart(e.target.value)} required />
-                  </div>
-                  <div>
-                    <label className="fb-sleep-field-label" htmlFor="tl-add-end">End Time</label>
-                    <input id="tl-add-end" name="tlAddEnd" type="datetime-local" className="fb-sleep-input" value={addEnd} onChange={(e) => setAddEnd(e.target.value)} required />
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-                    {[15, 30, 60].map((m) => (
-                      <button
-                        key={m}
-                        type="button"
-                        className="fb-tl-chip-btn"
-                        onClick={() => applyQuickManualDuration(m)}
-                      >
-                        +{m === 60 ? '1h' : `${m}m`}
-                      </button>
-                    ))}
+              <div className="fb-tl-when-card">
+                <div className="fb-tl-when-head">
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                    <span className="fb-sleep-field-label" style={{ marginBottom: 0 }}>When</span>
+                    <input
+                      id="tl-add-date"
+                      name="tlAddDate"
+                      aria-label="Activity date"
+                      type="date"
+                      className="fb-sleep-input"
+                      style={{ width: 'auto', padding: '5px 8px', fontSize: 12.5, fontWeight: 700 }}
+                      value={addDateStr}
+                      onChange={(e) => applyWhenDateChange(e.target.value)}
+                    />
                     <button
                       type="button"
-                      className="fb-tl-chip-btn"
-                      onClick={() => applyQuickManualDuration('now')}
+                      className="fb-sleep-nudge-btn"
+                      onClick={() => {
+                        const y = new Date();
+                        y.setDate(y.getDate() - 1);
+                        applyWhenDateChange(formatDateKey(y));
+                      }}
                     >
-                      End Now
+                      Yesterday
+                    </button>
+                    <button
+                      type="button"
+                      className="fb-sleep-nudge-btn"
+                      onClick={() => applyWhenDateChange(todayKey)}
+                    >
+                      Today
                     </button>
                   </div>
                   {manualPreviewSec > 0 && (
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)', fontVariantNumeric: 'tabular-nums' }}>
-                      Duration: {formatTimelineDuration(manualPreviewSec)}
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 800,
+                        color: 'var(--fb-accent-text)',
+                        background: 'var(--fb-accent-soft)',
+                        padding: '3px 9px',
+                        borderRadius: 999,
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {formatTimelineDuration(manualPreviewSec)}
+                      {isOvernightSpan ? ' · +1d' : ''}
                     </span>
                   )}
                 </div>
-              </>
+
+                <div className="fb-tl-time-row">
+                  <input
+                    id="tl-add-start-time"
+                    name="tlAddStartTime"
+                    aria-label="Start time"
+                    type="time"
+                    className="fb-tl-time-input"
+                    value={extractHHMM(addStart)}
+                    onChange={(e) => applyWhenTimeChange('start', e.target.value)}
+                    required
+                  />
+                  <span style={{ color: 'var(--fb-text-muted)', fontWeight: 800, fontSize: 13 }}>→</span>
+                  <input
+                    id="tl-add-end-time"
+                    name="tlAddEndTime"
+                    aria-label="End time"
+                    type="time"
+                    className="fb-tl-time-input"
+                    value={extractHHMM(addEnd)}
+                    onChange={(e) => applyWhenTimeChange('end', e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+                  {[15, 30, 45, 60, 90, 120].map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className="fb-sleep-nudge-btn"
+                      style={{ minHeight: 30, padding: '4px 10px', fontSize: 11.5 }}
+                      onClick={() => applyQuickManualDuration(m)}
+                    >
+                      {m === 60 ? '1h' : m === 90 ? '1.5h' : m === 120 ? '2h' : `${m}m`}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="fb-sleep-nudge-btn"
+                    style={{ minHeight: 30, padding: '4px 10px', fontSize: 11.5, marginLeft: 'auto' }}
+                    onClick={() => applyQuickManualDuration('now')}
+                  >
+                    End = Now
+                  </button>
+                </div>
+              </div>
             )}
 
             {addMode === 'countdown' && (
-              <div>
-                <label className="fb-sleep-field-label" htmlFor="tl-add-countdown">Countdown Limit (minutes)</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-                  {[15, 30, 45, 60].map((min) => (
+              <div className="fb-tl-when-card">
+                <div className="fb-tl-when-head">
+                  <span className="fb-sleep-field-label" style={{ marginBottom: 0 }}>Countdown Duration</span>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)' }}>
+                    Finishes {formatClockTime(Date.now() + addCountdownMin * 60 * 1000)}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  {[15, 25, 45, 60, 90].map((min) => (
                     <button
                       key={min}
                       type="button"
                       className={`fb-tl-chip-btn ${addCountdownMin === min ? 'is-active' : ''}`}
                       onClick={() => setAddCountdownMin(min)}
                     >
-                      {min}m
+                      {min === 60 ? '1h' : min === 90 ? '1.5h' : `${min}m`}
                     </button>
                   ))}
                 </div>
@@ -1494,41 +1619,76 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                   <input
                     id="tl-add-countdown"
                     name="tlAddCountdown"
+                    aria-label="Custom countdown minutes"
                     type="number"
                     min={1}
                     max={480}
                     className="fb-sleep-input"
+                    style={{ maxWidth: 120 }}
                     value={addCountdownMin}
                     onChange={(e) => setAddCountdownMin(Math.max(1, Number(e.target.value) || 30))}
                   />
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)', whiteSpace: 'nowrap' }}>
-                    min · finishes {formatClockTime(Date.now() + addCountdownMin * 60 * 1000)}
-                  </span>
+                  <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>minutes</span>
                 </div>
               </div>
             )}
 
-            <div>
-              <label className="fb-sleep-field-label" htmlFor="tl-add-notes">Notes (Optional)</label>
+            {/* Progressive Disclosure: Notes & Background Layer */}
+            <div className="fb-tl-toggle-row">
+              <button
+                type="button"
+                className={`fb-tl-toggle-pill ${showAddNotes ? 'is-active' : ''}`}
+                aria-pressed={showAddNotes}
+                onClick={() => setShowAddNotes((v) => !v)}
+              >
+                {showAddNotes ? '− Hide note' : '+ Add note'}
+              </button>
+              <button
+                type="button"
+                className={`fb-tl-toggle-pill ${addLayer === 'background' ? 'is-active' : ''}`}
+                aria-pressed={addLayer === 'background'}
+                onClick={() => setAddLayer((l) => (l === 'background' ? 'primary' : 'background'))}
+              >
+                <LayersIcon size={13} />
+                <span>Track in background</span>
+              </button>
+            </div>
+            {addLayer === 'background' && (
+              <div style={{ fontSize: 11.5, color: 'var(--fb-text-muted)', marginTop: -6 }}>
+                Runs alongside a primary activity (e.g., podcast while commuting).
+              </div>
+            )}
+
+            {showAddNotes && (
               <textarea
                 id="tl-add-notes"
                 name="tlAddNotes"
+                aria-label="Activity note"
                 rows={2}
                 style={{ resize: 'none' }}
                 className="fb-sleep-input"
+                placeholder="Optional note or details…"
                 value={addNotes}
                 onChange={(e) => setAddNotes(e.target.value)}
               />
-            </div>
+            )}
 
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-              <button type="button" className="fb-ghost-pill-btn" onClick={() => setShowAddModal(false)}>
-                Cancel
-              </button>
-              <button type="submit" className="fb-sleep-primary-btn" disabled={saving}>
-                {saving ? 'Saving…' : addMode === 'manual' ? 'Save Activity' : 'Start Now'}
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="fb-sleep-primary-btn"
+              style={{ width: '100%', minHeight: 48, fontSize: 14.5, borderRadius: 13 }}
+              disabled={saving}
+            >
+              {saving
+                ? 'Saving…'
+                : addMode === 'manual'
+                ? manualPreviewSec > 0
+                  ? `Save Activity · ${formatTimelineDuration(manualPreviewSec)}`
+                  : 'Save Activity'
+                : addMode === 'countdown'
+                ? `Start ${formatTimelineDuration(addCountdownMin * 60)} Countdown`
+                : 'Start Timer'}
+            </button>
           </form>
         </PortalModal>
       )}
@@ -1541,26 +1701,21 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
           align={isMobileViewport ? 'bottom' : 'center'}
         >
           <form className="fb-tl-modal" onSubmit={handleConfirmStop}>
+            <div className="fb-sheet-handle" aria-hidden="true" />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 id="tl-stop-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--fb-text)' }}>
+              <h2 id="tl-stop-modal-title" style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--fb-text)' }}>
                 Finish &amp; Classify Activity
               </h2>
               <button
                 type="button"
+                className="fb-sheet-close-btn"
                 onClick={() => setStoppingTimer(null)}
                 aria-label="Close stop dialog"
-                style={{
-                  border: '1px solid var(--fb-border)',
-                  background: 'var(--fb-surface-2)',
-                  color: 'var(--fb-text-secondary)',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  padding: '5px 10px',
-                  borderRadius: 9,
-                  cursor: 'pointer',
-                }}
               >
-                Close
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
             <p style={{ margin: 0, fontSize: 12.5, color: 'var(--fb-text-secondary)' }}>
@@ -1618,105 +1773,193 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
         </PortalModal>
       )}
 
-      {/* Categories & Reusable Presets Modal (portaled above mobile bottom nav) */}
+      {/* Categories & Reusable Presets Modal (Name → Color → Add, tap existing to recolor) */}
       {showManageModal && (
         <PortalModal
-          onClose={() => setShowManageModal(false)}
+          onClose={() => {
+            setShowManageModal(false);
+            setEditingCatId(null);
+          }}
           labelledBy="tl-manage-modal-title"
           align={isMobileViewport ? 'bottom' : 'center'}
         >
           <div className="fb-tl-modal">
+            <div className="fb-sheet-handle" aria-hidden="true" />
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 id="tl-manage-modal-title" style={{ margin: 0, fontSize: 17, fontWeight: 800, color: 'var(--fb-text)' }}>
+              <h2 id="tl-manage-modal-title" style={{ margin: 0, fontSize: 18, fontWeight: 800, color: 'var(--fb-text)' }}>
                 Categories &amp; Presets
               </h2>
               <button
                 type="button"
-                onClick={() => setShowManageModal(false)}
-                style={{
-                  border: '1px solid var(--fb-border)',
-                  background: 'var(--fb-surface-2)',
-                  color: 'var(--fb-text-secondary)',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  padding: '5px 10px',
-                  borderRadius: 9,
-                  cursor: 'pointer',
+                className="fb-sheet-close-btn"
+                onClick={() => {
+                  setShowManageModal(false);
+                  setEditingCatId(null);
                 }}
+                aria-label="Close categories dialog"
               >
-                Close
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
               </button>
             </div>
 
-            {/* Built-in & Existing Categories List */}
+            {/* Active Categories (tap any pill to recolor!) */}
             <div>
-              <div className="fb-sleep-field-label">Active Categories ({categories.length})</div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <span className="fb-sleep-field-label" style={{ marginBottom: 0 }}>
+                  Active Categories ({categories.length})
+                </span>
+                <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>Tap to recolor</span>
+              </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {categories.map((c) => {
                   const col = resolveCategoryColorVar(c.color_token, c.name);
-                  return (
-                    <span
-                      key={c.id}
-                      className="fb-tl-badge"
-                      style={{ background: col.soft, borderColor: 'transparent', color: col.text, padding: '4px 9px' }}
-                    >
-                      <span style={{ width: 8, height: 8, borderRadius: '50%', background: col.solid }} />
-                      {c.name}
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Add Custom Category with 10-color Botanical Swatch Picker */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: '1px solid var(--fb-border)' }}>
-              <label className="fb-sleep-field-label" htmlFor="tl-new-cat-name">Add Custom Category</label>
-              <div style={{ display: 'flex', gap: 8 }}>
-                <input
-                  id="tl-new-cat-name"
-                  name="tlNewCatName"
-                  className="fb-sleep-input"
-                  placeholder="e.g., Hobbies, Errands"
-                  value={newCatName}
-                  onChange={(e) => setNewCatName(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="fb-sleep-primary-btn"
-                  disabled={!newCatName.trim()}
-                  onClick={async () => {
-                    if (!newCatName.trim()) return;
-                    await createCustomCategory(profile.id, newCatName, newCatColor);
-                    setNewCatName('');
-                    await loadAll();
-                  }}
-                >
-                  Save
-                </button>
-              </div>
-              <div className="fb-tl-swatch-grid" role="group" aria-label="Category color swatches">
-                {CATEGORY_COLOR_SWATCHES.map((sw) => {
-                  const active = newCatColor === sw.token;
+                  const isEditing = editingCatId === c.id;
                   return (
                     <button
-                      key={sw.token}
+                      key={c.id}
                       type="button"
-                      className={`fb-tl-swatch-btn ${active ? 'is-active' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => setNewCatColor(sw.token)}
-                      title={sw.label}
+                      className={`fb-tl-cat-edit-pill ${isEditing ? 'is-editing' : ''}`}
+                      style={{ background: col.soft, color: col.text }}
+                      onClick={() => setEditingCatId(isEditing ? null : c.id)}
                     >
-                      <span style={{ width: 10, height: 10, borderRadius: '50%', background: sw.solid, flexShrink: 0 }} />
-                      <span>{sw.label}</span>
+                      <span style={{ width: 9, height: 9, borderRadius: '50%', background: col.solid }} />
+                      {c.name}
                     </button>
                   );
                 })}
               </div>
+
+              {editingCatId && (() => {
+                const target = categories.find((c) => c.id === editingCatId);
+                if (!target) return null;
+                const currentTok = resolveCategoryColorVar(target.color_token, target.name).token;
+                return (
+                  <div
+                    style={{
+                      marginTop: 10,
+                      padding: 12,
+                      borderRadius: 13,
+                      background: 'var(--fb-surface-2)',
+                      border: '1px solid var(--fb-border)',
+                    }}
+                  >
+                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text)', marginBottom: 8 }}>
+                      Recolor “{target.name}”
+                    </div>
+                    <div className="fb-tl-swatch-grid">
+                      {CATEGORY_COLOR_SWATCHES.map((sw) => {
+                        const active = currentTok === sw.token;
+                        return (
+                          <button
+                            key={sw.token}
+                            type="button"
+                            className={`fb-tl-swatch-circle-btn ${active ? 'is-active' : ''}`}
+                            aria-pressed={active}
+                            onClick={async () => {
+                              await updateCategoryColor(profile.id, target.id, sw.token);
+                              setEditingCatId(null);
+                              await loadAll();
+                            }}
+                          >
+                            <span className="fb-tl-swatch-dot" style={{ background: sw.solid }}>
+                              {active && (
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              )}
+                            </span>
+                            <span>{sw.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+
+            {/* Add Custom Category: Name → Color → + Add Category */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px solid var(--fb-border)' }}>
+              <label className="fb-sleep-field-label" htmlFor="tl-new-cat-name" style={{ marginBottom: 0 }}>
+                Add Custom Category
+              </label>
+              <input
+                id="tl-new-cat-name"
+                name="tlNewCatName"
+                className="fb-sleep-input"
+                placeholder="e.g., Hobbies, Errands, Reading"
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+              />
+
+              {(() => {
+                const chosen = CATEGORY_COLOR_SWATCHES.find((s) => s.token === newCatColor) || CATEGORY_COLOR_SWATCHES[0];
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-text-secondary)' }}>
+                        Pick Color: <strong style={{ color: 'var(--fb-text)' }}>{chosen.label}</strong>
+                      </span>
+                      <span
+                        className="fb-tl-badge"
+                        style={{ background: chosen.soft, borderColor: 'transparent', color: chosen.text, padding: '3px 9px' }}
+                      >
+                        <span style={{ width: 8, height: 8, borderRadius: '50%', background: chosen.solid }} />
+                        {newCatName.trim() || 'Preview'}
+                      </span>
+                    </div>
+                    <div className="fb-tl-swatch-grid" role="group" aria-label="Category color swatches">
+                      {CATEGORY_COLOR_SWATCHES.map((sw) => {
+                        const active = newCatColor === sw.token;
+                        return (
+                          <button
+                            key={sw.token}
+                            type="button"
+                            className={`fb-tl-swatch-circle-btn ${active ? 'is-active' : ''}`}
+                            aria-pressed={active}
+                            onClick={() => setNewCatColor(sw.token)}
+                            title={sw.label}
+                          >
+                            <span className="fb-tl-swatch-dot" style={{ background: sw.solid }}>
+                              {active && (
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              )}
+                            </span>
+                            <span>{sw.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <button
+                type="button"
+                className="fb-sleep-primary-btn"
+                style={{ alignSelf: 'flex-start' }}
+                disabled={!newCatName.trim()}
+                onClick={async () => {
+                  if (!newCatName.trim()) return;
+                  await createCustomCategory(profile.id, newCatName, newCatColor);
+                  setNewCatName('');
+                  await loadAll();
+                }}
+              >
+                <PlusIcon size={14} /> Add Category
+              </button>
             </div>
 
             {/* Add Reusable Preset */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: '1px solid var(--fb-border)' }}>
-              <label className="fb-sleep-field-label" htmlFor="tl-new-preset-name">Add Activity Preset</label>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 12, borderTop: '1px solid var(--fb-border)' }}>
+              <label className="fb-sleep-field-label" htmlFor="tl-new-preset-name" style={{ marginBottom: 0 }}>
+                Add Activity Preset
+              </label>
               <input
                 id="tl-new-preset-name"
                 name="tlNewPresetName"
@@ -1735,7 +1978,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                   onChange={(e) => setNewPresetCatId(e.target.value)}
                 >
                   <option value="">Category…</option>
-                  {categories.map((c) => (
+                  {activityCategories.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -1768,7 +2011,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                     await loadAll();
                   }}
                 >
-                  Save
+                  + Save Preset
                 </button>
               </div>
 

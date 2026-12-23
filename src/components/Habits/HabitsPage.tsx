@@ -346,6 +346,10 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       <DailyTimelinePage
         profile={profile}
         initialViewMode={timelineInitialView}
+        onOpenSleep={() => {
+          setSubView('sleep');
+          onSubRouteChange?.('sleep');
+        }}
         onViewModeChange={(mode) => {
           setTimelineInitialView(mode);
           onSubRouteChange?.(mode === 'analytics' ? 'timeline_analytics' : 'timeline');
