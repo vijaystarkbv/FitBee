@@ -1,6 +1,7 @@
 import { supabase } from './supabaseClient';
-import { NutritionLog, MealEntry, ParsedFoodItem } from '../types/database.types';
+import { NutritionLog, NutritionLoggingStatus, MealEntry, ParsedFoodItem } from '../types/database.types';
 import { getTodayDateString } from '../utils/formatters';
+import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
 
 /**
  * Gets or creates today's (or target date's) nutrition log row for the user.
@@ -138,6 +139,16 @@ export async function saveMealEntry(
       { calories: 0, protein: 0, carbs: 0, fat: 0 }
     );
 
+    // Keep 'partial' if user explicitly marked the day partial; otherwise mark 'logged'
+    const { data: currentLog } = await supabase
+      .from('nutrition_logs')
+      .select('logging_status')
+      .eq('id', nutritionLogId)
+      .maybeSingle();
+
+    const nextStatus: NutritionLoggingStatus =
+      currentLog?.logging_status === 'partial' ? 'partial' : 'logged';
+
     const { error: updateErr } = await supabase
       .from('nutrition_logs')
       .update({
@@ -145,6 +156,7 @@ export async function saveMealEntry(
         total_protein: authoritativeTotals.protein,
         total_carbs: authoritativeTotals.carbs,
         total_fat: authoritativeTotals.fat,
+        logging_status: nextStatus,
       })
       .eq('id', nutritionLogId);
 
@@ -155,6 +167,35 @@ export async function saveMealEntry(
   }
 
   return meal;
+}
+
+/**
+ * Explicitly sets a day's meal logging status ('unlogged' | 'logged' | 'partial' | 'unable_to_log' | 'fasted')
+ * without forcing fake 0 kcal days into nutrition averages.
+ */
+export async function setNutritionDayLoggingStatus(
+  userId: string,
+  dateStr: string,
+  status: NutritionLoggingStatus
+): Promise<NutritionLog> {
+  const log = await getOrCreateTodayNutritionLog(userId, dateStr);
+  const { data, error } = await supabase
+    .from('nutrition_logs')
+    .update({
+      logging_status: status,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', log.id)
+    .select('*')
+    .single();
+
+  if (error) {
+    console.error('Error updating nutrition logging status:', error);
+    throw error;
+  }
+
+  dispatchSyncEvent(REALTIME_EVENTS.NUTRITION_UPDATED, { userId, date: dateStr, status });
+  return data as NutritionLog;
 }
 
 /**

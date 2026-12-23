@@ -1,5 +1,6 @@
 import React from 'react';
 import type { StackedMacroSegments } from '../../../services/nutritionHistoryService';
+import type { NutritionLoggingStatus } from '../../../types/database.types';
 import { FootprintsIcon } from '../icons/HabitsIcons';
 
 export interface StackedMacroBarDay {
@@ -9,6 +10,7 @@ export interface StackedMacroBarDay {
   segments: StackedMacroSegments;
   targetCalories: number;
   statusColor?: string;
+  loggingStatus?: NutritionLoggingStatus;
   isLogged: boolean;
   isToday?: boolean;
   isFuture?: boolean;
@@ -25,7 +27,15 @@ interface StackedMacroBarChartProps {
   compact?: boolean;
 }
 
-function getStatusBadgeLabel(totalKcal: number, targetKcal: number, isLogged: boolean): { text: string; tone: string } {
+function getStatusBadgeLabel(
+  totalKcal: number,
+  targetKcal: number,
+  isLogged: boolean,
+  loggingStatus?: NutritionLoggingStatus
+): { text: string; tone: string } {
+  if (loggingStatus === 'unable_to_log') return { text: 'Unable to log · excl. from avg', tone: 'var(--fb-text-secondary)' };
+  if (loggingStatus === 'fasted') return { text: 'Fasted (0 kcal)', tone: '#818CF8' };
+  if (loggingStatus === 'partial' && isLogged) return { text: 'Partial log · excl. from avg', tone: 'var(--fb-warning-text)' };
   if (!isLogged) return { text: 'No meals logged', tone: 'var(--fb-text-muted)' };
   if (targetKcal <= 0) return { text: 'Logged', tone: 'var(--fb-primary)' };
   const ratio = totalKcal / targetKcal;
@@ -81,7 +91,12 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
   };
 
   const activeBadge = activeDay
-    ? getStatusBadgeLabel(activeDay.segments.totalKcal, activeDay.targetCalories || baselineCalories, activeDay.isLogged)
+    ? getStatusBadgeLabel(
+        activeDay.segments.totalKcal,
+        activeDay.targetCalories || baselineCalories,
+        activeDay.isLogged,
+        activeDay.loggingStatus
+      )
     : null;
 
   const activeNetKcal =
@@ -229,7 +244,7 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                         />
                       </clipPath>
                     </defs>
-                    <g clipPath={`url(#${clipId})`} opacity={!activeDay || isSelected ? 1 : 0.72}>
+                    <g clipPath={`url(#${clipId})`} opacity={day.loggingStatus === 'partial' ? 0.45 : !activeDay || isSelected ? 1 : 0.72}>
                       {uH > 0 ? (
                         <rect x={x} y={topY} width={barW} height={uH} fill="var(--fb-macro-cal)" />
                       ) : (
@@ -240,7 +255,31 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
                         </>
                       )}
                     </g>
+                    {day.loggingStatus === 'partial' && (
+                      <rect
+                        x={x}
+                        y={topY}
+                        width={barW}
+                        height={totalH}
+                        rx={compact ? 3 : 5}
+                        fill="none"
+                        stroke="var(--fb-warning)"
+                        strokeWidth={1.3}
+                        strokeDasharray="3 2"
+                      />
+                    )}
                   </>
+                ) : day.loggingStatus === 'unable_to_log' || day.loggingStatus === 'fasted' ? (
+                  <rect
+                    x={x}
+                    y={baseZeroY - 8}
+                    width={barW}
+                    height={8}
+                    rx={4}
+                    fill={day.loggingStatus === 'fasted' ? 'rgba(99, 102, 241, 0.35)' : 'rgba(148, 163, 184, 0.35)'}
+                    stroke={day.loggingStatus === 'fasted' ? '#6366F1' : '#94A3B8'}
+                    strokeWidth={1}
+                  />
                 ) : (
                   /* Unlogged or 0-kcal shell day: clean muted tick on baseline */
                   <rect
@@ -371,7 +410,13 @@ export const StackedMacroBarChart: React.FC<StackedMacroBarChartProps> = ({
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--fb-text-muted)', fontSize: 12 }}>
-              <span>No meals logged on this day</span>
+              <span>
+                {activeDay.loggingStatus === 'unable_to_log'
+                  ? 'Marked Unable to log — not counted as 0 kcal'
+                  : activeDay.loggingStatus === 'fasted'
+                  ? 'Marked Fasted (0 kcal)'
+                  : 'No meals logged on this day'}
+              </span>
               {(activeDay.walkingCalories || 0) > 0 && (
                 <span className="fb-macro-chip">
                   <FootprintsIcon size={12} style={{ color: 'var(--fb-primary)' }} />

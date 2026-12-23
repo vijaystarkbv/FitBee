@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Profile, NutritionLog, DailyWalkingLog } from '../../types/database.types';
-import { getStreakSummary, StreakSummary, formatDateKey } from '../../services/streakService';
+import { formatDateKey } from '../../services/streakService';
 import {
   getUserNutritionTargets,
   calculateNutritionTargetsScore,
@@ -45,8 +45,6 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   profile,
   todayNutrition,
   onBackToHome,
-  onNavigateWorkout,
-  onNavigateMeal,
   resetSignal = 0,
   initialShortcut = null,
   onConsumeShortcut,
@@ -54,7 +52,6 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
 }) => {
   const { now } = useClock();
   const todayKey = formatDateKey(now);
-  const [summary, setSummary] = useState<StreakSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
   // Daily Hitlist Preview State
@@ -131,26 +128,23 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     } catch (_) {}
   }, [profile?.id, todayKey]);
 
-  const fetchStreak = useCallback(async () => {
-    try {
-      const data = await getStreakSummary(profile);
-      setSummary(data);
-    } catch (err) {
-      console.error('Failed to load streak summary for Habits page:', err);
-    } finally {
-      setLoading(false);
-    }
-  }, [profile?.id, todayKey]);
-
   useEffect(() => {
-    fetchStreak();
-    loadHitlistPreview();
-    loadSleepPreview();
-    loadTimelinePreview();
-    loadWalking();
+    let alive = true;
+    const loadAllHabits = async () => {
+      try {
+        await Promise.all([
+          loadHitlistPreview(),
+          loadSleepPreview(),
+          loadTimelinePreview(),
+          loadWalking(),
+        ]);
+      } finally {
+        if (alive) setLoading(false);
+      }
+    };
+    loadAllHabits();
 
     const handleSync = () => {
-      fetchStreak();
       loadHitlistPreview();
       loadSleepPreview();
       loadTimelinePreview();
@@ -167,6 +161,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     window.addEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, handleSync);
 
     return () => {
+      alive = false;
       window.removeEventListener(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.HABIT_LOGS_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.HABITS_UPDATED, handleSync);
@@ -176,7 +171,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       window.removeEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, handleSync);
     };
-  }, [fetchStreak, loadHitlistPreview, loadSleepPreview, loadTimelinePreview, loadWalking]);
+  }, [loadHitlistPreview, loadSleepPreview, loadTimelinePreview, loadWalking]);
 
   const [timelineInitialView, setTimelineInitialView] = useState<'day' | 'analytics'>('day');
 
@@ -234,20 +229,9 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   const goalProtein = targets.protein;
   const goalCarbs = targets.carbs;
   const goalFat = targets.fat;
-
-  // Overall 4-metric target completion score using net calories (food - walking burn)
-  const nutritionScoreResult = calculateNutritionTargetsScore(
-    {
-      calories: currentCalories,
-      protein: currentProtein,
-      carbs: currentCarbs,
-      fat: currentFat,
-    },
-    targets,
-    walkingBurn
-  );
-  const nutritionTargetPercentage = nutritionScoreResult.overallScore;
-  const isNutritionComplete = nutritionScoreResult.isCompleted;
+  // Touch walkingBurn so TS stays clean (unused after removing checklist banner)
+  void walkingBurn;
+  void calculateNutritionTargetsScore;
 
   // Horizontal swipe gesture detection for mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -309,7 +293,6 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         onBack={() => setSubView('main')}
         onComplete={() => {
           setSubView('main');
-          fetchStreak();
         }}
       />
     );
@@ -367,7 +350,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   if (loading) {
     return (
       <div className="fb-page-container" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
-        Loading Habits & Streak Progress...
+        Loading Habits &amp; Insights...
       </div>
     );
   }
@@ -498,249 +481,10 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         </div>
       </div>
 
-      {/* ── View 1: Habit Content (Unchanged logic, responsive 2-col desktop layout) ── */}
+      {/* ── View 1: Habit Content (Daily Hitlist + Sleep + Timeline; Workout/Meal streaks removed) ── */}
       {activeTab === 'habit' && (
         <div className="fb-two-col-grid" style={{ animation: 'fadeIn 220ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Habit Completion Status Banner */}
-          {summary && (() => {
-            const isFrozen = summary.todayStatus === 'FROZEN';
-            const isPartial = summary.todayStatus === 'PARTIAL';
-            const isFull = summary.todayStatus === 'FULL';
-
-            const bannerBg = isFrozen
-              ? 'var(--fb-info-soft)'
-              : isFull || isPartial
-                ? 'var(--fb-success-soft)'
-                : 'var(--fb-warning-soft)';
-            const bannerBorder = isFrozen
-              ? 'var(--fb-info-border)'
-              : isFull || isPartial
-                ? 'var(--fb-success-border)'
-                : 'var(--fb-warning-border)';
-            const badgeBg = isFrozen
-              ? 'var(--fb-info)'
-              : isFull || isPartial
-                ? 'var(--fb-accent)'
-                : 'var(--fb-warning)';
-            const badgeColor = isFrozen || isFull || isPartial ? 'var(--fb-accent-on)' : '#FFFFFF';
-            const titleText = isFrozen
-              ? 'Streak Freeze Active'
-              : isFull
-                ? "Today's Habits Completed!"
-                : isPartial
-                  ? 'Partial Credit Today (Grace)'
-                  : 'Habits In Progress';
-            const subtitleText = isFrozen
-              ? 'A Streak Freeze protected your streak for today.'
-              : isFull
-                ? summary.todayIsRestDay
-                  ? 'Streak day awarded for rest & meeting your nutrition targets.'
-                  : 'Streak day awarded for completing workout & nutrition targets.'
-                : isPartial
-                  ? 'Partial progress kept your streak alive today — complete remaining goals for full credit.'
-                  : summary.todayIsRestDay
-                    ? "Today is a scheduled rest day — hit your nutrition targets to secure today's streak."
-                    : "Complete your workout and daily nutrition goals to secure today's streak.";
-
-            return (
-              <div
-                style={{
-                  backgroundColor: bannerBg,
-                  borderRadius: 16,
-                  padding: '16px 18px',
-                  border: `1px solid ${bannerBorder}`,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 14,
-                }}
-              >
-                <div
-                  style={{
-                    width: 42,
-                    height: 42,
-                    flexShrink: 0,
-                    borderRadius: 12,
-                    backgroundColor: badgeBg,
-                    color: badgeColor,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {isFrozen ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="12" y1="2" x2="12" y2="22" />
-                      <path d="M20 16l-4-4 4-4" />
-                      <path d="M4 8l4 4-4 4" />
-                      <path d="M16 4l-4 4-4-4" />
-                      <path d="M8 20l4-4 4 4" />
-                    </svg>
-                  ) : isFull ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <polyline points="20 6 9 17 4 12" />
-                    </svg>
-                  ) : isPartial ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none" />
-                    </svg>
-                  ) : (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-                    </svg>
-                  )}
-                </div>
-
-                <div>
-                  <h3 style={{ fontSize: 15.5, fontWeight: 700, color: 'var(--fb-text)', margin: 0 }}>
-                    {titleText}
-                  </h3>
-                  <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
-                    {subtitleText}
-                  </p>
-                </div>
-              </div>
-            );
-          })()}
-
-          {/* Daily Checklist Card */}
-          <div className="hd-card" style={{ padding: 22 }}>
-            <h2 className="hd-card-title" style={{ marginBottom: 16 }}>
-              Today's Habit Checklist
-            </h2>
-
-            {/* Habit 1: Workout / Rest Day */}
-            <div
-              role={onNavigateWorkout ? 'button' : undefined}
-              tabIndex={onNavigateWorkout ? 0 : undefined}
-              onClick={() => onNavigateWorkout?.()}
-              onKeyDown={(e) => {
-                if (onNavigateWorkout && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault();
-                  onNavigateWorkout();
-                }
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                padding: '14px 16px',
-                borderRadius: 12,
-                backgroundColor: 'var(--fb-surface-2)',
-                marginBottom: 12,
-                border: '1px solid var(--fb-border)',
-                cursor: onNavigateWorkout ? 'pointer' : 'default',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M6 12h12" />
-                    <path d="M4 8v8" />
-                    <path d="M20 8v8" />
-                  </svg>
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <p style={{ fontSize: 15, fontWeight: 650, color: 'var(--fb-text)', margin: 0 }}>
-                    {summary?.todayIsRestDay ? 'Scheduled Rest Day' : 'Workout Session'}
-                  </p>
-                  <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
-                    {summary?.todayIsRestDay
-                      ? 'Rest & recovery automatically satisfies workout requirement'
-                      : 'Complete all exercises for today\'s routine'}
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                <div
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: 999,
-                    backgroundColor: summary?.todayWorkoutComplete ? 'var(--fb-success-soft)' : 'var(--fb-surface-subtle)',
-                    border: summary?.todayWorkoutComplete ? '1px solid var(--fb-success-border)' : '1px solid var(--fb-border)',
-                    color: summary?.todayWorkoutComplete ? 'var(--fb-success-text)' : 'var(--fb-text-muted)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {summary?.todayWorkoutComplete ? '✓ Satisfied' : 'Pending'}
-                </div>
-                {onNavigateWorkout && (
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)', whiteSpace: 'nowrap' }}>Go →</span>
-                )}
-              </div>
-            </div>
-
-            {/* Habit 2: Nutrition Targets */}
-            <div
-              role={onNavigateMeal ? 'button' : undefined}
-              tabIndex={onNavigateMeal ? 0 : undefined}
-              onClick={() => onNavigateMeal?.()}
-              onKeyDown={(e) => {
-                if (onNavigateMeal && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault();
-                  onNavigateMeal();
-                }
-              }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-                padding: '14px 16px',
-                borderRadius: 12,
-                backgroundColor: 'var(--fb-surface-2)',
-                border: '1px solid var(--fb-border)',
-                cursor: onNavigateMeal ? 'pointer' : 'default',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: 1 }}>
-                <div style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M18 2v6a3 3 0 0 1-3 3 3 3 0 0 1-3-3V2" />
-                    <path d="M15 2v18" />
-                    <line x1="6" y1="2" x2="6" y2="22" />
-                    <line x1="3" y1="2" x2="9" y2="2" />
-                    <line x1="3" y1="6" x2="9" y2="6" />
-                  </svg>
-                </div>
-                <div style={{ minWidth: 0 }}>
-                  <p style={{ fontSize: 15, fontWeight: 650, color: 'var(--fb-text)', margin: 0 }}>
-                    Nutrition Targets
-                  </p>
-                  <p style={{ fontSize: 12, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
-                    Finished {nutritionTargetPercentage}% of today's target
-                    {walkingBurn > 0 ? ` (Net ${nutritionScoreResult.netCalories} kcal)` : ''}
-                  </p>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                <div
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: 999,
-                    backgroundColor: isNutritionComplete ? 'var(--fb-success-soft)' : 'var(--fb-surface-subtle)',
-                    border: isNutritionComplete ? '1px solid var(--fb-success-border)' : '1px solid var(--fb-border)',
-                    color: isNutritionComplete ? 'var(--fb-success-text)' : 'var(--fb-text-muted)',
-                    fontSize: 12,
-                    fontWeight: 700,
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  {isNutritionComplete ? '✓ Met' : 'Incomplete'}
-                </div>
-                {onNavigateMeal && (
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--fb-accent-text)', whiteSpace: 'nowrap' }}>Go →</span>
-                )}
-              </div>
-            </div>
-          </div>
-
           {/* ── Actionable Daily Hitlist Card ── */}
           <HitlistPreviewCard
             userId={profile.id}

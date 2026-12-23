@@ -18,6 +18,8 @@ const WEEK_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 function getCellToneClass(cell: MonthlyNutritionDayCell): string {
   if (!cell.log) return '';
+  if (cell.statusDetails.status === 'UNABLE_TO_LOG' || cell.statusDetails.status === 'FASTED') return '';
+  if (cell.statusDetails.status === 'PARTIAL_LOG') return 'is-partial';
   if (cell.isInTargetBand || cell.statusDetails.status === 'HIT_MOST') return 'is-in-band';
   if (cell.statusDetails.status === 'PARTIAL') return 'is-partial';
   return 'is-missed';
@@ -159,11 +161,24 @@ export const NutritionMonthCalendar: React.FC<NutritionMonthCalendarProps> = ({
                 style={{
                   fontSize: 10,
                   fontWeight: 700,
-                  color: cell.log ? 'var(--fb-text-secondary)' : 'var(--fb-text-muted)',
+                  color:
+                    cell.statusDetails.status === 'FASTED'
+                      ? '#818CF8'
+                      : cell.statusDetails.status === 'UNABLE_TO_LOG'
+                      ? 'var(--fb-text-secondary)'
+                      : cell.log
+                      ? 'var(--fb-text-secondary)'
+                      : 'var(--fb-text-muted)',
                   lineHeight: 1.1,
                 }}
               >
-                {cell.log ? `${cell.segments.totalKcal}` : '—'}
+                {cell.statusDetails.status === 'UNABLE_TO_LOG'
+                  ? 'Off'
+                  : cell.statusDetails.status === 'FASTED'
+                  ? 'Fast'
+                  : cell.log
+                  ? `${cell.segments.totalKcal}`
+                  : '—'}
               </span>
             </button>
           );
@@ -197,6 +212,14 @@ export const NutritionMonthCalendar: React.FC<NutritionMonthCalendarProps> = ({
           <span className="fb-dot-legend">
             <span className="fb-dot" style={{ background: 'var(--fb-danger)' }} />
             Off target
+          </span>
+          <span className="fb-dot-legend">
+            <span className="fb-dot" style={{ background: '#94A3B8' }} />
+            Off (Unable)
+          </span>
+          <span className="fb-dot-legend">
+            <span className="fb-dot" style={{ background: '#6366F1' }} />
+            Fast
           </span>
         </div>
         <span className="fb-dot-legend">

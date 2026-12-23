@@ -695,6 +695,11 @@ export const App: React.FC = () => {
                 navigateTo('workout', 'main');
               }}
               onNavigateMeal={() => navigateTo('meal', 'main')}
+              onNavigateWorkout={() => navigateTo('workout', 'main')}
+              onNavigateSleep={() => {
+                setHabitsInitialShortcut('sleep');
+                navigateTo('habits', 'main', { habitsSub: 'sleep' });
+              }}
             />
           )}
 

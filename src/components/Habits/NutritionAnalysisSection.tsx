@@ -7,6 +7,7 @@ import {
   fetchNutritionLogsRange,
   findLatestLoggedNutritionDate,
   formatDateKey,
+  getEffectiveMealDayStatus,
   getUserNutritionTargets,
   getWeekBoundaries,
   isLoggedNutritionDay,
@@ -108,15 +109,16 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
     };
   }, [loadWeekData]);
 
-  // Build normalized 7-day models (0-kcal shell rows excluded cleanly)
+  // Build normalized 7-day models (honest status preserved; 0-kcal shell rows excluded)
   const dayModels = useMemo(() => {
     return weekBounds.days.map((d) => {
       const dateStr = formatDateKey(d);
       const rawLog = nutritionMap[dateStr] || null;
+      const effStatus = getEffectiveMealDayStatus(rawLog);
       const validLog = isLoggedNutritionDay(rawLog) ? rawLog : null;
       const walkLog = walkingMap[dateStr] || null;
       const dayTargets = getUserNutritionTargets(profile, dateStr);
-      const statusDetails = classifyNutritionDayStatus(validLog, dayTargets);
+      const statusDetails = classifyNutritionDayStatus(rawLog, dayTargets);
       const segments = computeStackedMacroSegments(validLog);
 
       return {
@@ -125,6 +127,8 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
         shortLabel: d.toLocaleDateString('en-US', { weekday: 'short' }),
         fullLabel: d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }),
         log: validLog,
+        rawLog,
+        loggingStatus: effStatus,
         walkLog,
         targets: dayTargets,
         statusDetails,
@@ -161,7 +165,7 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
   const avgs = useMemo(
     () =>
       calculateWeeklyAverages(
-        dayModels.map((d) => d.log),
+        dayModels.map((d) => d.rawLog),
         weeklyTargets
       ),
     [dayModels, weeklyTargets]
@@ -220,6 +224,7 @@ export const NutritionAnalysisSection: React.FC<NutritionAnalysisSectionProps> =
         segments: d.segments,
         targetCalories: d.targets.calories,
         statusColor: d.statusDetails.color,
+        loggingStatus: d.loggingStatus,
         isLogged: d.isLogged,
         isToday: d.isToday,
         isFuture: d.isFuture,

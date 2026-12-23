@@ -2,9 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { MealInput } from './MealInput';
 import { MealReviewCard, EditableMacros } from './MealReviewCard';
 import { MealHistoryList } from './MealHistoryList';
-import { getRecentMealEntries } from '../../services/nutritionService';
+import { getRecentMealEntries, setNutritionDayLoggingStatus } from '../../services/nutritionService';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
-import { Profile, NutritionLog, MealEntry, ParsedFoodItem } from '../../types/database.types';
+import { getTodayDateString } from '../../utils/formatters';
+import { Profile, NutritionLog, NutritionLoggingStatus, MealEntry, ParsedFoodItem } from '../../types/database.types';
 import './nutrition.css';
 
 interface MealLogPageProps {
@@ -80,6 +81,37 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [statusUpdating, setStatusUpdating] = useState(false);
+  const [optimisticStatus, setOptimisticStatus] = useState<NutritionLoggingStatus | null>(null);
+
+  useEffect(() => {
+    setOptimisticStatus(todayNutrition?.logging_status || null);
+  }, [todayNutrition?.logging_status, todayNutrition?.date]);
+
+  const effectiveTodayStatus: NutritionLoggingStatus = (() => {
+    const raw = optimisticStatus || todayNutrition?.logging_status;
+    if (todayMeals.length > 0) {
+      return raw === 'partial' ? 'partial' : 'logged';
+    }
+    if (raw === 'unable_to_log' || raw === 'fasted') return raw;
+    return 'unlogged';
+  })();
+
+  const handleSetDayStatus = async (next: NutritionLoggingStatus) => {
+    if (!profile.id || statusUpdating) return;
+    setStatusUpdating(true);
+    setSaveError(null);
+    const prev = optimisticStatus;
+    setOptimisticStatus(next);
+    try {
+      await setNutritionDayLoggingStatus(profile.id, getTodayDateString(), next);
+    } catch (err: any) {
+      setOptimisticStatus(prev);
+      setSaveError(err?.message || 'Could not update meal tracking status.');
+    } finally {
+      setStatusUpdating(false);
+    }
+  };
 
   const loadRecent = useCallback(async () => {
     if (!profile.id) return;
@@ -305,6 +337,99 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
                   / {profile.target_fat || 55}g F
                 </div>
               </div>
+            </div>
+
+            {/* Honest Meal Day Status Controls */}
+            <div
+              style={{
+                marginTop: 14,
+                paddingTop: 12,
+                borderTop: '1px solid var(--fb-border)',
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 8,
+              }}
+            >
+              {todayMeals.length === 0 ? (
+                <>
+                  <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontWeight: 600 }}>
+                    {effectiveTodayStatus === 'unable_to_log'
+                      ? 'Marked Unable to log — excluded from averages'
+                      : effectiveTodayStatus === 'fasted'
+                      ? 'Marked Fasted (0 kcal) — counted in averages'
+                      : 'Couldn’t track meals today?'}
+                  </span>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                    <button
+                      type="button"
+                      disabled={statusUpdating}
+                      onClick={() =>
+                        handleSetDayStatus(effectiveTodayStatus === 'unable_to_log' ? 'unlogged' : 'unable_to_log')
+                      }
+                      style={{
+                        border: `1px solid ${effectiveTodayStatus === 'unable_to_log' ? 'var(--fb-accent)' : 'var(--fb-border)'}`,
+                        background: effectiveTodayStatus === 'unable_to_log' ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                        color: effectiveTodayStatus === 'unable_to_log' ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        padding: '6px 11px',
+                        borderRadius: 999,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {effectiveTodayStatus === 'unable_to_log' ? '✓ Unable to log' : 'Unable to log'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={statusUpdating}
+                      onClick={() =>
+                        handleSetDayStatus(effectiveTodayStatus === 'fasted' ? 'unlogged' : 'fasted')
+                      }
+                      style={{
+                        border: `1px solid ${effectiveTodayStatus === 'fasted' ? '#6366F1' : 'var(--fb-border)'}`,
+                        background: effectiveTodayStatus === 'fasted' ? 'rgba(99, 102, 241, 0.16)' : 'var(--fb-surface-2)',
+                        color: effectiveTodayStatus === 'fasted' ? 'var(--fb-text)' : 'var(--fb-text-muted)',
+                        fontSize: 12,
+                        fontWeight: 700,
+                        padding: '6px 11px',
+                        borderRadius: 999,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {effectiveTodayStatus === 'fasted' ? '✓ Fasted (0 kcal)' : 'Fasted'}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <span style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontWeight: 600 }}>
+                    {effectiveTodayStatus === 'partial'
+                      ? 'Partial log — excluded from averages'
+                      : 'Complete day — included in averages'}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={statusUpdating}
+                    onClick={() =>
+                      handleSetDayStatus(effectiveTodayStatus === 'partial' ? 'logged' : 'partial')
+                    }
+                    style={{
+                      border: `1px solid ${effectiveTodayStatus === 'partial' ? 'var(--fb-warning-border)' : 'var(--fb-border)'}`,
+                      background: effectiveTodayStatus === 'partial' ? 'var(--fb-warning-bg)' : 'var(--fb-surface-2)',
+                      color: effectiveTodayStatus === 'partial' ? 'var(--fb-warning-text)' : 'var(--fb-text-secondary)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      padding: '6px 11px',
+                      borderRadius: 999,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {effectiveTodayStatus === 'partial' ? '✓ Partial log' : 'Mark as partial'}
+                  </button>
+                </>
+              )}
             </div>
           </div>
 

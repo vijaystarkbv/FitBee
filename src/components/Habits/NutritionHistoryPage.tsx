@@ -1,12 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Profile } from '../../types/database.types';
+import { Profile, NutritionLoggingStatus } from '../../types/database.types';
 import {
   fetchMonthlyNutritionAnalytics,
   findLatestLoggedNutritionDate,
   formatDateKey,
+  getEffectiveMealDayStatus,
+  isLoggedNutritionDay,
   MonthlyNutritionAnalytics,
   MonthlyNutritionDayCell,
 } from '../../services/nutritionHistoryService';
+import { setNutritionDayLoggingStatus } from '../../services/nutritionService';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { useClock } from '../../hooks/useClock';
 import { StackedMacroBarChart, StackedMacroBarDay } from './analysis/StackedMacroBarChart';
@@ -46,6 +49,30 @@ function getInspectorStatusBadge(cell: MonthlyNutritionDayCell, hasExplicitGoal:
       bg: 'var(--fb-surface-2)',
       border: 'var(--fb-border)',
       color: 'var(--fb-text-muted)',
+    };
+  }
+  if (cell.statusDetails.status === 'UNABLE_TO_LOG') {
+    return {
+      label: 'Unable to log · excl. from avg',
+      bg: 'var(--fb-surface-2)',
+      border: 'var(--fb-border-strong)',
+      color: 'var(--fb-text-secondary)',
+    };
+  }
+  if (cell.statusDetails.status === 'FASTED') {
+    return {
+      label: 'Fasted (0 kcal)',
+      bg: 'rgba(99, 102, 241, 0.14)',
+      border: 'rgba(99, 102, 241, 0.35)',
+      color: '#818CF8',
+    };
+  }
+  if (cell.statusDetails.status === 'PARTIAL_LOG') {
+    return {
+      label: 'Partial log · excl. from avg',
+      bg: 'var(--fb-warning-bg)',
+      border: 'var(--fb-warning-border)',
+      color: 'var(--fb-warning-text)',
     };
   }
   if (!hasExplicitGoal) {
@@ -173,7 +200,8 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
       segments: d.segments,
       targetCalories: d.targets.calories,
       statusColor: d.statusDetails.color,
-      isLogged: Boolean(d.log),
+      loggingStatus: getEffectiveMealDayStatus(d.log),
+      isLogged: isLoggedNutritionDay(d.log),
       isToday: d.dateStr === todayKey,
       isFuture: d.isFuture,
       walkingSteps: d.walkingLog?.steps || 0,
@@ -562,14 +590,102 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
                       background: 'var(--fb-surface-2)',
                       border: '1px dashed var(--fb-border)',
                       borderRadius: 14,
-                      padding: '18px 14px',
+                      padding: '16px 14px',
                       textAlign: 'center',
                       color: 'var(--fb-text-muted)',
                       fontSize: 12.5,
                       marginBottom: 14,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 10,
+                      alignItems: 'center',
                     }}
                   >
-                    No meals recorded on this date.
+                    <span>
+                      {selectedCell.statusDetails.status === 'UNABLE_TO_LOG'
+                        ? 'Marked Unable to log — excluded from averages.'
+                        : selectedCell.statusDetails.status === 'FASTED'
+                        ? 'Declared Fasted (0 kcal) — included in averages.'
+                        : 'No meals recorded on this date.'}
+                    </span>
+                    {!selectedCell.isFuture && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center' }}>
+                        {(['unable_to_log', 'fasted'] as NutritionLoggingStatus[]).map((st) => {
+                          const cur = getEffectiveMealDayStatus(selectedCell.log);
+                          const active = cur === st;
+                          const next: NutritionLoggingStatus = active ? 'unlogged' : st;
+                          return (
+                            <button
+                              key={st}
+                              type="button"
+                              onClick={async () => {
+                                await setNutritionDayLoggingStatus(profile.id, selectedCell.dateStr, next);
+                                await loadMonthData();
+                              }}
+                              style={{
+                                border: `1px solid ${active ? 'var(--fb-accent)' : 'var(--fb-border)'}`,
+                                background: active ? 'var(--fb-accent-soft)' : 'var(--fb-surface)',
+                                color: active ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                                fontSize: 11.5,
+                                fontWeight: 700,
+                                padding: '5px 10px',
+                                borderRadius: 999,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {st === 'unable_to_log'
+                                ? active
+                                  ? '✓ Unable to log'
+                                  : 'Mark Unable to log'
+                                : active
+                                ? '✓ Fasted'
+                                : 'Mark Fasted'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {selectedCell.log && isLoggedNutritionDay(selectedCell.log) && !selectedCell.isFuture && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const cur = getEffectiveMealDayStatus(selectedCell.log);
+                        await setNutritionDayLoggingStatus(
+                          profile.id,
+                          selectedCell.dateStr,
+                          cur === 'partial' ? 'logged' : 'partial'
+                        );
+                        await loadMonthData();
+                      }}
+                      style={{
+                        border: `1px solid ${
+                          getEffectiveMealDayStatus(selectedCell.log) === 'partial'
+                            ? 'var(--fb-warning-border)'
+                            : 'var(--fb-border)'
+                        }`,
+                        background:
+                          getEffectiveMealDayStatus(selectedCell.log) === 'partial'
+                            ? 'var(--fb-warning-bg)'
+                            : 'var(--fb-surface-2)',
+                        color:
+                          getEffectiveMealDayStatus(selectedCell.log) === 'partial'
+                            ? 'var(--fb-warning-text)'
+                            : 'var(--fb-text-secondary)',
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        padding: '5px 10px',
+                        borderRadius: 999,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {getEffectiveMealDayStatus(selectedCell.log) === 'partial'
+                        ? '✓ Partial log (excl. from avg)'
+                        : 'Mark as partial'}
+                    </button>
                   </div>
                 )}
 

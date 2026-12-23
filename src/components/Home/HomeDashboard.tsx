@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect, useCallback } from 'react';
 import { ProgressRing } from './ProgressRing';
-import { StreakSection } from './StreakSection';
+import { RollingRhythmCard } from './RollingRhythmCard';
 import { Profile, NutritionLog, DailyWalkingLog, MealEntry } from '../../types/database.types';
 import { getDailyWalkingLog } from '../../services/walkingService';
 import { getDaysSinceLastWeightUpdate } from '../../services/nutritionTargetService';
@@ -18,6 +18,8 @@ interface HomeDashboardProps {
   onNavigateSettings: () => void;
   onNavigateWalking?: () => void;
   onNavigateMeal?: () => void;
+  onNavigateWorkout?: () => void;
+  onNavigateSleep?: () => void;
 }
 
 function getGreeting(d: Date): string {
@@ -35,6 +37,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onNavigateSettings,
   onNavigateWalking,
   onNavigateMeal,
+  onNavigateWorkout,
+  onNavigateSleep,
 }) => {
   const { now } = useClock();
   const { resolvedTheme, setTheme } = useTheme();
@@ -112,6 +116,10 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   const remainingCalories = goalCalories - currentCalories;
   const isOverCalories = remainingCalories < 0;
+  const todayLoggingStatus = todayNutrition?.logging_status || 'unlogged';
+  const isOffGridToday = todayMeals.length === 0 && todayLoggingStatus === 'unable_to_log';
+  const isFastedToday = todayMeals.length === 0 && todayLoggingStatus === 'fasted';
+  const isPartialToday = todayMeals.length > 0 && todayLoggingStatus === 'partial';
 
   const macroCards = [
     {
@@ -305,17 +313,72 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <div className="hd-card">
               <div className="hd-card-header-row">
                 <div>
-                  <h2 className="hd-card-title">Today's Nutrition</h2>
-                  <p className="hd-card-subtitle">Daily intake progress against active goals</p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <h2 className="hd-card-title">Today's Nutrition</h2>
+                    {isOffGridToday && (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          padding: '2px 9px',
+                          borderRadius: 999,
+                          background: 'var(--fb-surface-2)',
+                          border: '1px solid var(--fb-border-strong)',
+                          color: 'var(--fb-text-secondary)',
+                        }}
+                      >
+                        Off-grid today
+                      </span>
+                    )}
+                    {isFastedToday && (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          padding: '2px 9px',
+                          borderRadius: 999,
+                          background: 'rgba(99, 102, 241, 0.16)',
+                          border: '1px solid rgba(99, 102, 241, 0.35)',
+                          color: '#818CF8',
+                        }}
+                      >
+                        Fasting today
+                      </span>
+                    )}
+                    {isPartialToday && (
+                      <span
+                        style={{
+                          fontSize: 11,
+                          fontWeight: 700,
+                          padding: '2px 9px',
+                          borderRadius: 999,
+                          background: 'var(--fb-warning-bg)',
+                          border: '1px solid var(--fb-warning-border)',
+                          color: 'var(--fb-warning-text)',
+                        }}
+                      >
+                        Partial log
+                      </span>
+                    )}
+                  </div>
+                  <p className="hd-card-subtitle">
+                    {isOffGridToday
+                      ? 'Marked Unable to log — excluded from averages'
+                      : isFastedToday
+                      ? 'Declared fast (0 kcal)'
+                      : isPartialToday
+                      ? 'Incomplete day — excluded from averages'
+                      : 'Daily intake progress against active goals'}
+                  </p>
                 </div>
                 {onNavigateMeal && (
                   <button type="button" className="hd-link-btn" onClick={onNavigateMeal}>
-                    Details →
+                    {isOffGridToday ? 'Update →' : 'Details →'}
                   </button>
                 )}
               </div>
 
-              <div className="hd-nutrition-hero">
+              <div className="hd-nutrition-hero" style={{ opacity: isOffGridToday ? 0.52 : 1, transition: 'opacity 180ms ease' }}>
                 {/* Primary Calorie Progress Ring */}
                 <div className="hd-hero-ring-wrap">
                   <ProgressRing
@@ -501,9 +564,14 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Consistency & Streaks */}
+        {/* Right Column: Calm Rolling 7-Day Rhythm (replaces brittle Workout/Meal streaks) */}
         <div>
-          <StreakSection profile={profile} />
+          <RollingRhythmCard
+            profile={profile}
+            onNavigateWorkout={onNavigateWorkout}
+            onNavigateMeal={onNavigateMeal}
+            onNavigateSleep={onNavigateSleep}
+          />
         </div>
       </div>
     </div>

@@ -187,6 +187,8 @@ export interface WorkoutLogSet {
   exercise?: MasterExercise | Exercise;
 }
 
+export type NutritionLoggingStatus = 'unlogged' | 'logged' | 'partial' | 'unable_to_log' | 'fasted';
+
 export interface NutritionLog {
   id: string;
   user_id: string;
@@ -195,6 +197,7 @@ export interface NutritionLog {
   total_protein: number;
   total_carbs: number;
   total_fat: number;
+  logging_status?: NutritionLoggingStatus;
   created_at?: string;
   updated_at?: string;
 }

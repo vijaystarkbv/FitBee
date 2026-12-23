@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import { NutritionLog, MealEntry, Profile, DailyWalkingLog } from '../types/database.types';
+import { NutritionLog, NutritionLoggingStatus, MealEntry, Profile, DailyWalkingLog } from '../types/database.types';
 import { getActiveTargetForDateSync } from './nutritionTargetService';
 import { fetchDailyWalkingLogsRange } from './walkingService';
 
@@ -10,7 +10,7 @@ export interface UserNutritionTargets {
   fat: number;
 }
 
-export type NutritionDayStatus = 'HIT_MOST' | 'PARTIAL' | 'MISSED' | 'NO_LOG';
+export type NutritionDayStatus = 'HIT_MOST' | 'PARTIAL' | 'MISSED' | 'NO_LOG' | 'PARTIAL_LOG' | 'UNABLE_TO_LOG' | 'FASTED';
 
 export interface DayStatusDetails {
   status: NutritionDayStatus;
@@ -285,12 +285,58 @@ export function classifyNutrientRatio(
  * Target proximity measures how close the logged intake is to targets (neither severely under nor over).
  * Uses purely user-specific targets and relative ratios (R = actual / userTarget).
  */
+export function getEffectiveMealDayStatus(
+  log: NutritionLog | null | undefined
+): NutritionLoggingStatus {
+  if (!log) return 'unlogged';
+  const explicit = log.logging_status;
+  const hasIntake =
+    (Number(log.total_calories) || 0) > 0 ||
+    (Number(log.total_protein) || 0) > 0 ||
+    (Number(log.total_carbs) || 0) > 0 ||
+    (Number(log.total_fat) || 0) > 0;
+
+  if (explicit === 'partial') return hasIntake ? 'partial' : 'unable_to_log';
+  if (explicit === 'unable_to_log') return hasIntake ? 'partial' : 'unable_to_log';
+  if (explicit === 'fasted') return 'fasted';
+  if (hasIntake) return 'logged';
+  return 'unlogged';
+}
+
 export function classifyNutritionDayStatus(
   log: NutritionLog | null | undefined,
   targets: UserNutritionTargets
 ): DayStatusDetails {
+  const effective = getEffectiveMealDayStatus(log);
+  if (effective === 'unable_to_log') {
+    return {
+      status: 'UNABLE_TO_LOG',
+      label: 'Unable to log',
+      color: '#94A3B8',
+      bgTint: 'var(--fb-surface-2)',
+      borderTint: 'var(--fb-border-strong)',
+    };
+  }
+  if (effective === 'fasted') {
+    return {
+      status: 'FASTED',
+      label: 'Fasted (0 kcal)',
+      color: '#6366F1',
+      bgTint: 'rgba(99, 102, 241, 0.14)',
+      borderTint: 'rgba(99, 102, 241, 0.35)',
+    };
+  }
+  if (effective === 'partial') {
+    return {
+      status: 'PARTIAL_LOG',
+      label: 'Partial log',
+      color: '#D97706',
+      bgTint: 'var(--fb-warning-bg)',
+      borderTint: 'var(--fb-warning-border)',
+    };
+  }
   // If no log exists or all values are 0 without meals (exclude 0-kcal shell rows)
-  if (!isLoggedNutritionDay(log)) {
+  if (!log || !isLoggedNutritionDay(log)) {
     return {
       status: 'NO_LOG',
       label: 'No log',
@@ -431,7 +477,8 @@ export interface MonthlyNutritionAnalytics {
 }
 
 /**
- * Strict logged-day predicate: excludes null rows and 0-kcal / 0-macro placeholder shell rows.
+ * Strict logged-day predicate: true when the day has actual food intake (> 0 kcal/macros).
+ * Used for displaying bars and meal entries (including 'partial' logs).
  */
 export function isLoggedNutritionDay(
   log: NutritionLog | null | undefined
@@ -445,10 +492,30 @@ export function isLoggedNutritionDay(
   );
 }
 
+/**
+ * Average-eligible predicate: strictly includes complete 'logged' days and explicit 'fasted' days.
+ * Excludes 'unlogged', 'unable_to_log', and 'partial' days so averages stay honest.
+ */
+export function isAverageEligibleNutritionDay(
+  log: NutritionLog | null | undefined
+): log is NutritionLog {
+  if (!log) return false;
+  const eff = getEffectiveMealDayStatus(log);
+  return eff === 'logged' || eff === 'fasted';
+}
+
 function nutritionLogScore(log: NutritionLog): number {
-  const nonZeroBonus = isLoggedNutritionDay(log) ? 1_000_000 : 0;
+  const eff = getEffectiveMealDayStatus(log);
+  const statusBonus =
+    eff === 'logged'
+      ? 2_000_000
+      : eff === 'partial'
+      ? 1_500_000
+      : eff === 'fasted' || eff === 'unable_to_log'
+      ? 500_000
+      : 0;
   return (
-    nonZeroBonus +
+    statusBonus +
     (Number(log.total_calories) || 0) +
     (Number(log.total_protein) || 0) +
     (Number(log.total_carbs) || 0) +
@@ -556,7 +623,7 @@ export function calculateWeeklyAverages(
   logs: (NutritionLog | null | undefined)[],
   targets: UserNutritionTargets
 ): WeeklyAverages {
-  const validLogs = logs.filter(isLoggedNutritionDay);
+  const validLogs = logs.filter(isAverageEligibleNutritionDay);
 
   if (validLogs.length === 0) {
     return {
@@ -967,12 +1034,16 @@ export function buildMonthlyNutritionAnalyticsFromData(params: {
     const dateStr = formatDateKey(dateObj);
     const dayOfWeek = dateObj.getDay();
     const rawLog = nutritionMap[dateStr] || null;
-    const validLog = isLoggedNutritionDay(rawLog) ? rawLog : null;
+    const effStatus = getEffectiveMealDayStatus(rawLog);
+    const hasIntake = isLoggedNutritionDay(rawLog);
+    const hasDisplayableLog =
+      hasIntake || effStatus === 'unable_to_log' || effStatus === 'fasted';
+    const validLog = hasDisplayableLog ? rawLog : null;
     const walkingLog = walkingMap[dateStr] || null;
-    const mealEntries = validLog ? mealEntriesByLogId[validLog.id] || [] : [];
+    const mealEntries = hasIntake && rawLog ? mealEntriesByLogId[rawLog.id] || [] : [];
     const targets = getUserNutritionTargets(profile, dateStr);
     const statusDetails = classifyNutritionDayStatus(validLog, targets);
-    const segments = computeStackedMacroSegments(validLog);
+    const segments = computeStackedMacroSegments(hasIntake ? rawLog : null);
 
     const walkingCalories = walkingLog ? Math.max(0, Number(walkingLog.calories_burned) || 0) : 0;
     const walkingSteps = walkingLog ? Math.max(0, Number(walkingLog.steps) || 0) : 0;
@@ -982,17 +1053,17 @@ export function buildMonthlyNutritionAnalyticsFromData(params: {
       walkingDaysCount += 1;
     }
 
-    const netCalories = validLog ? Math.round(segments.totalKcal - walkingCalories) : null;
+    const netCalories = hasIntake ? Math.round(segments.totalKcal - walkingCalories) : null;
 
     let isInTargetBand = false;
-    if (validLog && targets.calories > 0) {
+    if (effStatus === 'logged' && hasIntake && targets.calories > 0) {
       const ratio = segments.totalKcal / targets.calories;
       isInTargetBand = ratio >= 0.9 && ratio <= 1.1;
       if (isInTargetBand) daysInTargetBand += 1;
     }
 
-    if (validLog) {
-      loggedLogs.push(validLog);
+    if (isAverageEligibleNutritionDay(rawLog)) {
+      loggedLogs.push(rawLog);
       netCalLoggedSum += segments.totalKcal - walkingCalories;
     }
 
