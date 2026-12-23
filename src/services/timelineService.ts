@@ -21,6 +21,25 @@ import {
 } from './sleepService';
 import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
 
+export const CATEGORY_COLOR_SWATCHES: Array<{
+  token: string;
+  label: string;
+  solid: string;
+  soft: string;
+  text: string;
+}> = [
+  { token: 'accent', label: 'Sage', solid: 'var(--fb-accent)', soft: 'var(--fb-accent-soft)', text: 'var(--fb-accent-text)' },
+  { token: 'teal', label: 'Teal', solid: '#2F9E8F', soft: 'rgba(47, 158, 143, 0.16)', text: 'var(--fb-text)' },
+  { token: 'indigo', label: 'Indigo', solid: '#6C7AE0', soft: 'rgba(108, 122, 224, 0.17)', text: 'var(--fb-text)' },
+  { token: 'sky', label: 'Sky', solid: '#4A9EDB', soft: 'rgba(74, 158, 219, 0.16)', text: 'var(--fb-text)' },
+  { token: 'mint', label: 'Mint', solid: '#3DA66F', soft: 'rgba(61, 166, 111, 0.16)', text: 'var(--fb-text)' },
+  { token: 'moss', label: 'Moss', solid: '#6D8F4B', soft: 'rgba(109, 143, 75, 0.16)', text: 'var(--fb-text)' },
+  { token: 'amber', label: 'Amber', solid: '#D98A3E', soft: 'rgba(217, 138, 62, 0.16)', text: 'var(--fb-text)' },
+  { token: 'coral', label: 'Coral', solid: '#D66F5B', soft: 'rgba(214, 111, 91, 0.16)', text: 'var(--fb-text)' },
+  { token: 'plum', label: 'Plum', solid: '#9A72CF', soft: 'rgba(154, 114, 207, 0.16)', text: 'var(--fb-text)' },
+  { token: 'slate', label: 'Slate', solid: '#7C8A82', soft: 'rgba(124, 138, 130, 0.16)', text: 'var(--fb-text-secondary)' },
+];
+
 export const DEFAULT_TIMELINE_CATEGORIES: Array<{
   name: string;
   color_token: string;
@@ -28,43 +47,67 @@ export const DEFAULT_TIMELINE_CATEGORIES: Array<{
   system_key: string;
   sort_order: number;
 }> = [
-  { name: 'Education', color_token: 'protein', icon_key: 'book', system_key: 'education', sort_order: 1 },
+  { name: 'Education', color_token: 'teal', icon_key: 'book', system_key: 'education', sort_order: 1 },
   { name: 'Work', color_token: 'accent', icon_key: 'briefcase', system_key: 'work', sort_order: 2 },
-  { name: 'Exercise', color_token: 'success', icon_key: 'dumbbell', system_key: 'exercise', sort_order: 3 },
-  { name: 'Entertainment', color_token: 'fat', icon_key: 'play', system_key: 'entertainment', sort_order: 4 },
-  { name: 'Meals', color_token: 'carbs', icon_key: 'utensils', system_key: 'meals', sort_order: 5 },
-  { name: 'Social', color_token: 'info', icon_key: 'users', system_key: 'social', sort_order: 6 },
-  { name: 'Travel', color_token: 'warning', icon_key: 'compass', system_key: 'travel', sort_order: 7 },
-  { name: 'Personal', color_token: 'streak', icon_key: 'user', system_key: 'personal', sort_order: 8 },
-  { name: 'Sleep', color_token: 'info', icon_key: 'moon', system_key: 'sleep', sort_order: 9 },
-  { name: 'Downtime', color_token: 'muted', icon_key: 'hourglass', system_key: 'downtime', sort_order: 10 },
-  { name: 'Other', color_token: 'muted', icon_key: 'tag', system_key: 'other', sort_order: 11 },
+  { name: 'Exercise', color_token: 'mint', icon_key: 'dumbbell', system_key: 'exercise', sort_order: 3 },
+  { name: 'Entertainment', color_token: 'plum', icon_key: 'play', system_key: 'entertainment', sort_order: 4 },
+  { name: 'Meals', color_token: 'amber', icon_key: 'utensils', system_key: 'meals', sort_order: 5 },
+  { name: 'Social', color_token: 'sky', icon_key: 'users', system_key: 'social', sort_order: 6 },
+  { name: 'Travel', color_token: 'coral', icon_key: 'compass', system_key: 'travel', sort_order: 7 },
+  { name: 'Personal', color_token: 'moss', icon_key: 'user', system_key: 'personal', sort_order: 8 },
+  { name: 'Sleep', color_token: 'indigo', icon_key: 'moon', system_key: 'sleep', sort_order: 9 },
+  { name: 'Downtime', color_token: 'slate', icon_key: 'hourglass', system_key: 'downtime', sort_order: 10 },
+  { name: 'Other', color_token: 'slate', icon_key: 'tag', system_key: 'other', sort_order: 11 },
 ];
 
-export function resolveCategoryColorVar(colorToken?: string | null): {
+/**
+ * Resolves a canonical, collision-free color for both built-in and custom categories.
+ * Passing categoryNameOrKey ensures legacy DB rows (e.g. Education='protein' vs Sleep='info')
+ * always render with distinct colors across Timeline, Breakdown, and Analytics.
+ */
+export function resolveCategoryColorVar(
+  colorToken?: string | null,
+  categoryNameOrKey?: string | null
+): {
   solid: string;
   soft: string;
   text: string;
 } {
+  const key = (categoryNameOrKey || '').trim().toLowerCase();
+  if (key === 'sleep') {
+    const s = CATEGORY_COLOR_SWATCHES.find((c) => c.token === 'indigo')!;
+    return { solid: s.solid, soft: s.soft, text: s.text };
+  }
+  if (key === 'education') {
+    const s = CATEGORY_COLOR_SWATCHES.find((c) => c.token === 'teal')!;
+    return { solid: s.solid, soft: s.soft, text: s.text };
+  }
+
+  const direct = CATEGORY_COLOR_SWATCHES.find((c) => c.token === colorToken);
+  if (direct) {
+    return { solid: direct.solid, soft: direct.soft, text: direct.text };
+  }
+
+  // Backward-compatible mapping for legacy tokens stored in Supabase
   switch (colorToken) {
     case 'protein':
-      return { solid: 'var(--fb-macro-protein)', soft: 'rgba(72, 128, 184, 0.16)', text: 'var(--fb-text)' };
+      return { solid: '#2F9E8F', soft: 'rgba(47, 158, 143, 0.16)', text: 'var(--fb-text)' };
     case 'carbs':
-      return { solid: 'var(--fb-macro-carbs)', soft: 'rgba(209, 129, 62, 0.16)', text: 'var(--fb-text)' };
+      return { solid: '#D98A3E', soft: 'rgba(217, 138, 62, 0.16)', text: 'var(--fb-text)' };
     case 'fat':
-      return { solid: 'var(--fb-macro-fat)', soft: 'rgba(138, 107, 196, 0.16)', text: 'var(--fb-text)' };
+      return { solid: '#9A72CF', soft: 'rgba(154, 114, 207, 0.16)', text: 'var(--fb-text)' };
     case 'success':
-      return { solid: 'var(--fb-success)', soft: 'var(--fb-success-bg)', text: 'var(--fb-success-text)' };
+      return { solid: '#3DA66F', soft: 'rgba(61, 166, 111, 0.16)', text: 'var(--fb-text)' };
     case 'warning':
-      return { solid: 'var(--fb-warning)', soft: 'var(--fb-warning-bg)', text: 'var(--fb-warning-text)' };
+      return { solid: '#D98A3E', soft: 'rgba(217, 138, 62, 0.16)', text: 'var(--fb-text)' };
     case 'danger':
-      return { solid: 'var(--fb-danger)', soft: 'var(--fb-danger-bg)', text: 'var(--fb-danger-text)' };
+      return { solid: '#D66F5B', soft: 'rgba(214, 111, 91, 0.16)', text: 'var(--fb-text)' };
     case 'info':
-      return { solid: 'var(--fb-info)', soft: 'var(--fb-info-bg)', text: 'var(--fb-info-text)' };
+      return { solid: '#4A9EDB', soft: 'rgba(74, 158, 219, 0.16)', text: 'var(--fb-text)' };
     case 'streak':
-      return { solid: 'var(--fb-streak)', soft: 'var(--fb-streak-soft)', text: 'var(--fb-accent-text)' };
+      return { solid: '#6D8F4B', soft: 'rgba(109, 143, 75, 0.16)', text: 'var(--fb-text)' };
     case 'muted':
-      return { solid: 'var(--fb-text-muted)', soft: 'var(--fb-surface-subtle)', text: 'var(--fb-text-secondary)' };
+      return { solid: '#7C8A82', soft: 'rgba(124, 138, 130, 0.16)', text: 'var(--fb-text-secondary)' };
     default:
       return { solid: 'var(--fb-accent)', soft: 'var(--fb-accent-soft)', text: 'var(--fb-accent-text)' };
   }
