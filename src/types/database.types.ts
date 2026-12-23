@@ -477,6 +477,7 @@ export interface TimelineEntry {
   duration_seconds: number;
   active_segments?: ActiveTimeSegment[] | null;
   target_countdown_seconds?: number | null;
+  color_token?: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;

@@ -20,6 +20,11 @@ import {
   updateSleepSession,
 } from './sleepService';
 import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
+import {
+  PLAIN_COLOR_TOKENS,
+  resolveTimelineColor,
+  TIMELINE_PALETTE_PACKS,
+} from './timelineColorService';
 
 export const CATEGORY_COLOR_SWATCHES: Array<{
   token: string;
@@ -27,20 +32,16 @@ export const CATEGORY_COLOR_SWATCHES: Array<{
   solid: string;
   soft: string;
   text: string;
-}> = [
-  { token: 'blue', label: 'Blue', solid: '#3B82F6', soft: 'rgba(59, 130, 246, 0.16)', text: 'var(--fb-text)' },
-  { token: 'teal', label: 'Teal', solid: '#14B8A6', soft: 'rgba(20, 184, 166, 0.16)', text: 'var(--fb-text)' },
-  { token: 'green', label: 'Green', solid: '#22C55E', soft: 'rgba(34, 197, 94, 0.16)', text: 'var(--fb-text)' },
-  { token: 'orange', label: 'Orange', solid: '#F97316', soft: 'rgba(249, 115, 22, 0.16)', text: 'var(--fb-text)' },
-  { token: 'yellow', label: 'Yellow', solid: '#EAB308', soft: 'rgba(234, 179, 8, 0.18)', text: 'var(--fb-text)' },
-  { token: 'sky', label: 'Sky', solid: '#0EA5E9', soft: 'rgba(14, 165, 233, 0.16)', text: 'var(--fb-text)' },
-  { token: 'purple', label: 'Purple', solid: '#A855F7', soft: 'rgba(168, 85, 247, 0.16)', text: 'var(--fb-text)' },
-  { token: 'pink', label: 'Pink', solid: '#EC4899', soft: 'rgba(236, 72, 153, 0.16)', text: 'var(--fb-text)' },
-  { token: 'red', label: 'Red', solid: '#EF4444', soft: 'rgba(239, 68, 68, 0.16)', text: 'var(--fb-text)' },
-  { token: 'brown', label: 'Brown', solid: '#A16207', soft: 'rgba(161, 98, 7, 0.18)', text: 'var(--fb-text)' },
-  { token: 'gray', label: 'Gray', solid: '#94A3B8', soft: 'rgba(148, 163, 184, 0.18)', text: 'var(--fb-text-secondary)' },
-  { token: 'indigo', label: 'Indigo', solid: '#6366F1', soft: 'rgba(99, 102, 241, 0.18)', text: 'var(--fb-text)' },
-];
+}> = PLAIN_COLOR_TOKENS.map((p) => {
+  const c = TIMELINE_PALETTE_PACKS[0].dark[p.token];
+  return {
+    token: p.token,
+    label: p.label,
+    solid: c,
+    soft: `${c}2E`,
+    text: 'var(--fb-text)',
+  };
+});
 
 export const DEFAULT_TIMELINE_CATEGORIES: Array<{
   name: string;
@@ -64,7 +65,7 @@ export const DEFAULT_TIMELINE_CATEGORIES: Array<{
 
 /**
  * Resolves a canonical, collision-free plain color for both built-in and custom categories.
- * Keeps legacy DB tokens visually separated without requiring a destructive migration.
+ * Delegates to the theme-adaptive color engine in timelineColorService.ts.
  */
 export function resolveCategoryColorVar(
   colorToken?: string | null,
@@ -75,63 +76,8 @@ export function resolveCategoryColorVar(
   text: string;
   token: string;
 } {
-  const byToken = (tok: string) => {
-    const sw = CATEGORY_COLOR_SWATCHES.find((c) => c.token === tok) || CATEGORY_COLOR_SWATCHES[0];
-    return { solid: sw.solid, soft: sw.soft, text: sw.text, token: sw.token };
-  };
-
-  // Explicit new plain-color token always wins (lets users recolor built-ins!)
-  const explicitMatch = CATEGORY_COLOR_SWATCHES.find((c) => c.token === colorToken);
-  if (explicitMatch) {
-    return { solid: explicitMatch.solid, soft: explicitMatch.soft, text: explicitMatch.text, token: explicitMatch.token };
-  }
-
-  // Automatic de-duplication for legacy tokens stored in older DB rows
-  const key = (categoryNameOrKey || '').trim().toLowerCase();
-  if (key === 'sleep') return byToken('indigo');
-  if (key === 'education') return byToken('teal');
-  if (key === 'work') return byToken('blue');
-  if (key === 'exercise') return byToken('green');
-  if (key === 'meals') return byToken('orange');
-  if (key === 'travel') return byToken('sky');
-  if (key === 'entertainment') return byToken('purple');
-  if (key === 'social') return byToken('pink');
-  if (key === 'personal') return byToken('red');
-  if (key === 'downtime') return byToken('brown');
-  if (key === 'other') return byToken('gray');
-  if (key.includes('fresh') || key.includes('breakfast') || key.includes('morning')) return byToken('yellow');
-
-  // Backward-compatible mapping for legacy tokens on custom categories
-  switch (colorToken) {
-    case 'protein':
-      return byToken('teal');
-    case 'carbs':
-    case 'amber':
-      return byToken('orange');
-    case 'fat':
-    case 'plum':
-      return byToken('purple');
-    case 'success':
-    case 'mint':
-      return byToken('green');
-    case 'warning':
-      return byToken('yellow');
-    case 'danger':
-    case 'coral':
-      return byToken('red');
-    case 'info':
-      return byToken('sky');
-    case 'streak':
-    case 'moss':
-      return byToken('pink');
-    case 'muted':
-    case 'slate':
-      return byToken('gray');
-    case 'accent':
-    case 'sage':
-    default:
-      return byToken('blue');
-  }
+  const res = resolveTimelineColor(colorToken, categoryNameOrKey);
+  return { solid: res.solid, soft: res.soft, text: res.text, token: res.token };
 }
 
 export function getDayLocalBounds(dateStr: string): { start: Date; end: Date; startMs: number; endMs: number } {
@@ -314,7 +260,8 @@ export interface ProjectedTimelineBlock {
   categoryId: string | null;
   categoryName: string;
   categorySystemKey: string | null;
-  colorToken: string;
+  colorToken: string; // Category color (used by Analytics rollups)
+  entryColorToken?: string | null; // Optional per-entry override (Timeline card & 24h ribbon)
   entryKind: TimelineEntryKind; // 'activity' | 'downtime'
   layer: TimelineLayer; // 'primary' | 'background'
   recordingMethod: string;
@@ -483,7 +430,11 @@ export function buildTimelineDayView(params: {
         categoryId: e.category_id,
         categoryName: e.entry_kind === 'downtime' ? 'Downtime' : cat?.name || 'Other',
         categorySystemKey: e.entry_kind === 'downtime' ? 'downtime' : cat?.system_key || null,
-        colorToken: e.entry_kind === 'downtime' ? 'muted' : cat?.color_token || 'accent',
+        colorToken:
+          e.entry_kind === 'downtime'
+            ? downtimeCat?.color_token || 'brown'
+            : cat?.color_token || 'blue',
+        entryColorToken: e.color_token || null,
         entryKind: e.entry_kind,
         layer: e.layer,
         recordingMethod: e.recording_method,
@@ -771,6 +722,7 @@ export interface CreateTimelineEntryInput {
   duration_seconds?: number;
   active_segments?: ActiveTimeSegment[] | null;
   target_countdown_seconds?: number | null;
+  color_token?: string | null;
   notes?: string | null;
 }
 
@@ -816,6 +768,7 @@ export async function createTimelineRecord(
       duration_seconds: computedDuration,
       active_segments: input.active_segments || null,
       target_countdown_seconds: input.target_countdown_seconds ?? null,
+      color_token: input.color_token || null,
       notes: input.notes?.trim() || null,
     })
     .select('*')
@@ -837,6 +790,7 @@ export async function updateTimelineBlock(
     layer: TimelineLayer;
     started_at: string;
     ended_at: string;
+    color_token?: string | null;
     notes: string | null;
     convertHitlistToStandalone?: boolean;
   }
@@ -922,6 +876,7 @@ export async function updateTimelineBlock(
       ended_at: patch.ended_at,
       duration_seconds,
       active_segments: null,
+      ...(patch.color_token !== undefined ? { color_token: patch.color_token || null } : {}),
       notes: patch.notes?.trim() || null,
       updated_at: new Date().toISOString(),
     })
