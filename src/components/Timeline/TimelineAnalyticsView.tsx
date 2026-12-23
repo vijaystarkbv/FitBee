@@ -23,8 +23,8 @@ interface TimelineAnalyticsViewProps {
 type RangeMode = '1d' | '7d' | '30d';
 type LensMode = 'full_24h' | 'waking' | 'logged_only';
 
-const SLEEP_COLOR = '#6C7AE0';
-const DOWNTIME_COLOR = '#7C8A82';
+const SLEEP_COLOR = '#6366F1'; // Indigo
+const DOWNTIME_COLOR = '#A16207'; // Brown
 
 function buildDateKeys(endDateStr: string, count: number): string[] {
   const [y, m, d] = endDateStr.split('-').map(Number);
@@ -42,17 +42,29 @@ function formatShortDate(dateStr: string): string {
   return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+function formatSharePct(valueSec: number, denomSec: number): string {
+  if (!valueSec || valueSec <= 0 || !denomSec || denomSec <= 0) return '0%';
+  const raw = (valueSec / denomSec) * 100;
+  if (raw < 1) return '<1%';
+  return `${Math.round(raw)}%`;
+}
+
+interface StackedSeg {
+  key: string;
+  name: string;
+  color: string;
+  seconds: number;
+}
+
 interface DayPartBucket {
   id: string;
   label: string;
   rangeLabel: string;
-  activeSeconds: number;
-  sleepSeconds: number;
-  downtimeSeconds: number;
-  unknownSeconds: number;
+  segments: StackedSeg[];
+  totalSeconds: number;
 }
 
-function computeDayParts(dayView: TimelineDayView): DayPartBucket[] {
+function computeDayPartsByCategory(dayView: TimelineDayView, includeSleep: boolean): DayPartBucket[] {
   const { startMs: dayStartMs } = getDayLocalBounds(dayView.dateStr);
   const defs = [
     { id: 'night', label: 'Night', rangeLabel: '12 AM – 6 AM', startH: 0, endH: 6 },
@@ -64,35 +76,74 @@ function computeDayParts(dayView: TimelineDayView): DayPartBucket[] {
   return defs.map((d) => {
     const bStart = dayStartMs + d.startH * 3600 * 1000;
     const bEnd = dayStartMs + d.endH * 3600 * 1000;
-    const totalSec = Math.round((bEnd - bStart) / 1000);
-    let activeSeconds = 0;
-    let sleepSeconds = 0;
-    let downtimeSeconds = 0;
+    const byCat = new Map<string, StackedSeg>();
 
     for (const blk of dayView.primaryBlocks) {
+      const isSleep = blk.source === 'sleep' || blk.categoryName.toLowerCase() === 'sleep';
+      if (isSleep && !includeSleep) continue;
       const oStart = Math.max(bStart, blk.displayStartMs);
       const oEnd = Math.min(bEnd, blk.displayEndMs);
       if (oEnd <= oStart) continue;
       const overlapSec = Math.round((oEnd - oStart) / 1000);
-      if (blk.source === 'sleep' || blk.categoryName.toLowerCase() === 'sleep') {
-        sleepSeconds += overlapSec;
-      } else if (blk.entryKind === 'downtime') {
-        downtimeSeconds += overlapSec;
+      const color = isSleep
+        ? SLEEP_COLOR
+        : blk.entryKind === 'downtime'
+        ? DOWNTIME_COLOR
+        : resolveCategoryColorVar(blk.colorToken, blk.categoryName).solid;
+
+      const existing = byCat.get(blk.categoryName);
+      if (existing) {
+        existing.seconds += overlapSec;
       } else {
-        activeSeconds += overlapSec;
+        byCat.set(blk.categoryName, {
+          key: blk.categoryName,
+          name: blk.categoryName,
+          color,
+          seconds: overlapSec,
+        });
       }
     }
 
-    const occupied = Math.min(totalSec, activeSeconds + sleepSeconds + downtimeSeconds);
+    const segments = Array.from(byCat.values()).sort((a, b) => b.seconds - a.seconds);
+    const totalSeconds = segments.reduce((sum, s) => sum + s.seconds, 0);
     return {
       id: d.id,
       label: d.label,
       rangeLabel: d.rangeLabel,
-      activeSeconds,
-      sleepSeconds,
-      downtimeSeconds,
-      unknownSeconds: Math.max(0, totalSec - occupied),
+      segments,
+      totalSeconds,
     };
+  });
+}
+
+function getDayCategorySegments(dayView: TimelineDayView, includeSleep: boolean): StackedSeg[] {
+  const byCat = new Map<string, StackedSeg>();
+  for (const blk of dayView.primaryBlocks) {
+    const isSleep = blk.source === 'sleep' || blk.categoryName.toLowerCase() === 'sleep';
+    if (isSleep && !includeSleep) continue;
+    const color = isSleep
+      ? SLEEP_COLOR
+      : blk.entryKind === 'downtime'
+      ? DOWNTIME_COLOR
+      : resolveCategoryColorVar(blk.colorToken, blk.categoryName).solid;
+    const existing = byCat.get(blk.categoryName);
+    if (existing) {
+      existing.seconds += blk.durationSeconds;
+    } else {
+      byCat.set(blk.categoryName, {
+        key: blk.categoryName,
+        name: blk.categoryName,
+        color,
+        seconds: blk.durationSeconds,
+      });
+    }
+  }
+  // Render Sleep at the bottom of the stack for calm visual anchoring
+  return Array.from(byCat.values()).sort((a, b) => {
+    const aSleep = a.name.toLowerCase() === 'sleep' ? -1 : 0;
+    const bSleep = b.name.toLowerCase() === 'sleep' ? -1 : 0;
+    if (aSleep !== bSleep) return aSleep - bSleep;
+    return b.seconds - a.seconds;
   });
 }
 
@@ -110,6 +161,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
   const [hoveredDay, setHoveredDay] = useState<TimelineDayView | null>(null);
 
   const dayCount = rangeMode === '1d' ? 1 : rangeMode === '7d' ? 7 : 30;
+  const includeSleep = lensMode === 'full_24h';
 
   const loadAnalytics = useCallback(async () => {
     if (!profile?.id) return;
@@ -153,29 +205,52 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
   }, [loadAnalytics]);
 
   const aggregated = useMemo(() => {
+    const trackedViews = dayViews.filter((v) => v.primaryBlocks.length > 0);
+    const trackedCount = trackedViews.length;
+    const avgDenomDays = Math.max(1, trackedCount > 0 ? trackedCount : dayCount);
+
     let recordedPrimary = 0;
     let downtimePrimary = 0;
-    let unknownTotal = 0;
     let sleepClock = 0;
     let hitlistClock = 0;
     let backgroundTotal = 0;
+    let trackedWindowSec = 0;
+    let trackedUnknownSec = 0;
 
     const byCat = new Map<
       string,
-      { name: string; colorToken: string; dedicated: number; concurrent: number }
+      { name: string; colorToken: string; color: string; dedicated: number; concurrent: number }
     >();
 
     for (const v of dayViews) {
+      const isTracked = v.primaryBlocks.length > 0;
+      if (isTracked) {
+        trackedWindowSec += v.totals.primaryOccupiedSeconds + v.totals.unknownSeconds;
+        trackedUnknownSec += v.totals.unknownSeconds;
+      }
+
       recordedPrimary += v.totals.recordedActivityPrimarySeconds;
       downtimePrimary += v.totals.downtimePrimarySeconds;
-      unknownTotal += v.totals.unknownSeconds;
       sleepClock += v.totals.sleepClockSeconds;
       hitlistClock += v.totals.hitlistClockSeconds;
       backgroundTotal += v.totals.backgroundConcurrentSeconds;
 
       for (const c of v.totals.categoryBreakdown) {
+        const isSleep = c.name.toLowerCase() === 'sleep';
+        const isDowntime = c.name.toLowerCase() === 'downtime';
+        const color = isSleep
+          ? SLEEP_COLOR
+          : isDowntime
+          ? DOWNTIME_COLOR
+          : resolveCategoryColorVar(c.colorToken, c.name).solid;
         if (!byCat.has(c.name)) {
-          byCat.set(c.name, { name: c.name, colorToken: c.colorToken, dedicated: 0, concurrent: 0 });
+          byCat.set(c.name, {
+            name: c.name,
+            colorToken: c.colorToken,
+            color,
+            dedicated: 0,
+            concurrent: 0,
+          });
         }
         const acc = byCat.get(c.name)!;
         acc.dedicated += c.dedicatedSeconds;
@@ -183,48 +258,55 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
       }
     }
 
-    const activeNonSleep = Math.max(0, recordedPrimary - sleepClock);
-    const includeSleep = lensMode === 'full_24h';
+    // Fallback when 0 days are tracked so division stays safe
+    const effectiveWindowSec =
+      trackedWindowSec > 0
+        ? trackedWindowSec
+        : dayViews.reduce((s, v) => s + v.totals.primaryOccupiedSeconds + v.totals.unknownSeconds, 0);
+    const effectiveUnknownSec =
+      trackedCount > 0 ? trackedUnknownSec : effectiveWindowSec;
+    const effectiveWakingWindowSec = Math.max(1, effectiveWindowSec - sleepClock);
 
+    const activeNonSleep = Math.max(0, recordedPrimary - sleepClock);
     const rows = Array.from(byCat.values())
       .filter((r) => (includeSleep ? true : r.name.toLowerCase() !== 'sleep'))
       .sort((a, b) => b.dedicated + b.concurrent - (a.dedicated + a.concurrent));
 
-    const totalWindowSec = dayViews.reduce(
-      (sum, v) => sum + v.totals.primaryOccupiedSeconds + v.totals.unknownSeconds,
-      0
-    );
     const loggedSumForLens = rows.reduce((sum, r) => sum + r.dedicated, 0);
-    const lensPrimaryActivity = includeSleep ? recordedPrimary : activeNonSleep;
-    const denominator =
+    const lensDenominator =
       lensMode === 'full_24h'
-        ? Math.max(1, totalWindowSec)
+        ? Math.max(1, effectiveWindowSec)
         : lensMode === 'waking'
-        ? Math.max(1, totalWindowSec - sleepClock)
+        ? effectiveWakingWindowSec
         : Math.max(1, loggedSumForLens);
 
+    const maxRowSec = Math.max(1, ...rows.map((r) => r.dedicated));
+
     return {
+      trackedCount,
+      avgDenomDays,
       recordedPrimary,
       activeNonSleep,
-      lensPrimaryActivity,
       downtimePrimary,
-      unknownTotal,
       sleepClock,
       hitlistClock,
       backgroundTotal,
-      totalWindowSec,
-      denominator,
+      effectiveWindowSec,
+      effectiveWakingWindowSec,
+      effectiveUnknownSec,
+      lensDenominator,
+      maxRowSec,
       rows,
     };
-  }, [dayViews, lensMode]);
+  }, [dayViews, lensMode, includeSleep, dayCount]);
 
-  // Day-part breakdown for single-day ("Today") view
+  // Day-part breakdown for single-day ("Today") view — colored by actual category!
   const todayDayParts = useMemo(() => {
     if (rangeMode !== '1d' || dayViews.length === 0) return [];
-    return computeDayParts(dayViews[0]);
-  }, [rangeMode, dayViews]);
+    return computeDayPartsByCategory(dayViews[0], includeSleep);
+  }, [rangeMode, dayViews, includeSleep]);
 
-  // Dynamic Y-axis scaling for Logged Only lens
+  // Dynamic Y-axis scaling
   const chartAxisMaxHrs = useMemo(() => {
     if (lensMode === 'full_24h') return 24;
     if (lensMode === 'waking') return 18;
@@ -232,21 +314,33 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
       const act = Math.max(0, v.totals.recordedActivityPrimarySeconds - v.totals.sleepClockSeconds);
       return Math.max(mx, act + v.totals.downtimePrimarySeconds);
     }, 0);
-    return Math.max(4, Math.ceil((maxSec / 3600) / 2) * 2);
+    return Math.max(4, Math.ceil(maxSec / 3600 / 2) * 2);
   }, [lensMode, dayViews]);
 
   const breakdownHeading =
     lensMode === 'full_24h'
-      ? rangeMode === '1d'
-        ? 'Share of Full 24h'
-        : `Share of ${dayCount}-Day Time`
+      ? aggregated.trackedCount > 0 && dayCount > 1
+        ? `Share of ${aggregated.trackedCount} Tracked ${aggregated.trackedCount === 1 ? 'Day' : 'Days'}`
+        : 'Share of Full 24h'
       : lensMode === 'waking'
-      ? rangeMode === '1d'
-        ? 'Share of Waking Hours'
-        : `Share of ${dayCount}-Day Waking Time`
-      : 'Share of Logged Waking Time';
+      ? aggregated.trackedCount > 0 && dayCount > 1
+        ? `Share of Waking Hours (${aggregated.trackedCount} ${aggregated.trackedCount === 1 ? 'day' : 'days'})`
+        : 'Share of Waking Hours'
+      : 'Share of Logged Time';
 
-  const avgDailySuffix = dayCount > 1;
+  // Coverage strip segments (honest 100% overview of tracked window)
+  const coverageStrip = useMemo(() => {
+    const denom = aggregated.lensDenominator;
+    const sleepPct = includeSleep ? (aggregated.sleepClock / denom) * 100 : 0;
+    const activePct = (aggregated.activeNonSleep / denom) * 100;
+    const downPct = (aggregated.downtimePrimary / denom) * 100;
+    const unknownPct = lensMode === 'logged_only' ? 0 : Math.max(0, 100 - sleepPct - activePct - downPct);
+    return { sleepPct, activePct, downPct, unknownPct };
+  }, [aggregated, includeSleep, lensMode]);
+
+  const activePrimaryForLens = includeSleep
+    ? aggregated.recordedPrimary
+    : aggregated.activeNonSleep;
 
   return (
     <div className="fb-tl-page">
@@ -259,9 +353,26 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
           </button>
           <div>
             <p className="fb-analysis-eyebrow">Time Awareness</p>
-            <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: 'var(--fb-text)' }}>
-              Timeline Analytics
-            </h1>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: 'var(--fb-text)' }}>
+                Timeline Analytics
+              </h1>
+              {!loading && dayCount > 1 && (
+                <span
+                  style={{
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    padding: '3px 9px',
+                    borderRadius: 999,
+                    background: 'var(--fb-surface-2)',
+                    border: '1px solid var(--fb-border)',
+                    color: 'var(--fb-text-secondary)',
+                  }}
+                >
+                  {aggregated.trackedCount} of {dayCount} days tracked
+                </span>
+              )}
+            </div>
           </div>
         </div>
 
@@ -316,36 +427,36 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
         </div>
       </div>
 
-      {/* Lens-Aware KPI Ribbon */}
+      {/* Lens-Consistent KPI Ribbon (all % divide by exact lensDenominator) */}
       <div className="fb-kpi-strip" style={{ marginBottom: 18 }}>
         <div className="fb-kpi-tile">
           <div className="fb-tl-kpi-head">
-            <div className="fb-kpi-label">
-              {lensMode === 'full_24h' ? 'Recorded Time' : 'Active Time'}
-            </div>
+            <div className="fb-kpi-label">{includeSleep ? 'Recorded Time' : 'Active Time'}</div>
             <span className="fb-tl-kpi-icon" style={{ background: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)' }}>
               <ClockIcon size={13} />
             </span>
           </div>
-          <div className="fb-kpi-value">{formatTimelineDuration(aggregated.lensPrimaryActivity)}</div>
+          <div className="fb-kpi-value">{formatTimelineDuration(activePrimaryForLens)}</div>
           <div className="fb-kpi-sub">
-            {lensMode === 'full_24h'
+            {includeSleep
               ? `${formatTimelineDuration(aggregated.sleepClock)} sleep · ${formatTimelineDuration(aggregated.activeNonSleep)} active`
-              : `${formatTimelineDuration(Math.round(aggregated.activeNonSleep / dayCount))}/day avg (excl. sleep)`}
+              : `${formatSharePct(aggregated.activeNonSleep, aggregated.lensDenominator)} · ${formatTimelineDuration(
+                  Math.round(aggregated.activeNonSleep / aggregated.avgDenomDays)
+                )}/tracked day`}
           </div>
         </div>
 
         <div className="fb-kpi-tile">
           <div className="fb-tl-kpi-head">
             <div className="fb-kpi-label">Downtime</div>
-            <span className="fb-tl-kpi-icon" style={{ background: 'rgba(124, 138, 130, 0.18)', color: 'var(--fb-text-secondary)' }}>
+            <span className="fb-tl-kpi-icon" style={{ background: 'rgba(161, 98, 7, 0.18)', color: 'var(--fb-text-secondary)' }}>
               <MoonIcon size={13} />
             </span>
           </div>
           <div className="fb-kpi-value">{formatTimelineDuration(aggregated.downtimePrimary)}</div>
           <div className="fb-kpi-sub">
-            {avgDailySuffix
-              ? `${formatTimelineDuration(Math.round(aggregated.downtimePrimary / dayCount))}/day avg`
+            {aggregated.trackedCount > 0 && dayCount > 1
+              ? `${formatTimelineDuration(Math.round(aggregated.downtimePrimary / aggregated.avgDenomDays))}/tracked day`
               : 'Explicit unstructured rest'}
           </div>
         </div>
@@ -362,12 +473,14 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
           <div className="fb-kpi-value">
             {lensMode === 'logged_only'
               ? formatTimelineDuration(aggregated.sleepClock)
-              : formatTimelineDuration(aggregated.unknownTotal)}
+              : formatTimelineDuration(aggregated.effectiveUnknownSec)}
           </div>
           <div className="fb-kpi-sub">
             {lensMode === 'logged_only'
               ? 'Not part of logged ratio'
-              : `${Math.round((aggregated.unknownTotal / Math.max(1, aggregated.totalWindowSec)) * 100)}% of total window`}
+              : `${formatSharePct(aggregated.effectiveUnknownSec, aggregated.lensDenominator)} of ${
+                  includeSleep ? 'tracked 24h' : 'waking hours'
+                }`}
           </div>
         </div>
 
@@ -393,9 +506,9 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
         </div>
       ) : (
         <div className="fb-tl-grid">
-          {/* Left: Single-Day Day-Part Breakdown OR Multi-Day Allocation Stacked Bars */}
+          {/* Left: Single-Day Day-Part OR Multi-Day Category-Colored Stacked Bars */}
           <div className="fb-tl-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
               <div>
                 <p className="fb-analysis-eyebrow">
                   {rangeMode === '1d' ? 'Day-Part Breakdown' : 'Daily Trend'}
@@ -403,7 +516,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                 <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 800, color: 'var(--fb-text)' }}>
                   {rangeMode === '1d'
                     ? 'Today by Time of Day'
-                    : `Past ${dayCount} Days (${lensMode === 'full_24h' ? 'Full 24h' : lensMode === 'waking' ? 'Waking Hours' : 'Logged Only'})`}
+                    : `Past ${dayCount} Days (${includeSleep ? 'Full 24h' : lensMode === 'waking' ? 'Waking Hours' : 'Logged Only'})`}
                 </h2>
               </div>
               {rangeMode !== '1d' && hoveredDay && (
@@ -413,7 +526,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                     Math.max(0, hoveredDay.totals.recordedActivityPrimarySeconds - hoveredDay.totals.sleepClockSeconds)
                   )}{' '}
                   active
-                  {lensMode === 'full_24h' && hoveredDay.totals.sleepClockSeconds > 0
+                  {includeSleep && hoveredDay.totals.sleepClockSeconds > 0
                     ? ` · ${formatTimelineDuration(hoveredDay.totals.sleepClockSeconds)} sleep`
                     : ''}
                 </span>
@@ -424,10 +537,6 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {todayDayParts.map((dp) => {
                   const total = 6 * 3600;
-                  const sleepPct = lensMode === 'full_24h' ? (dp.sleepSeconds / total) * 100 : 0;
-                  const activePct = (dp.activeSeconds / total) * 100;
-                  const downPct = (dp.downtimeSeconds / total) * 100;
-                  const loggedSum = dp.activeSeconds + dp.downtimeSeconds + (lensMode === 'full_24h' ? dp.sleepSeconds : 0);
                   return (
                     <div key={dp.id}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, marginBottom: 5, fontVariantNumeric: 'tabular-nums' }}>
@@ -436,7 +545,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                           <span style={{ color: 'var(--fb-text-muted)', fontSize: 11.5 }}>{dp.rangeLabel}</span>
                         </span>
                         <span style={{ fontWeight: 700, color: 'var(--fb-text-secondary)' }}>
-                          {loggedSum > 0 ? formatTimelineDuration(loggedSum) : 'Unlogged'}
+                          {dp.totalSeconds > 0 ? formatTimelineDuration(dp.totalSeconds) : 'Unlogged'}
                         </span>
                       </div>
                       <div
@@ -449,9 +558,13 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                           display: 'flex',
                         }}
                       >
-                        {sleepPct > 0 && <div style={{ width: `${sleepPct}%`, background: SLEEP_COLOR, opacity: 0.9 }} />}
-                        {activePct > 0 && <div style={{ width: `${activePct}%`, background: 'var(--fb-accent)' }} />}
-                        {downPct > 0 && <div style={{ width: `${downPct}%`, background: DOWNTIME_COLOR }} />}
+                        {dp.segments.map((seg) => (
+                          <div
+                            key={seg.key}
+                            title={`${seg.name}: ${formatTimelineDuration(seg.seconds)}`}
+                            style={{ width: `${(seg.seconds / total) * 100}%`, background: seg.color }}
+                          />
+                        ))}
                       </div>
                     </div>
                   );
@@ -459,7 +572,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
               </div>
             ) : (
               <div className="fb-chart-shell">
-                <svg viewBox="0 0 600 210" className="fb-chart-svg" role="img" aria-label="Daily timeline allocation">
+                <svg viewBox="0 0 600 210" className="fb-chart-svg" role="img" aria-label="Daily timeline allocation by category">
                   <line x1={40} y1={20} x2={586} y2={20} stroke="var(--fb-border)" strokeDasharray="2 4" />
                   <line x1={40} y1={96} x2={586} y2={96} stroke="var(--fb-border)" strokeDasharray="2 4" />
                   <line x1={40} y1={172} x2={586} y2={172} stroke="var(--fb-border)" />
@@ -474,22 +587,22 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                     const x = cx - barW / 2;
                     const chartH = 152;
                     const axisSec = chartAxisMaxHrs * 3600;
+                    const segs = getDayCategorySegments(v, includeSleep);
 
-                    const sleepSec = lensMode === 'full_24h' ? v.totals.sleepClockSeconds : 0;
-                    const activeNonSleep = Math.max(0, v.totals.recordedActivityPrimarySeconds - v.totals.sleepClockSeconds);
-                    const downSec = v.totals.downtimePrimarySeconds;
-
-                    const sleepH = Math.min(chartH, (sleepSec / axisSec) * chartH);
-                    const activeH = Math.min(chartH - sleepH, (activeNonSleep / axisSec) * chartH);
-                    const downH = Math.min(chartH - sleepH - activeH, (downSec / axisSec) * chartH);
-                    const ySleep = 172 - sleepH;
-                    const yAct = ySleep - activeH;
-                    const yDown = yAct - downH;
+                    let cursorY = 172;
+                    const rects = segs.map((seg) => {
+                      const rawH = (seg.seconds / axisSec) * chartH;
+                      const h = Math.max(0, Math.min(cursorY - 20, rawH));
+                      const y = cursorY - h;
+                      cursorY = y;
+                      return { ...seg, y, h };
+                    });
 
                     const showLabel =
                       dayCount <= 7 || idx === 0 || idx === dayViews.length - 1 || idx % 5 === 0;
                     const dateLbl = formatShortDate(v.dateStr);
                     const isHovered = hoveredDay?.dateStr === v.dateStr;
+                    const tooltipLines = segs.map((s) => `${s.name}: ${formatTimelineDuration(s.seconds)}`).join(', ');
 
                     return (
                       <g
@@ -499,12 +612,7 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                         onMouseLeave={() => setHoveredDay(null)}
                         onClick={() => onSelectDate?.(v.dateStr)}
                       >
-                        <title>
-                          {dateLbl}: {formatTimelineDuration(activeNonSleep)} active
-                          {sleepSec > 0 ? `, ${formatTimelineDuration(sleepSec)} sleep` : ''}
-                          {downSec > 0 ? `, ${formatTimelineDuration(downSec)} downtime` : ''}
-                        </title>
-                        {/* Subtle empty-day slot track for spatial grounding */}
+                        <title>{segs.length > 0 ? `${dateLbl} — ${tooltipLines}` : `${dateLbl}: No logs`}</title>
                         <rect
                           x={x}
                           y={20}
@@ -514,9 +622,20 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
                           fill="var(--fb-surface-subtle)"
                           opacity={isHovered ? 0.65 : 0.35}
                         />
-                        {sleepH > 0 && <rect x={x} y={ySleep} width={barW} height={sleepH} rx={3} fill={SLEEP_COLOR} opacity={0.9} />}
-                        {activeH > 0 && <rect x={x} y={yAct} width={barW} height={activeH} rx={3} fill="var(--fb-accent)" />}
-                        {downH > 0 && <rect x={x} y={yDown} width={barW} height={downH} rx={3} fill={DOWNTIME_COLOR} />}
+                        {rects.map((r) =>
+                          r.h > 0 ? (
+                            <rect
+                              key={r.key}
+                              x={x}
+                              y={r.y}
+                              width={barW}
+                              height={r.h}
+                              rx={2.5}
+                              fill={r.color}
+                              opacity={isHovered ? 1 : 0.92}
+                            />
+                          ) : null
+                        )}
                         {showLabel && (
                           <text
                             x={cx}
@@ -536,21 +655,14 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
               </div>
             )}
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, marginTop: 14, fontSize: 11.5, color: 'var(--fb-text-secondary)' }}>
-              <span className="fb-dot-legend">
-                <span className="fb-dot" style={{ background: 'var(--fb-accent)' }} />
-                Active Time
-              </span>
-              {lensMode === 'full_24h' && (
-                <span className="fb-dot-legend">
-                  <span className="fb-dot" style={{ background: SLEEP_COLOR }} />
-                  Sleep
+            {/* Dynamic Category-Matched Legend (One Color = One Meaning!) */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 14, fontSize: 11.5, color: 'var(--fb-text-secondary)' }}>
+              {aggregated.rows.map((r) => (
+                <span key={r.name} className="fb-dot-legend">
+                  <span className="fb-dot" style={{ background: r.color }} />
+                  {r.name}
                 </span>
-              )}
-              <span className="fb-dot-legend">
-                <span className="fb-dot" style={{ background: DOWNTIME_COLOR }} />
-                Downtime
-              </span>
+              ))}
               {lensMode !== 'logged_only' && (
                 <span className="fb-dot-legend">
                   <span
@@ -566,12 +678,67 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
             </div>
           </div>
 
-          {/* Right: Dedicated vs Concurrent Category Breakdown */}
+          {/* Right: Coverage Strip + Relative-Proportional Category Breakdown */}
           <div className="fb-tl-card">
             <p className="fb-analysis-eyebrow">Category Distribution</p>
-            <h2 style={{ margin: '0 0 12px', fontSize: 16.5, fontWeight: 800, color: 'var(--fb-text)' }}>
+            <h2 style={{ margin: '0 0 10px', fontSize: 16.5, fontWeight: 800, color: 'var(--fb-text)' }}>
               {breakdownHeading}
             </h2>
+
+            {/* Full-width Time Coverage Strip */}
+            {aggregated.trackedCount > 0 && (
+              <div style={{ marginBottom: 14 }}>
+                <div
+                  style={{
+                    height: 10,
+                    borderRadius: 999,
+                    background: 'var(--fb-surface-subtle)',
+                    border: '1px solid var(--fb-border)',
+                    overflow: 'hidden',
+                    display: 'flex',
+                  }}
+                >
+                  {coverageStrip.sleepPct > 0 && (
+                    <div
+                      title={`Sleep ${formatSharePct(aggregated.sleepClock, aggregated.lensDenominator)}`}
+                      style={{ width: `${coverageStrip.sleepPct}%`, background: SLEEP_COLOR }}
+                    />
+                  )}
+                  {coverageStrip.activePct > 0 && (
+                    <div
+                      title={`Active ${formatSharePct(aggregated.activeNonSleep, aggregated.lensDenominator)}`}
+                      style={{ width: `${coverageStrip.activePct}%`, background: 'var(--fb-accent)' }}
+                    />
+                  )}
+                  {coverageStrip.downPct > 0 && (
+                    <div
+                      title={`Downtime ${formatSharePct(aggregated.downtimePrimary, aggregated.lensDenominator)}`}
+                      style={{ width: `${coverageStrip.downPct}%`, background: DOWNTIME_COLOR }}
+                    />
+                  )}
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: 'var(--fb-text-muted)', marginTop: 5, fontVariantNumeric: 'tabular-nums' }}>
+                  <span>
+                    {lensMode === 'logged_only'
+                      ? '100% logged waking activities'
+                      : `${formatSharePct(
+                          (includeSleep ? aggregated.sleepClock : 0) +
+                            aggregated.activeNonSleep +
+                            aggregated.downtimePrimary,
+                          aggregated.lensDenominator
+                        )} tracked · ${formatSharePct(
+                          aggregated.effectiveUnknownSec,
+                          aggregated.lensDenominator
+                        )} open`}
+                  </span>
+                  <span>
+                    {dayCount > 1 && aggregated.trackedCount > 0
+                      ? `Avg over ${aggregated.trackedCount} tracked ${aggregated.trackedCount === 1 ? 'day' : 'days'}`
+                      : ''}
+                  </span>
+                </div>
+              </div>
+            )}
 
             {aggregated.rows.length === 0 ? (
               <div
@@ -608,24 +775,26 @@ export const TimelineAnalyticsView: React.FC<TimelineAnalyticsViewProps> = ({
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
                 {aggregated.rows.map((r) => {
-                  const colors = resolveCategoryColorVar(r.colorToken, r.name);
-                  const pct = Math.min(100, Math.round((r.dedicated / aggregated.denominator) * 100));
-                  const perDayAvg = dayCount > 1 ? Math.round(r.dedicated / dayCount) : 0;
+                  const pctStr = formatSharePct(r.dedicated, aggregated.lensDenominator);
+                  // Scale bar width relative to the largest visible category (no identical 2% stubs!)
+                  const barPct = Math.max(4, Math.round((r.dedicated / aggregated.maxRowSec) * 100));
+                  const perTrackedDayAvg =
+                    dayCount > 1 ? Math.round(r.dedicated / aggregated.avgDenomDays) : 0;
                   return (
                     <div key={r.name} style={{ fontVariantNumeric: 'tabular-nums' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, gap: 8 }}>
-                        <span style={{ fontWeight: 700, color: 'var(--fb-text)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                          <span style={{ width: 9, height: 9, borderRadius: 3, background: colors.solid, flexShrink: 0 }} />
+                        <span style={{ fontWeight: 700, color: 'var(--fb-text)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                          <span style={{ width: 9, height: 9, borderRadius: 3, background: r.color, flexShrink: 0 }} />
                           {r.name}
                         </span>
                         <span style={{ color: 'var(--fb-text-secondary)', fontWeight: 700, textAlign: 'right' }}>
-                          {formatTimelineDuration(r.dedicated)} ({pct}%)
-                          {perDayAvg > 0 && ` · ${formatTimelineDuration(perDayAvg)}/d`}
+                          {formatTimelineDuration(r.dedicated)} ({pctStr})
+                          {perTrackedDayAvg > 0 && ` · ${formatTimelineDuration(perTrackedDayAvg)}/d`}
                           {r.concurrent > 0 && ` · +${formatTimelineDuration(r.concurrent)} bg`}
                         </span>
                       </div>
                       <div className="fb-progress-track">
-                        <div className="fb-progress-fill" style={{ width: `${Math.max(2, pct)}%`, background: colors.solid }} />
+                        <div className="fb-progress-fill" style={{ width: `${barPct}%`, background: r.color }} />
                       </div>
                     </div>
                   );
