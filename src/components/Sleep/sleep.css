@@ -270,17 +270,17 @@
 .fb-sleep-modal {
   box-sizing: border-box;
   width: 100%;
-  max-width: 460px;
-  max-height: 90vh;
+  max-width: 520px;
+  max-height: 88vh;
   overflow-y: auto;
   background: var(--fb-surface);
   border: 1px solid var(--fb-border);
   border-radius: 20px;
-  padding: 18px;
-  box-shadow: var(--fb-shadow-card, 0 12px 32px rgba(0, 0, 0, 0.25));
+  padding: 18px 20px 20px;
+  box-shadow: var(--fb-shadow-card, 0 18px 42px rgba(0, 0, 0, 0.3));
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .fb-sleep-modal *,
@@ -289,19 +289,256 @@
   box-sizing: border-box;
 }
 
+.fb-sheet-handle {
+  display: none;
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fb-border-strong);
+  margin: 0 auto 2px;
+  flex-shrink: 0;
+}
+
+.fb-sheet-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  color: var(--fb-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 130ms ease, color 130ms ease;
+}
+
+.fb-sheet-close-btn:hover {
+  border-color: var(--fb-accent);
+  color: var(--fb-text);
+}
+
+/* 3 Equal-Width Sleep Preset Cards */
+.fb-sleep-preset-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.fb-sleep-preset-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 8px 6px;
+  border-radius: 13px;
+  border: 1.5px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  color: var(--fb-text-secondary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 140ms ease;
+}
+
+.fb-sleep-preset-card:hover {
+  border-color: var(--fb-accent);
+}
+
+.fb-sleep-preset-card.is-active {
+  border-color: var(--fb-accent);
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+}
+
+.fb-sleep-preset-card-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--fb-text);
+  white-space: nowrap;
+}
+
+.fb-sleep-preset-card.is-active .fb-sleep-preset-card-title {
+  color: var(--fb-accent-text);
+}
+
+.fb-sleep-preset-card-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fb-text-muted);
+  white-space: nowrap;
+}
+
+/* Bedtime → Wake Span Card */
+.fb-sleep-span-card {
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fb-sleep-hero-duration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fb-sleep-span-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6366F1 0%, #818CF8 55%, var(--fb-accent) 100%);
+  width: 100%;
+}
+
+.fb-sleep-time-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fb-sleep-time-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fb-sleep-time-input {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid var(--fb-border-strong);
+  background: var(--fb-input-bg);
+  color: var(--fb-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-sleep-time-input:focus {
+  outline: none;
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 2px var(--fb-accent-soft);
+}
+
+.fb-sleep-nudge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fb-sleep-nudge-btn {
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface);
+  color: var(--fb-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  min-height: 26px;
+}
+
+.fb-sleep-nudge-btn:hover {
+  border-color: var(--fb-accent);
+  color: var(--fb-accent-text);
+}
+
+/* 5-Step Quality Tiles with Visible Labels */
+.fb-sleep-quality-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fb-sleep-quality-tile {
+  min-height: 54px;
+  border-radius: 12px;
+  border: 1.5px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  color: var(--fb-text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 130ms ease;
+}
+
+.fb-sleep-quality-tile:hover {
+  border-color: var(--fb-warning-border);
+}
+
+.fb-sleep-quality-tile.is-active {
+  border-color: var(--fb-warning-border);
+  background: var(--fb-warning-bg);
+  color: var(--fb-warning);
+}
+
+.fb-sleep-quality-word {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--fb-text-secondary);
+  white-space: nowrap;
+}
+
+.fb-sleep-quality-tile.is-active .fb-sleep-quality-word {
+  color: var(--fb-warning-text);
+}
+
+.fb-sleep-replace-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid var(--fb-warning-border);
+  background: var(--fb-warning);
+  color: #18231F;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .fb-sleep-modal-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 639px) {
   .fb-sleep-modal {
-    border-radius: 20px 20px 0 0;
-    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    max-width: 100vw;
+    width: 100%;
+    max-height: 92vh;
+    border-radius: 24px 24px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  }
+  .fb-sheet-handle {
+    display: block;
   }
   .fb-sleep-modal-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .fb-sleep-preset-card-title {
+    font-size: 11.5px;
   }
 }
 

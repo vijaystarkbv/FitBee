@@ -66,7 +66,7 @@ export const PortalModal: React.FC<PortalModalProps> = ({
         display: 'flex',
         alignItems: align === 'bottom' ? 'flex-end' : 'center',
         justifyContent: 'center',
-        padding: align === 'bottom' ? '16px 12px 0' : '16px',
+        padding: align === 'bottom' ? '0' : '16px',
         overflowY: 'auto',
         animation: 'fadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1)',
       }}

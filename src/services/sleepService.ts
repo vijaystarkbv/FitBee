@@ -13,7 +13,7 @@ export const SLEEP_QUALITY_LABELS: Record<number, string> = {
   2: 'Poor',
   3: 'Fair',
   4: 'Good',
-  5: 'Restorative',
+  5: 'Great',
 };
 
 export function formatSleepQuality(rating: number | null | undefined): string {

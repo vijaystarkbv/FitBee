@@ -28,16 +28,18 @@ export const CATEGORY_COLOR_SWATCHES: Array<{
   soft: string;
   text: string;
 }> = [
-  { token: 'accent', label: 'Sage', solid: 'var(--fb-accent)', soft: 'var(--fb-accent-soft)', text: 'var(--fb-accent-text)' },
-  { token: 'teal', label: 'Teal', solid: '#2F9E8F', soft: 'rgba(47, 158, 143, 0.16)', text: 'var(--fb-text)' },
-  { token: 'indigo', label: 'Indigo', solid: '#6C7AE0', soft: 'rgba(108, 122, 224, 0.17)', text: 'var(--fb-text)' },
-  { token: 'sky', label: 'Sky', solid: '#4A9EDB', soft: 'rgba(74, 158, 219, 0.16)', text: 'var(--fb-text)' },
-  { token: 'mint', label: 'Mint', solid: '#3DA66F', soft: 'rgba(61, 166, 111, 0.16)', text: 'var(--fb-text)' },
-  { token: 'moss', label: 'Moss', solid: '#6D8F4B', soft: 'rgba(109, 143, 75, 0.16)', text: 'var(--fb-text)' },
-  { token: 'amber', label: 'Amber', solid: '#D98A3E', soft: 'rgba(217, 138, 62, 0.16)', text: 'var(--fb-text)' },
-  { token: 'coral', label: 'Coral', solid: '#D66F5B', soft: 'rgba(214, 111, 91, 0.16)', text: 'var(--fb-text)' },
-  { token: 'plum', label: 'Plum', solid: '#9A72CF', soft: 'rgba(154, 114, 207, 0.16)', text: 'var(--fb-text)' },
-  { token: 'slate', label: 'Slate', solid: '#7C8A82', soft: 'rgba(124, 138, 130, 0.16)', text: 'var(--fb-text-secondary)' },
+  { token: 'blue', label: 'Blue', solid: '#3B82F6', soft: 'rgba(59, 130, 246, 0.16)', text: 'var(--fb-text)' },
+  { token: 'teal', label: 'Teal', solid: '#14B8A6', soft: 'rgba(20, 184, 166, 0.16)', text: 'var(--fb-text)' },
+  { token: 'green', label: 'Green', solid: '#22C55E', soft: 'rgba(34, 197, 94, 0.16)', text: 'var(--fb-text)' },
+  { token: 'orange', label: 'Orange', solid: '#F97316', soft: 'rgba(249, 115, 22, 0.16)', text: 'var(--fb-text)' },
+  { token: 'yellow', label: 'Yellow', solid: '#EAB308', soft: 'rgba(234, 179, 8, 0.18)', text: 'var(--fb-text)' },
+  { token: 'sky', label: 'Sky', solid: '#0EA5E9', soft: 'rgba(14, 165, 233, 0.16)', text: 'var(--fb-text)' },
+  { token: 'purple', label: 'Purple', solid: '#A855F7', soft: 'rgba(168, 85, 247, 0.16)', text: 'var(--fb-text)' },
+  { token: 'pink', label: 'Pink', solid: '#EC4899', soft: 'rgba(236, 72, 153, 0.16)', text: 'var(--fb-text)' },
+  { token: 'red', label: 'Red', solid: '#EF4444', soft: 'rgba(239, 68, 68, 0.16)', text: 'var(--fb-text)' },
+  { token: 'brown', label: 'Brown', solid: '#A16207', soft: 'rgba(161, 98, 7, 0.18)', text: 'var(--fb-text)' },
+  { token: 'gray', label: 'Gray', solid: '#94A3B8', soft: 'rgba(148, 163, 184, 0.18)', text: 'var(--fb-text-secondary)' },
+  { token: 'indigo', label: 'Indigo', solid: '#6366F1', soft: 'rgba(99, 102, 241, 0.18)', text: 'var(--fb-text)' },
 ];
 
 export const DEFAULT_TIMELINE_CATEGORIES: Array<{
@@ -48,22 +50,21 @@ export const DEFAULT_TIMELINE_CATEGORIES: Array<{
   sort_order: number;
 }> = [
   { name: 'Education', color_token: 'teal', icon_key: 'book', system_key: 'education', sort_order: 1 },
-  { name: 'Work', color_token: 'accent', icon_key: 'briefcase', system_key: 'work', sort_order: 2 },
-  { name: 'Exercise', color_token: 'mint', icon_key: 'dumbbell', system_key: 'exercise', sort_order: 3 },
-  { name: 'Entertainment', color_token: 'plum', icon_key: 'play', system_key: 'entertainment', sort_order: 4 },
-  { name: 'Meals', color_token: 'amber', icon_key: 'utensils', system_key: 'meals', sort_order: 5 },
-  { name: 'Social', color_token: 'sky', icon_key: 'users', system_key: 'social', sort_order: 6 },
-  { name: 'Travel', color_token: 'coral', icon_key: 'compass', system_key: 'travel', sort_order: 7 },
-  { name: 'Personal', color_token: 'moss', icon_key: 'user', system_key: 'personal', sort_order: 8 },
+  { name: 'Work', color_token: 'blue', icon_key: 'briefcase', system_key: 'work', sort_order: 2 },
+  { name: 'Exercise', color_token: 'green', icon_key: 'dumbbell', system_key: 'exercise', sort_order: 3 },
+  { name: 'Entertainment', color_token: 'purple', icon_key: 'play', system_key: 'entertainment', sort_order: 4 },
+  { name: 'Meals', color_token: 'orange', icon_key: 'utensils', system_key: 'meals', sort_order: 5 },
+  { name: 'Social', color_token: 'pink', icon_key: 'users', system_key: 'social', sort_order: 6 },
+  { name: 'Travel', color_token: 'sky', icon_key: 'compass', system_key: 'travel', sort_order: 7 },
+  { name: 'Personal', color_token: 'red', icon_key: 'user', system_key: 'personal', sort_order: 8 },
   { name: 'Sleep', color_token: 'indigo', icon_key: 'moon', system_key: 'sleep', sort_order: 9 },
-  { name: 'Downtime', color_token: 'slate', icon_key: 'hourglass', system_key: 'downtime', sort_order: 10 },
-  { name: 'Other', color_token: 'slate', icon_key: 'tag', system_key: 'other', sort_order: 11 },
+  { name: 'Downtime', color_token: 'brown', icon_key: 'hourglass', system_key: 'downtime', sort_order: 10 },
+  { name: 'Other', color_token: 'gray', icon_key: 'tag', system_key: 'other', sort_order: 11 },
 ];
 
 /**
- * Resolves a canonical, collision-free color for both built-in and custom categories.
- * Passing categoryNameOrKey ensures legacy DB rows (e.g. Education='protein' vs Sleep='info')
- * always render with distinct colors across Timeline, Breakdown, and Analytics.
+ * Resolves a canonical, collision-free plain color for both built-in and custom categories.
+ * Keeps legacy DB tokens visually separated without requiring a destructive migration.
  */
 export function resolveCategoryColorVar(
   colorToken?: string | null,
@@ -72,44 +73,64 @@ export function resolveCategoryColorVar(
   solid: string;
   soft: string;
   text: string;
+  token: string;
 } {
+  const byToken = (tok: string) => {
+    const sw = CATEGORY_COLOR_SWATCHES.find((c) => c.token === tok) || CATEGORY_COLOR_SWATCHES[0];
+    return { solid: sw.solid, soft: sw.soft, text: sw.text, token: sw.token };
+  };
+
+  // Explicit new plain-color token always wins (lets users recolor built-ins!)
+  const explicitMatch = CATEGORY_COLOR_SWATCHES.find((c) => c.token === colorToken);
+  if (explicitMatch) {
+    return { solid: explicitMatch.solid, soft: explicitMatch.soft, text: explicitMatch.text, token: explicitMatch.token };
+  }
+
+  // Automatic de-duplication for legacy tokens stored in older DB rows
   const key = (categoryNameOrKey || '').trim().toLowerCase();
-  if (key === 'sleep') {
-    const s = CATEGORY_COLOR_SWATCHES.find((c) => c.token === 'indigo')!;
-    return { solid: s.solid, soft: s.soft, text: s.text };
-  }
-  if (key === 'education') {
-    const s = CATEGORY_COLOR_SWATCHES.find((c) => c.token === 'teal')!;
-    return { solid: s.solid, soft: s.soft, text: s.text };
-  }
+  if (key === 'sleep') return byToken('indigo');
+  if (key === 'education') return byToken('teal');
+  if (key === 'work') return byToken('blue');
+  if (key === 'exercise') return byToken('green');
+  if (key === 'meals') return byToken('orange');
+  if (key === 'travel') return byToken('sky');
+  if (key === 'entertainment') return byToken('purple');
+  if (key === 'social') return byToken('pink');
+  if (key === 'personal') return byToken('red');
+  if (key === 'downtime') return byToken('brown');
+  if (key === 'other') return byToken('gray');
+  if (key.includes('fresh') || key.includes('breakfast') || key.includes('morning')) return byToken('yellow');
 
-  const direct = CATEGORY_COLOR_SWATCHES.find((c) => c.token === colorToken);
-  if (direct) {
-    return { solid: direct.solid, soft: direct.soft, text: direct.text };
-  }
-
-  // Backward-compatible mapping for legacy tokens stored in Supabase
+  // Backward-compatible mapping for legacy tokens on custom categories
   switch (colorToken) {
     case 'protein':
-      return { solid: '#2F9E8F', soft: 'rgba(47, 158, 143, 0.16)', text: 'var(--fb-text)' };
+      return byToken('teal');
     case 'carbs':
-      return { solid: '#D98A3E', soft: 'rgba(217, 138, 62, 0.16)', text: 'var(--fb-text)' };
+    case 'amber':
+      return byToken('orange');
     case 'fat':
-      return { solid: '#9A72CF', soft: 'rgba(154, 114, 207, 0.16)', text: 'var(--fb-text)' };
+    case 'plum':
+      return byToken('purple');
     case 'success':
-      return { solid: '#3DA66F', soft: 'rgba(61, 166, 111, 0.16)', text: 'var(--fb-text)' };
+    case 'mint':
+      return byToken('green');
     case 'warning':
-      return { solid: '#D98A3E', soft: 'rgba(217, 138, 62, 0.16)', text: 'var(--fb-text)' };
+      return byToken('yellow');
     case 'danger':
-      return { solid: '#D66F5B', soft: 'rgba(214, 111, 91, 0.16)', text: 'var(--fb-text)' };
+    case 'coral':
+      return byToken('red');
     case 'info':
-      return { solid: '#4A9EDB', soft: 'rgba(74, 158, 219, 0.16)', text: 'var(--fb-text)' };
+      return byToken('sky');
     case 'streak':
-      return { solid: '#6D8F4B', soft: 'rgba(109, 143, 75, 0.16)', text: 'var(--fb-text)' };
+    case 'moss':
+      return byToken('pink');
     case 'muted':
-      return { solid: '#7C8A82', soft: 'rgba(124, 138, 130, 0.16)', text: 'var(--fb-text-secondary)' };
+    case 'slate':
+      return byToken('gray');
+    case 'accent':
+    case 'sage':
     default:
-      return { solid: 'var(--fb-accent)', soft: 'var(--fb-accent-soft)', text: 'var(--fb-accent-text)' };
+      return byToken('blue');
   }
 }
 
@@ -185,6 +206,20 @@ export async function ensureAndFetchCategories(userId: string): Promise<Timeline
   }
 
   return (inserted as TimelineCategory[]).sort((a, b) => a.sort_order - b.sort_order);
+}
+
+export async function updateCategoryColor(
+  userId: string,
+  categoryId: string,
+  colorToken: string
+): Promise<void> {
+  const { error } = await supabase
+    .from('timeline_categories')
+    .update({ color_token: colorToken })
+    .eq('id', categoryId)
+    .eq('user_id', userId);
+  if (error) throw new Error(error.message || 'Could not update category color.');
+  dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { userId });
 }
 
 export async function createCustomCategory(
