@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { MealInput } from './MealInput';
 import { MealReviewCard, EditableMacros } from './MealReviewCard';
 import { MealHistoryList } from './MealHistoryList';
+import { MealDateCalendarPicker } from './MealDateCalendarPicker';
+import { PortalModal } from '../common/PortalModal';
 import {
   deleteMealEntry,
   fetchNutritionDayBundle,
@@ -165,6 +167,28 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
   } | null>(null);
 
   const [editingMeal, setEditingMeal] = useState<MealEntry | null>(null);
+  const [showDatePicker, setShowDatePicker] = useState<boolean>(false);
+  const dateAnchorRef = useRef<HTMLDivElement | null>(null);
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  // Dedicated "+ Add / Edit Meal" modal scoped to selectedDateStr
+  const [showMealModal, setShowMealModal] = useState<boolean>(false);
+  const [modalParsedState, setModalParsedState] = useState<{
+    rawText: string;
+    foods: ParsedFoodItem[];
+    initialTotals: EditableMacros;
+  } | null>(null);
+  const [modalSaved, setModalSaved] = useState<boolean>(false);
+  const [modalError, setModalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => setIsMobileViewport(window.innerWidth < 640);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Quick Re-Log: Recent vs Staples ★ (synced via Supabase pinned_meals + frequent meals)
   const [relogTab, setRelogTab] = useState<'recent' | 'staples'>('recent');
@@ -382,6 +406,122 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
     setEditingMeal(null);
     setIsSaved(false);
     setSaveError(null);
+  };
+
+  const openAddMealModal = () => {
+    setEditingMeal(null);
+    setModalParsedState(null);
+    setModalSaved(false);
+    setModalError(null);
+    setShowMealModal(true);
+  };
+
+  const openEditMealModal = (meal: MealEntry) => {
+    setModalParsedState(null);
+    setModalSaved(false);
+    setModalError(null);
+    setEditingMeal(meal);
+    setShowMealModal(true);
+  };
+
+  const closeMealModal = () => {
+    setShowMealModal(false);
+    setEditingMeal(null);
+    setModalParsedState(null);
+    setModalSaved(false);
+    setModalError(null);
+  };
+
+  const handleModalMealParsed = (
+    rawText: string,
+    foods: ParsedFoodItem[],
+    totals: EditableMacros
+  ) => {
+    setEditingMeal(null);
+    setModalParsedState({ rawText, foods, initialTotals: totals });
+    setModalSaved(false);
+    setModalError(null);
+  };
+
+  const handleSaveModalMeal = async (
+    adjustedMacros: EditableMacros,
+    updatedTitle?: string,
+    updatedFoods?: ParsedFoodItem[]
+  ) => {
+    if (isSaving) return;
+
+    if (editingMeal) {
+      setIsSaving(true);
+      setModalError(null);
+      try {
+        const finalTitle = (updatedTitle || editingMeal.raw_text || 'Logged Meal').trim();
+        const finalFoods = updatedFoods
+          ? updatedFoods
+          : syncFoodBreakdownToTotals(
+              editingMeal.parsed_breakdown || [],
+              {
+                calories: editingMeal.calories,
+                protein: editingMeal.protein,
+                carbs: editingMeal.carbs,
+                fat: editingMeal.fat,
+              },
+              adjustedMacros
+            );
+        const { log } = await updateMealEntry(editingMeal.id, selectedDateStr, {
+          raw_text: finalTitle,
+          parsed_breakdown: finalFoods,
+          totals: adjustedMacros,
+        });
+        if (!isViewingToday) {
+          setPastNutrition(log);
+          await loadSelectedPastDay();
+        }
+        closeMealModal();
+        showToast('Meal updated ✓');
+      } catch (err: any) {
+        setModalError(err?.message || 'Failed to update meal.');
+      } finally {
+        setIsSaving(false);
+      }
+      return;
+    }
+
+    if (!modalParsedState || modalSaved) return;
+    setIsSaving(true);
+    setModalError(null);
+    try {
+      const prevStatus = activeNutrition?.logging_status;
+      const finalTitle = (updatedTitle || modalParsedState.rawText).trim();
+      const syncedFoods = updatedFoods
+        ? updatedFoods
+        : syncFoodBreakdownToTotals(
+            modalParsedState.foods,
+            modalParsedState.initialTotals,
+            adjustedMacros
+          );
+
+      if (isViewingToday) {
+        await onSaveMeal(finalTitle, syncedFoods, adjustedMacros, todayStr);
+      } else {
+        const log = await getOrCreateTodayNutritionLog(profile.id, selectedDateStr);
+        await saveMealEntry(log.id, finalTitle, syncedFoods, adjustedMacros, profile.id, selectedDateStr);
+        await loadSelectedPastDay();
+        if (selectedDateStr === yesterdayStr) loadYesterdayStatus();
+      }
+
+      setModalSaved(true);
+      loadQuickLists();
+      closeMealModal();
+      if (prevStatus === 'fasted' || prevStatus === 'unable_to_log') {
+        showToast(`Updated ${formatShortDate(selectedDateStr)} status from ${prevStatus === 'fasted' ? 'Fasted' : 'Unable to log'} → Logged`);
+      } else {
+        showToast(`Added meal to ${formatShortDate(selectedDateStr)} ✓`);
+      }
+    } catch (err: any) {
+      setModalError(err?.message || 'Failed to save meal.');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleSaveMealClick = async (
@@ -643,56 +783,97 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
           )}
         </div>
 
-        {/* Date Switcher Bar */}
+        {/* Date Switcher Bar (Botanical / Forest themed calendar picker) */}
         <div className="nut-date-bar">
-          <div className="nut-date-switcher">
-            <button
-              type="button"
-              className="nut-date-nav-btn"
-              onClick={() => switchDate(shiftDateKey(selectedDateStr, -1))}
-              aria-label="Previous day"
-            >
-              ‹
-            </button>
-            <label className="nut-date-picker-label" title="Pick a date">
-              <span>{formatFullDayLabel(selectedDateStr, todayStr, yesterdayStr)}</span>
-              <input
-                type="date"
-                className="nut-date-picker-hidden"
-                value={selectedDateStr}
-                max={todayStr}
-                aria-label="Select meal log date"
-                onChange={(e) => switchDate(e.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              className="nut-date-nav-btn"
-              disabled={isViewingToday}
-              onClick={() => switchDate(shiftDateKey(selectedDateStr, 1))}
-              aria-label="Next day"
-            >
-              ›
-            </button>
+          <div className="nut-date-anchor" ref={dateAnchorRef}>
+            <div className="nut-date-switcher">
+              <button
+                type="button"
+                className="nut-date-nav-btn"
+                onClick={() => switchDate(shiftDateKey(selectedDateStr, -1))}
+                aria-label="Previous day"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="nut-date-picker-btn"
+                aria-haspopup="dialog"
+                aria-expanded={showDatePicker}
+                aria-label="Open meal calendar"
+                onClick={() => setShowDatePicker((v) => !v)}
+              >
+                <span>{formatFullDayLabel(selectedDateStr, todayStr, yesterdayStr)}</span>
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{ opacity: 0.72 }}
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="3" ry="3" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="nut-date-nav-btn"
+                disabled={isViewingToday}
+                onClick={() => switchDate(shiftDateKey(selectedDateStr, 1))}
+                aria-label="Next day"
+              >
+                ›
+              </button>
+            </div>
+
+            <MealDateCalendarPicker
+              userId={profile.id}
+              mode="popover"
+              title="Pick Meal Date"
+              anchorRef={dateAnchorRef}
+              selectedDateStr={selectedDateStr}
+              maxDateStr={todayStr}
+              todayStr={todayStr}
+              yesterdayStr={yesterdayStr}
+              isOpen={showDatePicker}
+              onClose={() => setShowDatePicker(false)}
+              onSelectDate={(d) => switchDate(d)}
+            />
           </div>
 
-          {isViewingToday ? (
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+            {isViewingToday ? (
+              <button
+                type="button"
+                className="nut-date-chip"
+                onClick={() => switchDate(yesterdayStr)}
+              >
+                Yesterday
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="nut-date-chip is-today-return"
+                onClick={() => switchDate(todayStr)}
+              >
+                Back to Today ↵
+              </button>
+            )}
             <button
               type="button"
-              className="nut-date-chip"
-              onClick={() => switchDate(yesterdayStr)}
+              className="nut-summary-add-btn"
+              onClick={openAddMealModal}
             >
-              Yesterday
+              {isViewingToday ? '+ Add Meal' : `+ Add Meal to ${formatShortDate(selectedDateStr)}`}
             </button>
-          ) : (
-            <button
-              type="button"
-              className="nut-date-chip is-today-return"
-              onClick={() => switchDate(todayStr)}
-            >
-              Back to Today ↵
-            </button>
-          )}
+          </div>
         </div>
 
         <h1 className="nut-title">{isViewingToday ? 'Log Your Meal' : `Edit Meals · ${formatShortDate(selectedDateStr)}`}</h1>
@@ -815,27 +996,18 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
             </div>
           )}
 
-          {(editingMeal || parsedMealState) && (
+          {parsedMealState && !showMealModal && (
             <div style={{ marginBottom: 20 }}>
               <MealReviewCard
-                mealTitle={editingMeal ? editingMeal.raw_text : parsedMealState?.rawText}
-                initialFoods={editingMeal ? editingMeal.parsed_breakdown : parsedMealState?.foods}
-                initialMacros={
-                  editingMeal
-                    ? {
-                        calories: editingMeal.calories,
-                        protein: editingMeal.protein,
-                        carbs: editingMeal.carbs,
-                        fat: editingMeal.fat,
-                      }
-                    : parsedMealState!.initialTotals
-                }
+                mealTitle={parsedMealState.rawText}
+                initialFoods={parsedMealState.foods}
+                initialMacros={parsedMealState.initialTotals}
                 onSave={handleSaveMealClick}
                 onDiscard={handleDiscardMeal}
                 isSaving={isSaving}
-                isSaved={!editingMeal && isSaved}
+                isSaved={isSaved}
                 saveButtonLabel={saveCtaLabel}
-                editMode={Boolean(editingMeal)}
+                editMode={false}
               />
             </div>
           )}
@@ -844,12 +1016,23 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
         {/* Right Column: Summary + Quick Re-Log (Recent / Staples) + Saved Meals */}
         <div>
           <div className="nut-card" style={{ marginBottom: 20 }}>
-            <h3 className="nut-card-title">
-              {isViewingToday ? "Today's Nutrition Summary" : `${formatShortDate(selectedDateStr)} Summary`}
-            </h3>
-            <p className="nut-card-subtitle">
-              {loadingPastDay ? 'Loading date…' : 'Authoritative daily intake totals'}
-            </p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10, flexWrap: 'wrap' }}>
+              <div>
+                <h3 className="nut-card-title" style={{ marginBottom: 2 }}>
+                  {isViewingToday ? "Today's Nutrition Summary" : `${formatShortDate(selectedDateStr)} Summary`}
+                </h3>
+                <p className="nut-card-subtitle" style={{ marginBottom: 0 }}>
+                  {loadingPastDay ? 'Loading date…' : 'Authoritative daily intake totals'}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="nut-summary-add-btn"
+                onClick={openAddMealModal}
+              >
+                {isViewingToday ? '+ Add Meal' : `+ Add to ${formatShortDate(selectedDateStr)}`}
+              </button>
+            </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10, textAlign: 'center' }}>
               <div style={{ background: 'var(--fb-surface-2)', border: '1px solid var(--fb-border)', borderRadius: 12, padding: '12px 6px' }}>
@@ -1099,21 +1282,18 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
             </div>
           )}
 
-          {/* ── Saved Meals List (Edit / Delete / Move / Pin) ── */}
+          {/* ── Saved Meals List (Add / Edit / Delete / Move / Pin) ── */}
           <MealHistoryList
             meals={activeMeals}
+            userId={profile.id}
             title={listHeading}
             selectedDateStr={selectedDateStr}
             todayStr={todayStr}
             yesterdayStr={yesterdayStr}
             pinnedKeys={pinnedKeys}
-            onEditMeal={(meal) => {
-              setParsedMealState(null);
-              setIsSaved(false);
-              setSaveError(null);
-              setEditingMeal(meal);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onAddMeal={openAddMealModal}
+            addMealLabel={isViewingToday ? '+ Add Meal' : `+ Add Meal to ${formatShortDate(selectedDateStr)}`}
+            onEditMeal={openEditMealModal}
             onDeleteMeal={handleDeleteMeal}
             onMoveMeal={handleMoveMeal}
             onTogglePin={handleTogglePin}
@@ -1121,6 +1301,103 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
           />
         </div>
       </div>
+
+      {/* Dedicated Add / Edit Meal Modal (desktop dialog / mobile bottom sheet) */}
+      {showMealModal && (
+        <PortalModal
+          isOpen={showMealModal}
+          onClose={closeMealModal}
+          labelledBy="nut-meal-modal-title"
+          align={isMobileViewport ? 'bottom' : 'center'}
+          zIndex={1300}
+        >
+          <div className="nut-modal-shell">
+            {isMobileViewport && <div className="fb-sheet-handle" aria-hidden="true" />}
+            <div className="nut-modal-header">
+              <div>
+                <span className="nut-cal-eyebrow">
+                  {formatFullDayLabel(selectedDateStr, todayStr, yesterdayStr)}
+                </span>
+                <h2
+                  id="nut-meal-modal-title"
+                  style={{ margin: '2px 0 0', fontSize: 18, fontWeight: 800, color: 'var(--fb-text)' }}
+                >
+                  {editingMeal
+                    ? 'Edit Meal'
+                    : isViewingToday
+                    ? 'Add Meal to Today'
+                    : `Add Meal to ${formatShortDate(selectedDateStr)}`}
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="fb-sheet-close-btn"
+                aria-label="Close meal modal"
+                onClick={closeMealModal}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              </button>
+            </div>
+
+            {modalError && (
+              <div
+                style={{
+                  background: 'var(--fb-danger-soft)',
+                  border: '1px solid var(--fb-danger-border)',
+                  borderRadius: 11,
+                  padding: '9px 12px',
+                  color: 'var(--fb-danger-text)',
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                }}
+              >
+                {modalError}
+              </div>
+            )}
+
+            {!editingMeal && !modalParsedState && (
+              <MealInput
+                onMealParsed={handleModalMealParsed}
+                isExternalSaved={modalSaved}
+              />
+            )}
+
+            {(editingMeal || modalParsedState) && (
+              <MealReviewCard
+                mealTitle={editingMeal ? editingMeal.raw_text : modalParsedState?.rawText}
+                initialFoods={editingMeal ? editingMeal.parsed_breakdown : modalParsedState?.foods}
+                initialMacros={
+                  editingMeal
+                    ? {
+                        calories: editingMeal.calories,
+                        protein: editingMeal.protein,
+                        carbs: editingMeal.carbs,
+                        fat: editingMeal.fat,
+                      }
+                    : modalParsedState!.initialTotals
+                }
+                onSave={handleSaveModalMeal}
+                onDiscard={() => {
+                  if (editingMeal) {
+                    closeMealModal();
+                  } else {
+                    setModalParsedState(null);
+                    setModalSaved(false);
+                    setModalError(null);
+                  }
+                }}
+                isSaving={isSaving}
+                isSaved={!editingMeal && modalSaved}
+                saveButtonLabel={saveCtaLabel}
+                editMode={Boolean(editingMeal)}
+              />
+            )}
+          </div>
+        </PortalModal>
+      )}
 
       {/* Toast / Undo Delete Bar */}
       {toast && (

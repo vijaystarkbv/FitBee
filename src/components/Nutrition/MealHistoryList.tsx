@@ -2,15 +2,19 @@ import React, { useState } from 'react';
 import { MealEntry } from '../../types/database.types';
 import { normalizeMealKey } from '../../services/nutritionService';
 import { formatDateKey } from '../../services/streakService';
+import { MealDateCalendarPicker } from './MealDateCalendarPicker';
 import './nutrition.css';
 
 interface MealHistoryListProps {
   meals: MealEntry[];
+  userId?: string;
   title?: string;
   selectedDateStr: string;
   todayStr: string;
   yesterdayStr: string;
   pinnedKeys: Set<string>;
+  onAddMeal?: () => void;
+  addMealLabel?: string;
   onEditMeal?: (meal: MealEntry) => void;
   onDeleteMeal?: (meal: MealEntry) => void;
   onMoveMeal?: (meal: MealEntry, targetDateStr: string) => void;
@@ -33,11 +37,14 @@ function formatMealTimestamp(isoString: string, selectedDateStr: string): string
 
 export const MealHistoryList: React.FC<MealHistoryListProps> = ({
   meals,
+  userId,
   title = "Today's Saved Meals",
   selectedDateStr,
   todayStr,
   yesterdayStr,
   pinnedKeys,
+  onAddMeal,
+  addMealLabel = '+ Add Meal',
   onEditMeal,
   onDeleteMeal,
   onMoveMeal,
@@ -45,15 +52,35 @@ export const MealHistoryList: React.FC<MealHistoryListProps> = ({
   onLogAgainToday,
 }) => {
   const [movingMealId, setMovingMealId] = useState<string | null>(null);
+  const [movePickerMeal, setMovePickerMeal] = useState<MealEntry | null>(null);
   const [moveDateVal, setMoveDateVal] = useState<string>(yesterdayStr);
-
-  if (!meals || meals.length === 0) return null;
 
   const isViewingPast = selectedDateStr !== todayStr;
 
+  if (!meals || meals.length === 0) {
+    if (!onAddMeal) return null;
+    return (
+      <div className="nut-empty-meals-card nut-animate-entrance">
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--fb-text-secondary)' }}>
+          {isViewingPast ? 'No meals saved for this day yet.' : 'No meals logged today yet.'}
+        </span>
+        <button type="button" className="nut-summary-add-btn" onClick={onAddMeal}>
+          {addMealLabel}
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="nut-history-section nut-animate-entrance">
-      <h3 className="nut-history-title">{title}</h3>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
+        <h3 className="nut-history-title" style={{ margin: 0 }}>{title}</h3>
+        {onAddMeal && (
+          <button type="button" className="nut-summary-add-btn" onClick={onAddMeal}>
+            {addMealLabel}
+          </button>
+        )}
+      </div>
       <div className="space-y-4">
         {meals.map((meal, index) => {
           const mealTitle =
@@ -188,24 +215,12 @@ export const MealHistoryList: React.FC<MealHistoryListProps> = ({
                       Move to Today
                     </button>
                   )}
-                  <input
-                    type="date"
-                    className="nut-date-input-compact"
-                    value={moveDateVal}
-                    max={todayStr}
-                    aria-label="Pick target date for meal"
-                    onChange={(e) => setMoveDateVal(e.target.value)}
-                  />
                   <button
                     type="button"
                     className="nut-meal-action-btn"
-                    disabled={!moveDateVal || moveDateVal === selectedDateStr || moveDateVal > todayStr}
-                    onClick={() => {
-                      setMovingMealId(null);
-                      onMoveMeal(meal, moveDateVal);
-                    }}
+                    onClick={() => setMovePickerMeal(meal)}
                   >
-                    Move
+                    Pick Date…
                   </button>
                 </div>
               )}
@@ -213,6 +228,28 @@ export const MealHistoryList: React.FC<MealHistoryListProps> = ({
           );
         })}
       </div>
+
+      {onMoveMeal && (
+        <MealDateCalendarPicker
+          userId={userId}
+          mode="modal"
+          title="Move Meal to Date"
+          selectedDateStr={moveDateVal}
+          maxDateStr={todayStr}
+          todayStr={todayStr}
+          yesterdayStr={yesterdayStr}
+          isOpen={Boolean(movePickerMeal)}
+          onClose={() => setMovePickerMeal(null)}
+          onSelectDate={(pickedDate) => {
+            if (movePickerMeal && pickedDate && pickedDate !== selectedDateStr && pickedDate <= todayStr) {
+              setMoveDateVal(pickedDate);
+              setMovingMealId(null);
+              onMoveMeal(movePickerMeal, pickedDate);
+            }
+            setMovePickerMeal(null);
+          }}
+        />
+      )}
     </div>
   );
 };

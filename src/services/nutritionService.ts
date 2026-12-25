@@ -82,6 +82,43 @@ export async function fetchNutritionDayBundle(
 }
 
 /**
+ * Fetches lightweight daily logging statuses & calorie totals for a calendar month
+ * so the Log Meals themed date picker shows accurate Botanical/Forest status dots.
+ */
+export async function fetchMonthNutritionCalendarSummary(
+  userId: string,
+  year: number,
+  month: number
+): Promise<Record<string, { calories: number; status: NutritionLoggingStatus }>> {
+  if (!userId) return {};
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  const startStr = `${year}-${pad(month + 1)}-01`;
+  const endStr = `${year}-${pad(month + 1)}-${pad(lastDay)}`;
+
+  const { data, error } = await supabase
+    .from('nutrition_logs')
+    .select('date, total_calories, logging_status')
+    .eq('user_id', userId)
+    .gte('date', startStr)
+    .lte('date', endStr);
+
+  if (error || !data) return {};
+
+  const out: Record<string, { calories: number; status: NutritionLoggingStatus }> = {};
+  for (const row of data as Array<{
+    date: string;
+    total_calories: number | null;
+    logging_status: NutritionLoggingStatus | null;
+  }>) {
+    const cal = Number(row.total_calories) || 0;
+    const rawStatus = row.logging_status || (cal > 0 ? 'logged' : 'unlogged');
+    out[row.date] = { calories: cal, status: rawStatus };
+  }
+  return out;
+}
+
+/**
  * Gets or creates today's (or target date's) nutrition log row for the user.
  * Concurrency-safe: handles parallel invocations without unique constraint conflicts.
  */
