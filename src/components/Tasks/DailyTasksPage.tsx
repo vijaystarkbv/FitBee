@@ -627,7 +627,7 @@ export const DailyTasksPage: React.FC<DailyTasksPageProps> = ({ profile, onBack 
             </div>
 
             {!bundle || bundle.deadlineTasks.length === 0 ? (
-              <div style={{ fontSize: 12.5, color: 'var(--fb-text-muted)' }}>
+              <div style={{ padding: '22px 14px', textAlign: 'center', borderRadius: 14, border: '1px dashed var(--fb-border-strong)', background: 'var(--fb-surface-2)', fontSize: 13, color: 'var(--fb-text-muted)' }}>
                 No unscheduled deadline tasks. Add a deadline without picking a specific day — it stays visible here until finished.
               </div>
             ) : (
@@ -752,27 +752,49 @@ export const DailyTasksPage: React.FC<DailyTasksPageProps> = ({ profile, onBack 
 
             {!editingTask && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', cursor: 'pointer' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 700, color: 'var(--fb-text)', cursor: 'pointer' }}>
                   <input
                     type="checkbox"
                     checked={formUseScheduled}
                     onChange={(e) => setFormUseScheduled(e.target.checked)}
+                    style={{ accentColor: 'var(--fb-accent)', width: 16, height: 16 }}
                   />
                   <span>Assign to a specific day (optional)</span>
                 </label>
                 {formUseScheduled && (
-                  <input
-                    type="date"
-                    className="fb-sleep-input"
-                    value={formScheduledDate}
-                    onChange={(e) => setFormScheduledDate(e.target.value)}
-                  />
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {[
+                        { label: 'Today', val: todayKey },
+                        { label: 'Tomorrow', val: shiftTaskDateKey(todayKey, 1) },
+                        { label: '+3 days', val: shiftTaskDateKey(todayKey, 3) },
+                      ].map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          className={`fb-task-chip-btn ${formScheduledDate === opt.val ? 'is-accent' : ''}`}
+                          onClick={() => setFormScheduledDate(opt.val)}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+                    <input
+                      type="date"
+                      className="fb-sleep-input"
+                      value={formScheduledDate}
+                      onChange={(e) => setFormScheduledDate(e.target.value)}
+                    />
+                  </div>
                 )}
               </div>
             )}
 
             <div>
-              <label className="fb-sleep-field-label" htmlFor="task-due">Deadline (optional — stays fixed on carry-forward)</label>
+              <label className="fb-sleep-field-label" htmlFor="task-due">Deadline (optional)</label>
+              <div style={{ fontSize: 11, color: 'var(--fb-text-muted)', marginTop: -2, marginBottom: 6 }}>
+                Stays fixed if you carry this task forward to another day.
+              </div>
               <div style={{ display: 'flex', gap: 6 }}>
                 <input
                   id="task-due"
@@ -809,7 +831,7 @@ export const DailyTasksPage: React.FC<DailyTasksPageProps> = ({ profile, onBack 
               <button
                 type="submit"
                 disabled={saving}
-                style={{ flex: 1.5, border: 'none', borderRadius: 12, background: 'var(--fb-accent)', color: 'var(--fb-accent-on)', fontSize: 13.5, fontWeight: 750, padding: '11px', cursor: 'pointer' }}
+                style={{ flex: 1.35, border: 'none', borderRadius: 12, background: 'var(--fb-accent)', color: 'var(--fb-accent-on)', fontSize: 13.5, fontWeight: 750, padding: '11px', cursor: 'pointer' }}
               >
                 {saving ? 'Saving…' : editingTask ? 'Save Changes' : 'Create Task'}
               </button>

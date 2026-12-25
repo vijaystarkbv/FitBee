@@ -120,17 +120,17 @@ export const DayInspectorPanel: React.FC<DayInspectorPanelProps> = ({
       }}
     >
       {/* Header */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-        <div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+        <div style={{ minWidth: 0 }}>
           <span style={{ fontSize: 11, fontWeight: 750, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--fb-text-muted)' }}>
             Day Inspector
           </span>
-          <h3 style={{ margin: '2px 0 0', fontSize: 16, fontWeight: 750, color: 'var(--fb-text)' }}>
+          <h3 style={{ margin: '2px 0 0', fontSize: 15.5, fontWeight: 750, color: 'var(--fb-text)', whiteSpace: 'nowrap' }}>
             {formattedDate}
           </h3>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
           <span
             className="hitlist-num"
             style={{

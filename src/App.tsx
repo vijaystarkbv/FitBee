@@ -265,6 +265,7 @@ export const App: React.FC = () => {
         setHabitsSubRoute(parsed.habitsSub);
         if (parsed.tab === 'habits') {
           if (parsed.habitsSub === 'sleep') setHabitsInitialShortcut('sleep');
+          else if (parsed.habitsSub === 'tasks') setHabitsInitialShortcut('tasks');
           else if (parsed.habitsSub === 'timeline') setHabitsInitialShortcut('timeline');
           else if (parsed.habitsSub === 'timeline_analytics') setHabitsInitialShortcut('timeline_analytics');
           else if (parsed.habitsSub === 'daily_hitlist') setHabitsInitialShortcut('hitlist');

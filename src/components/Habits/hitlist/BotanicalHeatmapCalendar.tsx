@@ -11,7 +11,7 @@ interface BotanicalHeatmapCalendarProps {
   onMonthChange: (year: number, month: number) => void;
 }
 
-const WEEKDAY_HEADERS = ['M', 'T', 'W', 'TH', 'F', 'S', 'SU'];
+const WEEKDAY_HEADERS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 export const BotanicalHeatmapCalendar: React.FC<BotanicalHeatmapCalendarProps> = ({
   analytics,
@@ -91,41 +91,21 @@ export const BotanicalHeatmapCalendar: React.FC<BotanicalHeatmapCalendarProps> =
         <div style={{ display: 'flex', gap: 6 }}>
           <button
             type="button"
+            className="nut-cal-nav-btn"
             aria-label="Previous month"
             onClick={handlePrev}
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              border: '1px solid var(--fb-border)',
-              background: 'var(--fb-surface-2)',
-              color: 'var(--fb-text-secondary)',
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
           >
-            ←
+            ‹
           </button>
           <button
             type="button"
+            className="nut-cal-nav-btn"
             aria-label="Next month"
             disabled={isCurrentOrFutureMonth}
             onClick={handleNext}
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              border: '1px solid var(--fb-border)',
-              background: 'var(--fb-surface-2)',
-              color: 'var(--fb-text-secondary)',
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: isCurrentOrFutureMonth ? 'default' : 'pointer',
-              opacity: isCurrentOrFutureMonth ? 0.35 : 1,
-            }}
+            style={{ opacity: isCurrentOrFutureMonth ? 0.5 : 1 }}
           >
-            →
+            ›
           </button>
         </div>
       </div>
@@ -234,38 +214,39 @@ export const BotanicalHeatmapCalendar: React.FC<BotanicalHeatmapCalendarProps> =
         ))}
       </div>
 
-      {/* Clean Legend */}
+      {/* Clean Single-Row Legend */}
       <div
         style={{
           display: 'flex',
           flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'center',
-          gap: '8px 14px',
+          gap: '6px 10px',
           paddingTop: 10,
           borderTop: '1px solid var(--fb-border)',
-          fontSize: 11,
+          fontSize: 10.5,
           fontWeight: 600,
           color: 'var(--fb-text-secondary)',
+          whiteSpace: 'nowrap',
         }}
       >
         {!isChecklist ? (
           <>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 3, background: 'var(--fb-heat-1)' }} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-heat-1)' }} />
               1–49%
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 3, background: 'var(--fb-heat-2)', border: '1.5px solid var(--fb-heat-arc)' }} />
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-heat-2)', border: '1.5px solid var(--fb-heat-arc)' }} />
               50–99%
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 3, background: 'var(--fb-heat-3)' }} />
-              Goal 100%+
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-heat-3)' }} />
+              Goal 100%
             </span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-              <span style={{ width: 10, height: 10, borderRadius: 3, background: 'var(--fb-heat-4)' }} />
-              Overdrive 125%+
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-heat-4)', boxShadow: 'inset 0 0 0 1px var(--fb-accent)' }} />
+              125%+
             </span>
           </>
         ) : (

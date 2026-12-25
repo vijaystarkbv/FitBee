@@ -127,22 +127,38 @@ export const MonthlyDailyBarChart: React.FC<MonthlyDailyBarChartProps> = ({
           })}
         </div>
 
-        {/* Clean Axis Labels (1, 8, 15, 22, last) */}
+        {/* Exact Grid-Aligned Axis Labels (1, 8, 15, 22, last) */}
         <div
           className="hitlist-num"
           style={{
-            display: 'flex',
-            justifyContent: 'space-between',
+            display: 'grid',
+            gridTemplateColumns: `repeat(${daysInMonth}, minmax(0, 1fr))`,
+            gap: 3,
             fontSize: 10.5,
             color: 'var(--fb-text-muted)',
             marginTop: 5,
+            textAlign: 'center',
           }}
         >
-          <span>1</span>
-          <span>8</span>
-          <span>15</span>
-          <span>22</span>
-          <span>{daysInMonth}</span>
+          {days.map((cell) => {
+            const showTick =
+              cell.dayOfMonth === 1 ||
+              cell.dayOfMonth === 8 ||
+              cell.dayOfMonth === 15 ||
+              cell.dayOfMonth === 22 ||
+              cell.dayOfMonth === daysInMonth;
+            return (
+              <span
+                key={`tick-${cell.dayOfMonth}`}
+                style={{
+                  fontWeight: cell.dateStr === selectedDateStr ? 800 : 500,
+                  color: cell.dateStr === selectedDateStr ? 'var(--fb-accent)' : 'var(--fb-text-muted)',
+                }}
+              >
+                {showTick ? cell.dayOfMonth : ''}
+              </span>
+            );
+          })}
         </div>
       </div>
 

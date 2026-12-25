@@ -132,16 +132,9 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
           </h2>
           <button
             type="button"
+            className="fb-sheet-close-btn"
+            aria-label="Close create habit dialog"
             onClick={onClose}
-            style={{
-              background: 'none',
-              border: 'none',
-              fontSize: 24,
-              color: 'var(--fb-text-muted)',
-              cursor: 'pointer',
-              padding: 4,
-              lineHeight: 1,
-            }}
           >
             ×
           </button>
@@ -236,7 +229,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
               </div>
             )}
 
-            {/* Suggestion Chips */}
+            {/* Clean Consistent Suggestion Chips (1 row on mobile & desktop) */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
               <button
                 id="suggestion-study-btn"
@@ -254,7 +247,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                   transition: 'all 150ms ease',
                 }}
               >
-                ⏱️ Study (Suggested)
+                Study
               </button>
               <button
                 type="button"
@@ -288,7 +281,7 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                   transition: 'all 150ms ease',
                 }}
               >
-                📖 Read
+                Read
               </button>
             </div>
           </div>

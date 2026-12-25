@@ -155,23 +155,11 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
         <div>
           <button
             type="button"
+            className="fb-ghost-pill-btn"
             onClick={onBack}
-            style={{
-              background: 'none',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontFamily: 'inherit',
-              fontSize: 13.5,
-              fontWeight: 650,
-              color: 'var(--fb-text-secondary)',
-              padding: 0,
-              marginBottom: 8,
-            }}
+            style={{ marginBottom: 8 }}
           >
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
             Back to Routine

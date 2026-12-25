@@ -186,19 +186,17 @@ export const HitlistAnalyticsPane: React.FC<HitlistAnalyticsPaneProps> = ({
             <span className="hitlist-kpi-val">
               {analytics.kpis.activeDays} / {analytics.activeEligibleDays > 0 ? analytics.activeEligibleDays : analytics.daysInMonth}
             </span>
-            <span className="hitlist-kpi-sub">
-              {analytics.activeEligibleDays > 0 && analytics.activeEligibleDays < analytics.daysInMonth
-                ? `Tracked days in ${analytics.monthLabel}`
-                : `Showed up in ${analytics.monthLabel}`}
+            <span className="hitlist-kpi-sub" style={{ whiteSpace: 'nowrap' }}>
+              Tracked in {analytics.monthLabel.split(' ')[0]}
             </span>
           </div>
 
           <div className="hitlist-kpi-card">
             <span className="hitlist-kpi-label">Goal Hits</span>
             <span className="hitlist-kpi-val">
-              {analytics.kpis.goalHitDays} / {analytics.daysInMonth}
+              {analytics.kpis.goalHitDays} / {analytics.activeEligibleDays > 0 ? analytics.activeEligibleDays : analytics.daysInMonth}
             </span>
-            <span className="hitlist-kpi-sub">
+            <span className="hitlist-kpi-sub" style={{ whiteSpace: 'nowrap' }}>
               {analytics.kpis.activeDays > 0
                 ? `${Math.round((analytics.kpis.goalHitDays / analytics.kpis.activeDays) * 100)}% of active days`
                 : 'No logs yet'}

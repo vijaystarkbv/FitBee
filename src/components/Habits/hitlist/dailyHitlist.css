@@ -257,17 +257,17 @@
 }
 
 .hitlist-day-cell--future {
-  opacity: 0.38;
+  opacity: 0.56;
   cursor: default;
 }
 
 .hitlist-day-cell--today {
-  border: 1.8px solid var(--fb-accent);
+  border: 1.5px solid var(--fb-accent);
 }
 
 .hitlist-day-cell--selected {
-  outline: 2.5px solid var(--fb-streak);
-  outline-offset: 2px;
+  border: 1.5px solid var(--fb-accent);
+  box-shadow: 0 0 0 2px var(--fb-accent-soft);
 }
 
 .hitlist-day-arc {
@@ -341,15 +341,16 @@
 .hitlist-barchart-target-label {
   position: absolute;
   right: 0;
-  top: -17px;
+  top: -19px;
   font-size: 10px;
   font-weight: 700;
   color: var(--fb-warning-text);
-  background: var(--fb-warning-bg);
+  background: var(--fb-surface);
   border: 1px solid var(--fb-warning-border);
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: 999px;
   white-space: nowrap;
+  z-index: 3;
 }
 
 .hitlist-bar-col {
@@ -373,8 +374,7 @@
 }
 
 .hitlist-bar-col--selected .hitlist-bar-fill {
-  outline: 2px solid var(--fb-text);
-  outline-offset: 1px;
+  box-shadow: 0 0 0 1.5px var(--fb-accent);
 }
 
 /* HabitsPage 7-Day Momentum Dots */

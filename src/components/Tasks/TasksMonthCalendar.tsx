@@ -130,20 +130,20 @@ export const TasksMonthCalendar: React.FC<TasksMonthCalendarProps> = ({
       {/* Calm 2-layer legend */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 12px', marginTop: 12, paddingTop: 10, borderTop: '1px solid var(--fb-border)', fontSize: 11, color: 'var(--fb-text-secondary)' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-success-bg)', border: '1px solid var(--fb-success)' }} />
+          <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-success)' }} />
           All done
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-accent-soft)', border: '1px solid var(--fb-accent)' }} />
+          <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-accent)' }} />
           Partial
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-warning-bg)', border: '1px solid var(--fb-warning)' }} />
+          <span style={{ width: 9, height: 9, borderRadius: 3, background: 'var(--fb-warning)' }} />
           Pending
         </span>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-          <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--fb-danger)' }} />
-          Overdue due
+          <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--fb-danger)' }} />
+          Overdue
         </span>
       </div>
     </div>
