@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Habit, HabitLog, HabitSession, Profile } from '../../types/database.types';
 import {
   calculateAllHabitStreaks,
+  fetchArchivedHabits,
   fetchHabitDataForDate,
   fetchUserHabits,
   toggleChecklistHabit,
@@ -11,6 +12,7 @@ import { useClock } from '../../hooks/useClock';
 import { REALTIME_EVENTS } from '../../services/realtimeService';
 import { CreateHabitModal } from './CreateHabitModal';
 import { EditHabitModal } from './EditHabitModal';
+import { ArchivedHabitsModal } from './ArchivedHabitsModal';
 import { TodayFocusRail, formatTimerClock } from './hitlist/TodayFocusRail';
 import { HitlistAnalyticsPane } from './hitlist/HitlistAnalyticsPane';
 import { useActiveTimerController } from './hitlist/useActiveTimerController';
@@ -42,13 +44,19 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState<boolean>(false);
+  const [isArchiveModalOpen, setIsArchiveModalOpen] = useState<boolean>(false);
+  const [archivedCount, setArchivedCount] = useState<number>(0);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const prevDateKeyRef = useRef<string>(todayKey);
 
   const loadAllData = useCallback(async () => {
     try {
-      const userHabits = await fetchUserHabits(profile.id);
+      const [userHabits, archivedList] = await Promise.all([
+        fetchUserHabits(profile.id),
+        fetchArchivedHabits(profile.id),
+      ]);
       setHabits(userHabits);
+      setArchivedCount(archivedList.length);
       setFocusedHabitId((curr) =>
         curr && userHabits.some((h) => h.id === curr) ? curr : userHabits[0]?.id || ''
       );
@@ -64,7 +72,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
       });
       setStreaksMap(streaks);
     } catch (err) {
-      console.error('Failed to load Daily Hitlist data:', err);
+      console.error('Failed to load Habits Tracker data:', err);
     } finally {
       setLoading(false);
     }
@@ -135,7 +143,7 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
   if (loading) {
     return (
       <div className="hitlist-page" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
-        Loading Your Daily Hitlist...
+        Loading Habits Tracker...
       </div>
     );
   }
@@ -166,39 +174,62 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
-            Back to Habits
+            Back to Routine
           </button>
 
           <h1 style={{ fontSize: 25, fontWeight: 800, color: 'var(--fb-text)', margin: 0, letterSpacing: '-0.02em' }}>
-            Your Daily Hitlist
+            Habits Tracker
           </h1>
           <p style={{ fontSize: 13, color: 'var(--fb-text-secondary)', margin: '3px 0 0', fontWeight: 500 }}>
             {formattedToday}
           </p>
         </div>
 
-        <button
-          id="add-habit-plus-btn"
-          type="button"
-          onClick={() => setIsCreateModalOpen(true)}
-          style={{
-            padding: '10px 16px',
-            borderRadius: 999,
-            border: 'none',
-            backgroundColor: 'var(--fb-accent)',
-            color: 'var(--fb-accent-on)',
-            fontSize: 13.5,
-            fontWeight: 750,
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            cursor: 'pointer',
-            boxShadow: 'var(--fb-shadow-sm)',
-          }}
-        >
-          <span style={{ fontSize: 17, lineHeight: 1 }}>+</span>
-          <span>New Habit</span>
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            id="archived-habits-btn"
+            type="button"
+            onClick={() => setIsArchiveModalOpen(true)}
+            style={{
+              padding: '9px 14px',
+              borderRadius: 999,
+              border: '1px solid var(--fb-border-strong)',
+              backgroundColor: 'var(--fb-surface)',
+              color: 'var(--fb-text-secondary)',
+              fontSize: 13,
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              cursor: 'pointer',
+            }}
+          >
+            <span>Archived{archivedCount > 0 ? ` (${archivedCount})` : ''}</span>
+          </button>
+
+          <button
+            id="add-habit-plus-btn"
+            type="button"
+            onClick={() => setIsCreateModalOpen(true)}
+            style={{
+              padding: '10px 16px',
+              borderRadius: 999,
+              border: 'none',
+              backgroundColor: 'var(--fb-accent)',
+              color: 'var(--fb-accent-on)',
+              fontSize: 13.5,
+              fontWeight: 750,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              cursor: 'pointer',
+              boxShadow: 'var(--fb-shadow-sm)',
+            }}
+          >
+            <span style={{ fontSize: 17, lineHeight: 1 }}>+</span>
+            <span>New Habit</span>
+          </button>
+        </div>
       </div>
 
       {habits.length === 0 ? (
@@ -337,6 +368,23 @@ export const DailyHitlistPage: React.FC<DailyHitlistPageProps> = ({ profile, onB
             ×
           </button>
         </div>
+      )}
+
+      {/* Archived Habits Modal */}
+      {isArchiveModalOpen && (
+        <ArchivedHabitsModal
+          isOpen={isArchiveModalOpen}
+          onClose={() => setIsArchiveModalOpen(false)}
+          userId={profile.id}
+          onRestored={(restored) => {
+            setHabits((prev) => (prev.some((h) => h.id === restored.id) ? prev : [...prev, restored]));
+            setFocusedHabitId(restored.id);
+            bumpRefresh();
+          }}
+          onPermanentlyDeleted={() => {
+            bumpRefresh();
+          }}
+        />
       )}
 
       {/* Create Habit Modal */}

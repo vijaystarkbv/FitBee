@@ -13,6 +13,9 @@ import { WorkoutProgressPage } from './WorkoutProgressPage';
 import { ExtraWorkoutFlow } from '../Workout/ExtraWorkoutFlow';
 import { DailyHitlistPage } from './DailyHitlistPage';
 import { HitlistPreviewCard } from './hitlist/HitlistPreviewCard';
+import { DailyTasksPage } from '../Tasks/DailyTasksPage';
+import { TaskPreviewCard } from '../Tasks/TaskPreviewCard';
+import { fetchTasksDayBundle } from '../../services/taskService';
 import { SleepTrackingPage } from '../Sleep/SleepTrackingPage';
 import { SleepPreviewCard } from '../Sleep/SleepPreviewCard';
 import { DailyTimelinePage } from '../Timeline/DailyTimelinePage';
@@ -36,9 +39,9 @@ interface HabitsPageProps {
   onNavigateWorkout?: () => void;
   onNavigateMeal?: (dateStr?: string) => void;
   resetSignal?: number;
-  initialShortcut?: 'hitlist' | 'sleep' | 'timeline' | 'timeline_analytics' | null;
+  initialShortcut?: 'hitlist' | 'tasks' | 'sleep' | 'timeline' | 'timeline_analytics' | null;
   onConsumeShortcut?: () => void;
-  onSubRouteChange?: (subRoute: 'main' | 'daily_hitlist' | 'sleep' | 'timeline' | 'timeline_analytics') => void;
+  onSubRouteChange?: (subRoute: 'main' | 'daily_hitlist' | 'tasks' | 'sleep' | 'timeline' | 'timeline_analytics') => void;
 }
 
 export const HabitsPage: React.FC<HabitsPageProps> = ({
@@ -66,8 +69,15 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     hasActiveTimer: boolean;
   }>({ recordedSeconds: 0, downtimeSeconds: 0, hasActiveTimer: false });
   const [todayWalking, setTodayWalking] = useState<DailyWalkingLog | null>(null);
+  const [todayTaskSummary, setTodayTaskSummary] = useState<{
+    completedToday: number;
+    totalScheduledToday: number;
+    overdueCount: number;
+    pendingDeadlineCount: number;
+    unfinishedPastCount: number;
+  }>({ completedToday: 0, totalScheduledToday: 0, overdueCount: 0, pendingDeadlineCount: 0, unfinishedPastCount: 0 });
 
-  // Main navigation state: 'habit' | 'analysis'
+  // Main navigation state: 'habit' (Routine) | 'analysis'
   const [activeTab, setActiveTab] = useState<'habit' | 'analysis'>('habit');
   // Sub-view navigation state
   const [subView, setSubView] = useState<
@@ -77,6 +87,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     | 'workout_progress'
     | 'extra_workout'
     | 'daily_hitlist'
+    | 'tasks'
     | 'sleep'
     | 'timeline'
   >('main');
@@ -129,6 +140,24 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     } catch (_) {}
   }, [profile?.id, todayKey]);
 
+  const loadTasksPreview = useCallback(async () => {
+    if (!profile?.id) return;
+    try {
+      const b = await fetchTasksDayBundle(profile.id, todayKey, todayKey);
+      const overdue =
+        b.scheduled.filter((x) => x.isOverdue).length +
+        b.deadlineTasks.filter((x) => x.isOverdue).length;
+      const pendingDeadlines = b.deadlineTasks.filter((x) => x.task.status === 'pending').length;
+      setTodayTaskSummary({
+        completedToday: b.stats.completedScheduled,
+        totalScheduledToday: b.stats.totalScheduled,
+        overdueCount: overdue,
+        pendingDeadlineCount: pendingDeadlines,
+        unfinishedPastCount: b.unresolvedPast.length,
+      });
+    } catch (_) {}
+  }, [profile?.id, todayKey]);
+
   useEffect(() => {
     let alive = true;
     const loadAllHabits = async () => {
@@ -138,6 +167,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
           loadSleepPreview(),
           loadTimelinePreview(),
           loadWalking(),
+          loadTasksPreview(),
         ]);
       } finally {
         if (alive) setLoading(false);
@@ -150,6 +180,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       loadSleepPreview();
       loadTimelinePreview();
       loadWalking();
+      loadTasksPreview();
     };
 
     window.addEventListener(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, handleSync);
@@ -160,6 +191,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     window.addEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
     window.addEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, handleSync);
+    window.addEventListener(REALTIME_EVENTS.TASKS_UPDATED, handleSync);
 
     return () => {
       alive = false;
@@ -171,8 +203,9 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       window.removeEventListener(REALTIME_EVENTS.WALKING_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.SLEEP_UPDATED, handleSync);
       window.removeEventListener(REALTIME_EVENTS.TIMELINE_UPDATED, handleSync);
+      window.removeEventListener(REALTIME_EVENTS.TASKS_UPDATED, handleSync);
     };
-  }, [loadHitlistPreview, loadSleepPreview, loadTimelinePreview, loadWalking]);
+  }, [loadHitlistPreview, loadSleepPreview, loadTimelinePreview, loadWalking, loadTasksPreview]);
 
   const [timelineInitialView, setTimelineInitialView] = useState<'day' | 'analytics'>('day');
 
@@ -189,6 +222,11 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       setActiveTab('habit');
       setSubView('daily_hitlist');
       onSubRouteChange?.('daily_hitlist');
+      onConsumeShortcut?.();
+    } else if (initialShortcut === 'tasks') {
+      setActiveTab('habit');
+      setSubView('tasks');
+      onSubRouteChange?.('tasks');
       onConsumeShortcut?.();
     } else if (initialShortcut === 'sleep') {
       setActiveTab('habit');
@@ -313,6 +351,19 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
     );
   }
 
+  if (subView === 'tasks') {
+    return (
+      <DailyTasksPage
+        profile={profile}
+        onBack={() => {
+          setSubView('main');
+          onSubRouteChange?.('main');
+          void loadTasksPreview();
+        }}
+      />
+    );
+  }
+
   if (subView === 'sleep') {
     return (
       <SleepTrackingPage
@@ -352,7 +403,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   if (loading) {
     return (
       <div className="fb-page-container" style={{ padding: '48px 24px', textAlign: 'center', color: 'var(--fb-text-secondary)' }}>
-        Loading Habits &amp; Insights...
+        Loading Routine &amp; Analysis...
       </div>
     );
   }
@@ -402,7 +453,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       >
         <div>
           <h1 style={{ fontSize: 26, fontWeight: 700, color: 'var(--fb-text)', margin: 0, letterSpacing: '-0.02em' }}>
-            Daily Habits & Consistency
+            Routine &amp; Consistency
           </h1>
           <p style={{ fontSize: 13.5, color: 'var(--fb-text-secondary)', margin: '4px 0 0', fontWeight: 500 }}>
             {formattedToday}
@@ -450,7 +501,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
               gap: 6,
             }}
           >
-            <span>Habit</span>
+            <span>Routine</span>
           </button>
 
           {/* Analysis Tab Button */}
@@ -483,11 +534,24 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
         </div>
       </div>
 
-      {/* ── View 1: Habit Content (Daily Hitlist + Sleep + Timeline; Workout/Meal streaks removed) ── */}
+      {/* ── View 1: Routine Hub (Daily Tasks + Habits Tracker + Daily Timeline + Sleep) ── */}
       {activeTab === 'habit' && (
         <div className="fb-two-col-grid" style={{ animation: 'fadeIn 220ms cubic-bezier(0.4, 0, 0.2, 1)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* ── Actionable Daily Hitlist Card ── */}
+          {/* ── Daily Tasks (One-time tasks, deadlines & carry-forward) ── */}
+          <TaskPreviewCard
+            completedToday={todayTaskSummary.completedToday}
+            totalScheduledToday={todayTaskSummary.totalScheduledToday}
+            overdueCount={todayTaskSummary.overdueCount}
+            pendingDeadlineCount={todayTaskSummary.pendingDeadlineCount}
+            unfinishedPastCount={todayTaskSummary.unfinishedPastCount}
+            onOpen={() => {
+              setSubView('tasks');
+              onSubRouteChange?.('tasks');
+            }}
+          />
+
+          {/* ── Habits Tracker Card (recurring daily habits) ── */}
           <HitlistPreviewCard
             userId={profile.id}
             currentDate={now}

@@ -64,7 +64,7 @@ function clearCachedProfile(userId?: string | null): void {
   }
 }
 
-export type HabitsSubRoute = 'main' | 'daily_hitlist' | 'sleep' | 'timeline' | 'timeline_analytics';
+export type HabitsSubRoute = 'main' | 'daily_hitlist' | 'tasks' | 'sleep' | 'timeline' | 'timeline_analytics';
 
 function parseRouteFromLocation(): {
   tab: NavTab | null;
@@ -82,20 +82,23 @@ function parseRouteFromLocation(): {
     const hash = window.location.hash || '';
     if (hash.startsWith('#/')) {
       const parts = hash.slice(2).split('/').filter(Boolean);
-      const tabPart = parts[0] as NavTab | undefined;
+      const rawTab = parts[0] as string | undefined;
+      const tabPart = (rawTab === 'routine' ? 'habits' : rawTab) as NavTab | undefined;
       if (tabPart && VALID_TABS.includes(tabPart)) {
         const sub = parts[1];
         const sub2 = parts[2];
         if (tabPart === 'settings' && (sub === 'profile' || sub === 'notifications')) {
           return { tab: 'settings', settingsSub: sub, habitsSub: 'main' };
         }
-        if (tabPart === 'habits') {
+        if (tabPart === 'habits' || (tabPart as string) === 'routine') {
           if (sub === 'sleep') return { tab: 'habits', settingsSub: 'main', habitsSub: 'sleep' };
+          if (sub === 'tasks') return { tab: 'habits', settingsSub: 'main', habitsSub: 'tasks' };
           if (sub === 'timeline' && sub2 === 'analytics') {
             return { tab: 'habits', settingsSub: 'main', habitsSub: 'timeline_analytics' };
           }
           if (sub === 'timeline') return { tab: 'habits', settingsSub: 'main', habitsSub: 'timeline' };
-          if (sub === 'hitlist') return { tab: 'habits', settingsSub: 'main', habitsSub: 'daily_hitlist' };
+          if (sub === 'hitlist' || sub === 'tracker') return { tab: 'habits', settingsSub: 'main', habitsSub: 'daily_hitlist' };
+          return { tab: 'habits', settingsSub: 'main', habitsSub: 'main' };
         }
         return { tab: tabPart, settingsSub: 'main', habitsSub: 'main' };
       }
@@ -113,10 +116,12 @@ function buildHashUrl(
     return `#/settings/${settingsSub}`;
   }
   if (tab === 'habits') {
-    if (habitsSub === 'sleep') return '#/habits/sleep';
-    if (habitsSub === 'timeline_analytics') return '#/habits/timeline/analytics';
-    if (habitsSub === 'timeline') return '#/habits/timeline';
-    if (habitsSub === 'daily_hitlist') return '#/habits/hitlist';
+    if (habitsSub === 'sleep') return '#/routine/sleep';
+    if (habitsSub === 'tasks') return '#/routine/tasks';
+    if (habitsSub === 'timeline_analytics') return '#/routine/timeline/analytics';
+    if (habitsSub === 'timeline') return '#/routine/timeline';
+    if (habitsSub === 'daily_hitlist') return '#/routine/tracker';
+    return '#/routine';
   }
   return `#/${tab}`;
 }
@@ -140,11 +145,12 @@ export const App: React.FC = () => {
   const [tabResetNonce, setTabResetNonce] = useState<number>(0);
   const [workoutInitialShortcut, setWorkoutInitialShortcut] = useState<'walking' | null>(null);
   const [mealInitialDate, setMealInitialDate] = useState<string | null>(null);
-  const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | 'sleep' | 'timeline' | 'timeline_analytics' | null>(
+  const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | 'tasks' | 'sleep' | 'timeline' | 'timeline_analytics' | null>(
     () => {
       const initial = parseRouteFromLocation();
       if (initial.tab !== 'habits') return null;
       if (initial.habitsSub === 'sleep') return 'sleep';
+      if (initial.habitsSub === 'tasks') return 'tasks';
       if (initial.habitsSub === 'timeline') return 'timeline';
       if (initial.habitsSub === 'timeline_analytics') return 'timeline_analytics';
       if (initial.habitsSub === 'daily_hitlist') return 'hitlist';
@@ -671,6 +677,10 @@ export const App: React.FC = () => {
             } else {
               navigateTo('settings', 'profile', { returnTab: activeTab });
             }
+          }}
+          onOpenTasks={() => {
+            setHabitsInitialShortcut('tasks');
+            navigateTo('habits', 'main', { habitsSub: 'tasks' });
           }}
           onOpenSleep={() => {
             setHabitsInitialShortcut('sleep');

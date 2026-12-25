@@ -1023,7 +1023,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
       {dayView.unplacedHitlistSessions.length > 0 && (
         <div className="fb-tl-unplaced-box">
           <div style={{ fontWeight: 800, color: 'var(--fb-text)', marginBottom: 6 }}>
-            Unplaced Today (duration-only Hitlist logs)
+            Unplaced Today (duration-only Habit logs)
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
             {dayView.unplacedHitlistSessions.map(({ session, habitName, categoryName }) => (
@@ -1194,7 +1194,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                         </span>
                         {b.source === 'hitlist' && (
                           <span className="fb-tl-badge">
-                            <TargetIcon size={10} /> Hitlist
+                            <TargetIcon size={10} /> Habit
                           </span>
                         )}
                         {showSleepSourceBadge && (
@@ -1275,7 +1275,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
                   <p className="fb-analysis-eyebrow">
-                    Edit {selectedBlock.source === 'sleep' ? 'Sleep Session' : selectedBlock.source === 'hitlist' ? 'Hitlist Session' : 'Entry'}
+                    Edit {selectedBlock.source === 'sleep' ? 'Sleep Session' : selectedBlock.source === 'hitlist' ? 'Habit Session' : 'Entry'}
                   </p>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--fb-text)' }}>
                     {selectedBlock.title}
@@ -1336,7 +1336,7 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                     style={{ marginTop: 2 }}
                   />
                   <span>
-                    Unlink from Daily Hitlist and convert to standalone Timeline activity (adjusts Hitlist goal total).
+                    Unlink from Habits Tracker and convert to standalone Timeline activity (adjusts habit goal total).
                   </span>
                 </label>
               )}

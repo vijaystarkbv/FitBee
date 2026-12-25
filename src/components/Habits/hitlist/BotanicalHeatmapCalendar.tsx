@@ -193,13 +193,16 @@ export const BotanicalHeatmapCalendar: React.FC<BotanicalHeatmapCalendarProps> =
                   id={`habit-calendar-cell-${cell.dateStr}`}
                   type="button"
                   disabled={cell.isFuture}
-                  data-tier={effectiveTier}
+                  data-tier={cell.isPaused ? 0 : effectiveTier}
                   onClick={() => !cell.isFuture && onSelectDate(cell.dateStr)}
                   title={
                     cell.isFuture
                       ? `${cell.dateStr}: Upcoming`
+                      : cell.isPaused
+                      ? `${cell.dateStr}: Paused / Archived (not counted as missed)`
                       : `${cell.dateStr}: ${Math.round(effectiveRatio * 100)}% of target`
                   }
+                  style={cell.isPaused ? { opacity: 0.42, borderStyle: 'dashed' } : undefined}
                   className={`hitlist-day-cell${cell.isFuture ? ' hitlist-day-cell--future' : ''}${
                     cell.isToday ? ' hitlist-day-cell--today' : ''
                   }${isSelected ? ' hitlist-day-cell--selected' : ''}`}

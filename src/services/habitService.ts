@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import { Habit, HabitType, HabitSession, HabitLog, ActiveHabitSession } from '../types/database.types';
+import { Habit, HabitType, HabitSession, HabitLog, ActiveHabitSession, HabitTrackingPeriod } from '../types/database.types';
 import { formatDateKey } from './streakService';
 import { clock } from './clock';
 import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
@@ -177,18 +177,29 @@ export async function createHabit(
       .single();
 
     if (!error && dbData) {
+      // Open the initial tracking period cleanly
+      const todayKey = formatDateKey(clock.now());
+      await supabase.from('habit_tracking_periods').insert({
+        user_id: userId,
+        habit_id: dbData.id,
+        started_date: todayKey,
+        ended_date: null,
+      });
+
       const latestLocal = getLocalStore(userId);
       const localIdx = latestLocal.habits.findIndex((h) => h.id === newHabit.id);
       if (localIdx !== -1) {
         latestLocal.habits[localIdx] = dbData;
         saveLocalStore(userId, latestLocal);
       }
+      dispatchSyncEvent(REALTIME_EVENTS.HABITS_UPDATED, { userId, action: 'create', habitId: dbData.id });
       return dbData;
     }
   } catch (err) {
     console.warn('Could not insert habit into Supabase, using local:', err);
   }
 
+  dispatchSyncEvent(REALTIME_EVENTS.HABITS_UPDATED, { userId, action: 'create', habitId: newHabit.id });
   return newHabit;
 }
 
@@ -349,30 +360,247 @@ export async function updateHabit(
 }
 
 export async function deleteHabit(userId: string, habitId: string): Promise<void> {
-  // Soft delete to preserve historical sessions & streak integrity, and clear active timer
+  // Archive habit atomically (preserves ALL logs, sessions, and Timeline history; closes period; clears active timer)
+  const todayStr = formatDateKey(clock.now());
   const local = getLocalStore(userId);
   const idx = local.habits.findIndex((h) => h.id === habitId);
   if (idx !== -1) {
     local.habits[idx].is_active = false;
+    local.habits[idx].archived_at = clock.now().toISOString();
     saveLocalStore(userId, local);
   }
 
   try {
-    await Promise.all([
-      supabase
-        .from('habits')
-        .update({ is_active: false, updated_at: clock.now().toISOString() })
-        .eq('id', habitId)
-        .eq('user_id', userId),
-      supabase
-        .from('active_habit_sessions')
-        .delete()
-        .eq('user_id', userId)
-        .eq('habit_id', habitId),
-    ]);
+    const { error } = await supabase.rpc('archive_habit_atomic', {
+      p_habit_id: habitId,
+      p_today_date: todayStr,
+    });
+    if (error) {
+      console.warn('archive_habit_atomic RPC fallback:', error);
+      await Promise.all([
+        supabase
+          .from('habits')
+          .update({
+            is_active: false,
+            archived_at: clock.now().toISOString(),
+            updated_at: clock.now().toISOString(),
+          })
+          .eq('id', habitId)
+          .eq('user_id', userId),
+        supabase
+          .from('active_habit_sessions')
+          .delete()
+          .eq('user_id', userId)
+          .eq('habit_id', habitId),
+      ]);
+    }
   } catch (err) {
-    console.warn('Could not deactivate habit / clear active timer in Supabase:', err);
+    console.warn('Could not archive habit in Supabase:', err);
   }
+
+  dispatchSyncEvent(REALTIME_EVENTS.HABITS_UPDATED, { userId, action: 'archive', habitId });
+  dispatchSyncEvent(REALTIME_EVENTS.ACTIVE_TIMER_UPDATED, { userId, habitId });
+}
+
+export async function fetchArchivedHabits(userId: string): Promise<Habit[]> {
+  try {
+    const { data, error } = await supabase
+      .from('habits')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('is_active', false)
+      .order('archived_at', { ascending: false, nullsFirst: false });
+
+    if (!error && data) {
+      return data as Habit[];
+    }
+  } catch (err) {
+    console.warn('Error fetching archived habits:', err);
+  }
+  return [];
+}
+
+export async function fetchHabitTrackingPeriods(
+  userId: string,
+  habitId?: string
+): Promise<HabitTrackingPeriod[]> {
+  try {
+    let query = supabase
+      .from('habit_tracking_periods')
+      .select('*')
+      .eq('user_id', userId)
+      .order('started_date', { ascending: true });
+    if (habitId) {
+      query = query.eq('habit_id', habitId);
+    }
+    const { data, error } = await query;
+    if (!error && data) return data as HabitTrackingPeriod[];
+  } catch (err) {
+    console.warn('Could not fetch habit tracking periods:', err);
+  }
+  return [];
+}
+
+export function isDateInTrackingPeriods(
+  dateStr: string,
+  periods: HabitTrackingPeriod[]
+): boolean {
+  if (!periods || periods.length === 0) return true; // Legacy fallback when no period rows exist
+  return periods.some(
+    (p) => dateStr >= p.started_date && (p.ended_date === null || dateStr <= p.ended_date)
+  );
+}
+
+export async function restoreHabit(userId: string, habitId: string): Promise<Habit | null> {
+  const todayStr = formatDateKey(clock.now());
+  const { data, error } = await supabase.rpc('restore_habit_atomic', {
+    p_habit_id: habitId,
+    p_today_date: todayStr,
+  });
+
+  if (error || !data) {
+    throw new Error(error?.message || 'Could not restore archived habit.');
+  }
+
+  const restored = data as Habit;
+  const local = getLocalStore(userId);
+  const idx = local.habits.findIndex((h) => h.id === restored.id);
+  if (idx !== -1) {
+    local.habits[idx] = restored;
+  } else {
+    local.habits.push(restored);
+  }
+  saveLocalStore(userId, local);
+
+  dispatchSyncEvent(REALTIME_EVENTS.HABITS_UPDATED, { userId, action: 'restore', habitId: restored.id });
+  return restored;
+}
+
+export async function fetchHabitCascadeCounts(
+  userId: string,
+  habitId: string
+): Promise<{ logsCount: number; sessionsCount: number }> {
+  const [logsRes, sessionsRes] = await Promise.all([
+    supabase
+      .from('habit_logs')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('habit_id', habitId),
+    supabase
+      .from('habit_sessions')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('habit_id', habitId),
+  ]);
+  return {
+    logsCount: logsRes.count || 0,
+    sessionsCount: sessionsRes.count || 0,
+  };
+}
+
+export interface ArchivedHabitSummaryStats {
+  trackedDays: number;
+  completedDays: number;
+  totalSeconds: number;
+  sessionsCount: number;
+  periods: HabitTrackingPeriod[];
+  logs: HabitLog[];
+  sessions: HabitSession[];
+}
+
+export async function fetchArchivedHabitStats(
+  userId: string,
+  habitId: string
+): Promise<ArchivedHabitSummaryStats> {
+  const [logsRes, sessionsRes, periods] = await Promise.all([
+    supabase
+      .from('habit_logs')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('habit_id', habitId)
+      .order('date', { ascending: false }),
+    supabase
+      .from('habit_sessions')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('habit_id', habitId)
+      .order('started_at', { ascending: false }),
+    fetchHabitTrackingPeriods(userId, habitId),
+  ]);
+
+  const logs = (logsRes.data || []) as HabitLog[];
+  const sessions = (sessionsRes.data || []) as HabitSession[];
+  const daySet = new Set<string>();
+  let completedDays = 0;
+  let totalSeconds = 0;
+
+  logs.forEach((l) => {
+    if (l.is_completed || (l.actual_duration_seconds || 0) > 0) daySet.add(l.date);
+    if (l.is_completed) completedDays += 1;
+  });
+  sessions.forEach((s) => {
+    daySet.add(s.date);
+    totalSeconds += s.duration_seconds || 0;
+  });
+  if (totalSeconds === 0) {
+    totalSeconds = logs.reduce((sum, l) => sum + (l.actual_duration_seconds || 0), 0);
+  }
+
+  return {
+    trackedDays: daySet.size,
+    completedDays,
+    totalSeconds,
+    sessionsCount: sessions.length,
+    periods,
+    logs,
+    sessions,
+  };
+}
+
+export async function permanentlyDeleteHabit(userId: string, habitId: string): Promise<void> {
+  const { error } = await supabase
+    .from('habits')
+    .delete()
+    .eq('id', habitId)
+    .eq('user_id', userId);
+
+  if (error) {
+    throw new Error(error.message || 'Could not permanently delete habit.');
+  }
+
+  const local = getLocalStore(userId);
+  local.habits = local.habits.filter((h) => h.id !== habitId);
+  local.logs = local.logs.filter((l) => l.habit_id !== habitId);
+  local.sessions = local.sessions.filter((s) => s.habit_id !== habitId);
+  saveLocalStore(userId, local);
+
+  dispatchSyncEvent(REALTIME_EVENTS.HABITS_UPDATED, { userId, action: 'permanent_delete', habitId });
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_LOGS_UPDATED, { userId, habitId });
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_SESSIONS_UPDATED, { userId, habitId });
+  dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { userId, reason: 'habit_deleted' });
+}
+
+export async function deleteChecklistHabitLog(
+  userId: string,
+  habitId: string,
+  dateStr: string
+): Promise<void> {
+  const { error } = await supabase
+    .from('habit_logs')
+    .delete()
+    .eq('user_id', userId)
+    .eq('habit_id', habitId)
+    .eq('date', dateStr);
+
+  if (error) {
+    throw new Error(error.message || 'Could not remove habit log.');
+  }
+
+  const local = getLocalStore(userId);
+  local.logs = local.logs.filter((l) => !(l.habit_id === habitId && l.date === dateStr));
+  saveLocalStore(userId, local);
+
+  dispatchSyncEvent(REALTIME_EVENTS.HABIT_LOGS_UPDATED, { habitId, dateStr });
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1034,11 +1262,13 @@ function parseDateStrToEpochDay(dateStr: string): number | null {
 }
 
 /**
- * Computes current and best consecutive completion streaks from a habit's logs.
+ * Computes current (strictly inside the active tracking period) and all-time best
+ * consecutive completion streaks from a habit's logs.
  */
 export function computeHabitStreakFromLogs(
   allLogs: HabitLog[],
-  currentDate: Date
+  currentDate: Date,
+  activePeriodStartDate?: string | null
 ): { currentStreak: number; bestStreak: number } {
   const completionMap = new Map<string, boolean>();
   allLogs.forEach((l) => {
@@ -1048,24 +1278,30 @@ export function computeHabitStreakFromLogs(
   const todayStr = formatDateKey(currentDate);
   const todayCompleted = Boolean(completionMap.get(todayStr));
 
-  // Determine current streak without discarding bestStreak when currentStreak === 0
+  // Determine current streak strictly within the currently active tracking period
   let currentStreak = 0;
   const checkDate = new Date(currentDate);
+  const allowDate = (dStr: string) =>
+    !activePeriodStartDate || dStr >= activePeriodStartDate;
 
-  if (todayCompleted) {
+  if (todayCompleted && allowDate(todayStr)) {
     currentStreak = 1;
     checkDate.setDate(checkDate.getDate() - 1);
   } else {
     checkDate.setDate(checkDate.getDate() - 1);
-    if (!completionMap.get(formatDateKey(checkDate))) {
+    const yStr = formatDateKey(checkDate);
+    if (!allowDate(yStr) || !completionMap.get(yStr)) {
       currentStreak = 0;
     }
   }
 
-  if (todayCompleted || completionMap.get(formatDateKey(checkDate))) {
+  if (
+    (todayCompleted && allowDate(todayStr)) ||
+    (allowDate(formatDateKey(checkDate)) && completionMap.get(formatDateKey(checkDate)))
+  ) {
     while (true) {
       const dStr = formatDateKey(checkDate);
-      if (completionMap.get(dStr)) {
+      if (allowDate(dStr) && completionMap.get(dStr)) {
         currentStreak++;
         checkDate.setDate(checkDate.getDate() - 1);
       } else {
@@ -1074,7 +1310,7 @@ export function computeHabitStreakFromLogs(
     }
   }
 
-  // Calculate best streak historically using DST-safe UTC epoch days
+  // Calculate all-time best streak historically across all tracking periods using DST-safe epoch days
   let bestStreak = currentStreak;
   const sortedDates = Array.from(completionMap.keys()).sort();
   let tempStreak = 0;
@@ -1109,16 +1345,21 @@ export async function calculateHabitStreak(
 ): Promise<{ currentStreak: number; bestStreak: number }> {
   const local = getLocalStore(userId);
   let allLogs: HabitLog[] = [];
+  let periods: HabitTrackingPeriod[] = [];
 
   try {
-    const { data, error } = await supabase
-      .from('habit_logs')
-      .select('*')
-      .eq('habit_id', habit.id)
-      .eq('user_id', userId);
+    const [logsRes, periodRows] = await Promise.all([
+      supabase
+        .from('habit_logs')
+        .select('*')
+        .eq('habit_id', habit.id)
+        .eq('user_id', userId),
+      fetchHabitTrackingPeriods(userId, habit.id),
+    ]);
 
-    if (!error && data) {
-      allLogs = data;
+    periods = periodRows;
+    if (!logsRes.error && logsRes.data) {
+      allLogs = logsRes.data;
     } else {
       allLogs = local.logs.filter((l) => l.habit_id === habit.id);
     }
@@ -1126,11 +1367,13 @@ export async function calculateHabitStreak(
     allLogs = local.logs.filter((l) => l.habit_id === habit.id);
   }
 
-  return computeHabitStreakFromLogs(allLogs, currentDate);
+  const openPeriod = periods.find((p) => p.ended_date === null);
+  const activeStart = habit.is_active ? openPeriod?.started_date || null : '9999-12-31';
+  return computeHabitStreakFromLogs(allLogs, currentDate, activeStart);
 }
 
 /**
- * Fetches logs once for all supplied habits and computes current & best streaks in memory.
+ * Fetches logs & tracking periods once for all supplied habits and computes current & best streaks.
  */
 export async function calculateAllHabitStreaks(
   habits: Habit[],
@@ -1143,16 +1386,21 @@ export async function calculateAllHabitStreaks(
   const habitIds = habits.map((h) => h.id);
   const local = getLocalStore(userId);
   let allLogs: HabitLog[] = [];
+  let allPeriods: HabitTrackingPeriod[] = [];
 
   try {
-    const { data, error } = await supabase
-      .from('habit_logs')
-      .select('*')
-      .eq('user_id', userId)
-      .in('habit_id', habitIds);
+    const [logsRes, periodRows] = await Promise.all([
+      supabase
+        .from('habit_logs')
+        .select('*')
+        .eq('user_id', userId)
+        .in('habit_id', habitIds),
+      fetchHabitTrackingPeriods(userId),
+    ]);
 
-    if (!error && data) {
-      allLogs = data;
+    allPeriods = periodRows;
+    if (!logsRes.error && logsRes.data) {
+      allLogs = logsRes.data;
     } else {
       allLogs = local.logs.filter((l) => habitIds.includes(l.habit_id));
     }
@@ -1168,7 +1416,9 @@ export async function calculateAllHabitStreaks(
   });
 
   habits.forEach((h) => {
-    result[h.id] = computeHabitStreakFromLogs(logsByHabit.get(h.id) || [], currentDate);
+    const openPeriod = allPeriods.find((p) => p.habit_id === h.id && p.ended_date === null);
+    const activeStart = h.is_active ? openPeriod?.started_date || null : '9999-12-31';
+    result[h.id] = computeHabitStreakFromLogs(logsByHabit.get(h.id) || [], currentDate, activeStart);
   });
 
   return result;
@@ -1682,10 +1932,11 @@ export async function fetchHabitMonthlyAnalytics(
   const local = getLocalStore(userId);
   let rangeLogs: HabitLog[] = [];
   let rangeSessions: HabitSession[] = [];
+  let trackingPeriods: HabitTrackingPeriod[] = [];
   let streakInfo = { currentStreak: 0, bestStreak: 0 };
 
   try {
-    const [logsRes, sessionsRes, streakRes] = await Promise.all([
+    const [logsRes, sessionsRes, streakRes, periodRows] = await Promise.all([
       supabase
         .from('habit_logs')
         .select('*')
@@ -1704,7 +1955,10 @@ export async function fetchHabitMonthlyAnalytics(
             .lte('date', currEndStr)
             .order('started_at', { ascending: true }),
       calculateHabitStreak(habit, userId, currentDate),
+      fetchHabitTrackingPeriods(userId, habit.id),
     ]);
+
+    trackingPeriods = periodRows;
 
     rangeLogs =
       !logsRes.error && logsRes.data
@@ -1762,6 +2016,7 @@ export async function fetchHabitMonthlyAnalytics(
   // Current month strictly 1..daysInMonth
   const days: DayAnalyticsCell[] = [];
   let activeDays = 0;
+  let activeEligibleDays = 0;
   let goalHitDays = 0;
   let totalSeconds = 0;
   let maxDailyActual = 0;
@@ -1777,6 +2032,8 @@ export async function fetchHabitMonthlyAnalytics(
     const daySessions = (sessionsByDate.get(dStr) || []).sort(
       (a, b) => new Date(a.started_at).getTime() - new Date(b.started_at).getTime()
     );
+    const hasActivity = Boolean(log?.is_completed) || (log?.actual_duration_seconds || 0) > 0 || daySessions.length > 0;
+    const isPaused = !isFuture && trackingPeriods.length > 0 && !isDateInTrackingPeriods(dStr, trackingPeriods) && !hasActivity;
 
     const dayTarget = isChecklist
       ? 1
@@ -1786,6 +2043,7 @@ export async function fetchHabitMonthlyAnalytics(
     let isCompleted = false;
 
     if (!isFuture) {
+      if (!isPaused) activeEligibleDays += 1;
       if (isChecklist) {
         isCompleted = Boolean(log?.is_completed);
         actualSeconds = isCompleted ? 1 : 0;
@@ -1822,6 +2080,7 @@ export async function fetchHabitMonthlyAnalytics(
       isCompleted,
       isFuture,
       isToday,
+      isPaused,
       tier,
       log,
       sessions: daySessions,
@@ -1864,6 +2123,8 @@ export async function fetchHabitMonthlyAnalytics(
     year,
     month,
     daysInMonth,
+    activeEligibleDays,
+    trackingPeriods,
     isCurrentMonth,
     monthLabel,
     days,

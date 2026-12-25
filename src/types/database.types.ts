@@ -257,8 +257,50 @@ export interface Habit {
   reminder_hour?: number | null;
   timeline_category_key?: string | null;
   is_active: boolean;
+  archived_at?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface HabitTrackingPeriod {
+  id: string;
+  user_id: string;
+  habit_id: string;
+  started_date: string; // YYYY-MM-DD
+  ended_date: string | null; // NULL = active
+  created_at: string;
+}
+
+// ── Daily Tasks & Calendar Types ──
+
+export type TaskStatus = 'pending' | 'completed' | 'dropped';
+export type TaskDayStatus = 'pending' | 'completed' | 'carried_forward' | 'dropped';
+
+export interface Task {
+  id: string;
+  user_id: string;
+  title: string;
+  notes: string | null;
+  due_date: string | null; // YYYY-MM-DD (never shifts on carry-forward)
+  current_scheduled_date: string | null; // YYYY-MM-DD (NULL for pure deadline tasks)
+  status: TaskStatus;
+  completed_at: string | null;
+  completed_on_date: string | null;
+  carry_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TaskDayOccurrence {
+  id: string;
+  user_id: string;
+  task_id: string;
+  scheduled_date: string; // YYYY-MM-DD
+  day_status: TaskDayStatus;
+  carried_from_date: string | null;
+  carried_to_date: string | null;
+  acted_at: string | null;
+  created_at: string;
 }
 
 export interface ActiveTimeSegment {

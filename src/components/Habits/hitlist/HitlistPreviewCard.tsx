@@ -119,7 +119,7 @@ export const HitlistPreviewCard: React.FC<HitlistPreviewCardProps> = ({
             </div>
             <div>
               <h2 className="hd-card-title" style={{ margin: 0, fontSize: 16 }}>
-                Your Daily Hitlist
+                Habits Tracker
               </h2>
               <p style={{ fontSize: 12.5, color: 'var(--fb-text-secondary)', margin: '2px 0 0' }}>
                 {habits.length === 0

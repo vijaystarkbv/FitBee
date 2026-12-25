@@ -1,6 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Habit, HabitType } from '../../types/database.types';
-import { createHabit, formatHourLabel } from '../../services/habitService';
+import {
+  createHabit,
+  fetchArchivedHabits,
+  formatHourLabel,
+  restoreHabit,
+} from '../../services/habitService';
 import { PortalModal } from '../common/PortalModal';
 
 interface CreateHabitModalProps {
@@ -24,6 +29,35 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
   const [reminderHour, setReminderHour] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [archivedHabits, setArchivedHabits] = useState<Habit[]>([]);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isOpen || !userId) return;
+    fetchArchivedHabits(userId).then(setArchivedHabits).catch(() => {});
+  }, [isOpen, userId]);
+
+  const matchingArchived = useMemo(() => {
+    const q = name.trim().toLowerCase();
+    if (!q) return null;
+    return archivedHabits.find((h) => h.name.trim().toLowerCase() === q) || null;
+  }, [name, archivedHabits]);
+
+  const handleRestoreArchived = async (habit: Habit) => {
+    setRestoringId(habit.id);
+    setErrorMsg('');
+    try {
+      const restored = await restoreHabit(userId, habit.id);
+      if (restored) {
+        onHabitCreated(restored);
+        onClose();
+      }
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Could not restore archived habit.');
+    } finally {
+      setRestoringId(null);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -130,6 +164,37 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
         )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          {/* Previously Tracked (Archived) Habits — Reactivate same ID & history */}
+          {archivedHabits.length > 0 && (
+            <div style={{ backgroundColor: 'var(--fb-surface-2)', border: '1px solid var(--fb-border)', borderRadius: 12, padding: '10px 12px' }}>
+              <div style={{ fontSize: 11.5, fontWeight: 750, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--fb-text-muted)', marginBottom: 8 }}>
+                Previously Tracked Habits (Restart with history)
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {archivedHabits.map((ah) => (
+                  <button
+                    key={ah.id}
+                    type="button"
+                    disabled={restoringId === ah.id}
+                    onClick={() => handleRestoreArchived(ah)}
+                    style={{
+                      background: 'var(--fb-accent-soft)',
+                      color: 'var(--fb-accent-text)',
+                      border: '1px solid var(--fb-accent-soft-border)',
+                      borderRadius: 999,
+                      padding: '5px 11px',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {restoringId === ah.id ? 'Restoring…' : `↺ Restart ${ah.name}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Habit Name */}
           <div>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 650, color: 'var(--fb-text)', marginBottom: 6 }}>
@@ -156,6 +221,20 @@ export const CreateHabitModal: React.FC<CreateHabitModalProps> = ({
                 transition: 'border-color 150ms ease',
               }}
             />
+
+            {/* Duplicate guard matching archived habit */}
+            {matchingArchived && (
+              <div style={{ marginTop: 8, padding: '8px 11px', borderRadius: 10, background: 'var(--fb-warning-bg)', border: '1px solid var(--fb-warning-border)', color: 'var(--fb-warning-text)', fontSize: 12, display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <span>You previously tracked <strong>{matchingArchived.name}</strong>. Restart it to keep all prior history?</span>
+                <button
+                  type="button"
+                  onClick={() => handleRestoreArchived(matchingArchived)}
+                  style={{ border: '1px solid var(--fb-warning-border)', background: 'var(--fb-surface)', color: 'var(--fb-text)', borderRadius: 999, padding: '4px 10px', fontSize: 11.5, fontWeight: 700, cursor: 'pointer' }}
+                >
+                  Restart Existing
+                </button>
+              </div>
+            )}
 
             {/* Suggestion Chips */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>

@@ -139,6 +139,36 @@ export const HitlistAnalyticsPane: React.FC<HitlistAnalyticsPaneProps> = ({
         )}
       </div>
 
+      {/* Lifecycle Tracking Periods Breakdown (shown when habit was archived & restarted) */}
+      {analytics && analytics.trackingPeriods.length > 1 && (
+        <div className="hd-card" style={{ padding: '14px 16px' }}>
+          <div style={{ fontSize: 11, fontWeight: 750, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--fb-text-muted)', marginBottom: 8 }}>
+            Lifecycle History ({analytics.trackingPeriods.length} Tracking Periods)
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {analytics.trackingPeriods.map((p, idx) => (
+              <div
+                key={p.id}
+                style={{
+                  fontSize: 12,
+                  padding: '6px 10px',
+                  borderRadius: 10,
+                  background: p.ended_date === null ? 'var(--fb-accent-soft)' : 'var(--fb-surface-2)',
+                  border: `1px solid ${p.ended_date === null ? 'var(--fb-accent-soft-border)' : 'var(--fb-border)'}`,
+                  color: p.ended_date === null ? 'var(--fb-accent-text)' : 'var(--fb-text-secondary)',
+                  fontWeight: 650,
+                }}
+              >
+                Period {idx + 1}: {p.started_date} → {p.ended_date || 'Present'}
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--fb-text-muted)', marginTop: 6 }}>
+            Archived pauses between periods are excluded from missed days and Current Streak. All-time Best Streak remains preserved.
+          </div>
+        </div>
+      )}
+
       {/* KPI Strip (Goal Streak, Active Days, Goal Hits, Monthly Volume) */}
       {analytics && (
         <div className="hitlist-kpi-grid">
@@ -154,9 +184,13 @@ export const HitlistAnalyticsPane: React.FC<HitlistAnalyticsPaneProps> = ({
           <div className="hitlist-kpi-card">
             <span className="hitlist-kpi-label">Active Days</span>
             <span className="hitlist-kpi-val">
-              {analytics.kpis.activeDays} / {analytics.daysInMonth}
+              {analytics.kpis.activeDays} / {analytics.activeEligibleDays > 0 ? analytics.activeEligibleDays : analytics.daysInMonth}
             </span>
-            <span className="hitlist-kpi-sub">Showed up in {analytics.monthLabel}</span>
+            <span className="hitlist-kpi-sub">
+              {analytics.activeEligibleDays > 0 && analytics.activeEligibleDays < analytics.daysInMonth
+                ? `Tracked days in ${analytics.monthLabel}`
+                : `Showed up in ${analytics.monthLabel}`}
+            </span>
           </div>
 
           <div className="hitlist-kpi-card">

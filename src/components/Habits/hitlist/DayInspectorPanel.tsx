@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Habit, HabitSession } from '../../../types/database.types';
 import {
+  deleteChecklistHabitLog,
   deleteHabitSession,
   formatDuration,
   formatDurationShort,
@@ -79,6 +80,16 @@ export const DayInspectorPanel: React.FC<DayInspectorPanelProps> = ({
     }
   };
 
+  const handleDeleteChecklistDay = async () => {
+    setBusyId('checklist-del');
+    try {
+      await deleteChecklistHabitLog(userId, habit.id, dayCell.dateStr);
+      onMutated();
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleDeleteSession = async (session: HabitSession) => {
     setBusyId(session.id);
     try {
@@ -143,16 +154,40 @@ export const DayInspectorPanel: React.FC<DayInspectorPanelProps> = ({
             }}
           >
             {isTimed ? (
-              `${pct}% of goal`
+              dayCell.isPaused ? 'Paused' : `${pct}% of goal`
             ) : isCompleted ? (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                 <CheckIcon size={12} />
                 Done
               </span>
+            ) : dayCell.isPaused ? (
+              'Paused'
             ) : (
               'Missed'
             )}
           </span>
+
+          {!isTimed && dayCell.log && (
+            <button
+              type="button"
+              disabled={busyId === 'checklist-del'}
+              aria-label="Remove checklist log for this day"
+              title="Remove accidental log"
+              onClick={handleDeleteChecklistDay}
+              style={{
+                border: '1px solid var(--fb-border)',
+                background: 'var(--fb-surface-2)',
+                color: 'var(--fb-danger-text)',
+                borderRadius: 8,
+                padding: '4px 7px',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+              }}
+            >
+              <TrashIcon size={12} />
+            </button>
+          )}
 
           {isTimed && !dayCell.isFuture && (
             <button

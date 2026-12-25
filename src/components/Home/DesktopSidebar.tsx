@@ -9,6 +9,7 @@ interface DesktopSidebarProps {
   displayName: string;
   email: string;
   onOpenProfile: () => void;
+  onOpenTasks?: () => void;
   onOpenSleep?: () => void;
   onOpenTimeline?: () => void;
 }
@@ -20,14 +21,16 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
   displayName,
   email,
   onOpenProfile,
+  onOpenTasks,
   onOpenSleep,
   onOpenTimeline,
 }) => {
   const isTimelineActive =
     activeTab === 'habits' &&
     (activeHabitsSubRoute === 'timeline' || activeHabitsSubRoute === 'timeline_analytics');
+  const isTasksActive = activeTab === 'habits' && activeHabitsSubRoute === 'tasks';
   const isSleepActive = activeTab === 'habits' && activeHabitsSubRoute === 'sleep';
-  const isHabitsHubActive = activeTab === 'habits' && !isTimelineActive && !isSleepActive;
+  const isHabitsHubActive = activeTab === 'habits' && !isTimelineActive && !isSleepActive && !isTasksActive;
   const { preference, setTheme } = useTheme();
   const initial = (displayName || email || 'U')[0].toUpperCase();
 
@@ -72,13 +75,13 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             className={`fb-sidebar-nav-btn${isHabitsHubActive ? ' active' : ''}`}
             aria-current={isHabitsHubActive ? 'page' : undefined}
             onClick={() => onSelectTab('habits')}
-            title="Habits & Insights"
+            title="Routine & Analysis"
           >
             <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="9" />
               <polyline points="9 12 11 14 15 9" />
             </svg>
-            <span className="fb-sidebar-label">Habits & Analysis</span>
+            <span className="fb-sidebar-label">Routine &amp; Analysis</span>
           </button>
 
           <button
@@ -111,6 +114,23 @@ export const DesktopSidebar: React.FC<DesktopSidebarProps> = ({
             </svg>
             <span className="fb-sidebar-label">Workout</span>
           </button>
+
+          {onOpenTasks && (
+            <button
+              type="button"
+              className={`fb-sidebar-nav-btn${isTasksActive ? ' active' : ''}`}
+              aria-current={isTasksActive ? 'page' : undefined}
+              onClick={onOpenTasks}
+              title="Daily Tasks"
+            >
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="17" rx="3" />
+                <path d="M8 10l2.5 2.5L16 7" />
+                <line x1="8" y1="16.5" x2="16" y2="16.5" />
+              </svg>
+              <span className="fb-sidebar-label">Daily Tasks</span>
+            </button>
+          )}
 
           {onOpenTimeline && (
             <button

@@ -12,6 +12,7 @@ export const REALTIME_EVENTS = {
   WEIGHT_UPDATED: 'fitbee:weight_updated',
   SLEEP_UPDATED: 'fitbee:sleep_updated',
   TIMELINE_UPDATED: 'fitbee:timeline_updated',
+  TASKS_UPDATED: 'fitbee:tasks_updated',
   PROFILE_UPDATED: 'fitbee:profile_updated',
 } as const;
 
@@ -267,6 +268,47 @@ export function initRealtime(userId: string): () => void {
     },
     (payload) => {
       dispatchSyncEvent(REALTIME_EVENTS.PROFILE_UPDATED, { payload, userId });
+    }
+  );
+
+  // 13. Daily Tasks & Occurrences
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'tasks',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.TASKS_UPDATED, { payload, userId });
+    }
+  );
+
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'task_day_occurrences',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.TASKS_UPDATED, { payload, userId });
+    }
+  );
+
+  // 14. Habit tracking periods
+  channel.on(
+    'postgres_changes',
+    {
+      event: '*',
+      schema: 'public',
+      table: 'habit_tracking_periods',
+      filter: `user_id=eq.${userId}`,
+    },
+    (payload) => {
+      dispatchSyncEvent(REALTIME_EVENTS.HABITS_UPDATED, { payload, userId });
     }
   );
 

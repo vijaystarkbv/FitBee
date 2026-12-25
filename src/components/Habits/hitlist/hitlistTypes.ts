@@ -1,4 +1,4 @@
-import { Habit, HabitLog, HabitSession } from '../../../types/database.types';
+import { Habit, HabitLog, HabitSession, HabitTrackingPeriod } from '../../../types/database.types';
 
 export type FocusPacerPreset = null | 25 | 45 | 90;
 export type HeatTier = 0 | 1 | 2 | 3 | 4;
@@ -13,6 +13,7 @@ export interface DayAnalyticsCell {
   isCompleted: boolean;
   isFuture: boolean;
   isToday: boolean;
+  isPaused?: boolean; // Inside an archived gap / before first tracking period
   tier: HeatTier;
   log: HabitLog | null;
   sessions: HabitSession[];
@@ -24,6 +25,8 @@ export interface MonthlyHabitAnalytics {
   year: number;
   month: number; // 0-indexed (0 = Jan, 11 = Dec)
   daysInMonth: number;
+  activeEligibleDays: number; // Days inside active tracking periods (excludes archived gaps)
+  trackingPeriods: HabitTrackingPeriod[];
   isCurrentMonth: boolean;
   monthLabel: string; // e.g., "Nov 2026"
   days: DayAnalyticsCell[];

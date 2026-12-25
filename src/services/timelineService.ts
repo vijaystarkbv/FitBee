@@ -564,7 +564,7 @@ export function buildTimelineDayView(params: {
         blockId: `hitlist:${hs.id}:${idx}`,
         source: 'hitlist',
         sourceId: hs.id,
-        title: habit?.name || 'Hitlist Session',
+        title: habit?.name || 'Habit Session',
         categoryId: mappedCat?.id || null,
         categoryName: mappedCat?.name || 'Personal',
         categorySystemKey: mappedCat?.system_key || 'personal',
@@ -896,7 +896,7 @@ export async function updateTimelineBlock(
       })
       .eq('id', block.sourceId)
       .eq('user_id', userId);
-    if (error) throw new Error(error.message || 'Could not update Hitlist session.');
+    if (error) throw new Error(error.message || 'Could not update habit session.');
 
     if (block.habitId) {
       await recalculateHabitLogFromSessions(userId, block.habitId, formatDateKey(new Date(patch.started_at)));
@@ -992,7 +992,7 @@ export async function deleteHitlistSessionFromTimeline(
     .delete()
     .eq('id', sessionId)
     .eq('user_id', userId);
-  if (error) throw new Error(error.message || 'Could not delete Hitlist session.');
+  if (error) throw new Error(error.message || 'Could not delete habit session.');
 
   const hId = habitId || row?.habit_id;
   if (hId && row?.date) {

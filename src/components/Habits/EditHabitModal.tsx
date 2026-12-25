@@ -291,10 +291,10 @@ export const EditHabitModal: React.FC<EditHabitModalProps> = ({
           )}
 
           {/* Delete confirmation or toggle */}
-          {showConfirmDelete ? (
-            <div style={{ backgroundColor: 'var(--fb-danger-soft)', border: '1px solid var(--fb-danger-border)', padding: 12, borderRadius: 12, marginTop: 4 }}>
-              <p style={{ fontSize: 13, color: 'var(--fb-danger-text)', margin: '0 0 10px', fontWeight: 600 }}>
-                Archive this habit? Past logs and history will be preserved.
+            {showConfirmDelete ? (
+            <div style={{ backgroundColor: 'var(--fb-warning-bg)', border: '1px solid var(--fb-warning-border)', padding: 12, borderRadius: 12, marginTop: 4 }}>
+              <p style={{ fontSize: 12.5, color: 'var(--fb-warning-text)', margin: '0 0 10px', fontWeight: 650, lineHeight: 1.45 }}>
+                Archive <strong>{habit.name}</strong>? It leaves your active Habits Tracker, while ALL past logs, sessions, and Daily Timeline blocks remain safely preserved inside <strong>Archived Habits</strong>.
               </p>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button

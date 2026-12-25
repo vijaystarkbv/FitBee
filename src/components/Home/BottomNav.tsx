@@ -36,7 +36,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, onSelectTab }) 
             <circle cx="12" cy="12" r="9" />
             <polyline points="9 12 11 14 15 9" />
           </svg>
-          Habits
+          Routine
         </button>
 
         {/* Log Meal (FAB center) */}

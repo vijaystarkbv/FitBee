@@ -1,0 +1,312 @@
+/* Daily Tasks & Calendar — Botanical (Light) & Forest (Dark) */
+
+.fb-tasks-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 16px 16px 36px;
+}
+
+.fb-tasks-page *,
+.fb-tasks-page *::before,
+.fb-tasks-page *::after {
+  box-sizing: border-box;
+}
+
+@media (min-width: 960px) {
+  .fb-tasks-page {
+    padding: 24px 28px 56px;
+  }
+}
+
+.fb-tasks-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .fb-tasks-grid {
+    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+  }
+}
+
+.fb-tasks-card {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 20px;
+  padding: 18px;
+  box-shadow: var(--fb-shadow-card, 0 2px 10px rgba(0, 0, 0, 0.04));
+  min-width: 0;
+}
+
+@media (min-width: 960px) {
+  .fb-tasks-side {
+    position: sticky;
+    top: 18px;
+  }
+}
+
+.fb-tasks-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.fb-tasks-triage-banner {
+  background: var(--fb-warning-bg);
+  border: 1px solid var(--fb-warning-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-tasks-triage-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.fb-task-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  transition: border-color 140ms ease;
+}
+
+.fb-task-item.is-completed {
+  opacity: 0.72;
+}
+
+.fb-task-item.is-carried {
+  border-style: dashed;
+  background: transparent;
+}
+
+.fb-task-item.is-overdue {
+  border-color: var(--fb-danger-border);
+}
+
+.fb-task-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 2px solid var(--fb-border-strong);
+  background: var(--fb-surface);
+  color: var(--fb-accent-on);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 0;
+  margin-top: 1px;
+}
+
+.fb-task-check.is-checked {
+  border-color: var(--fb-accent);
+  background: var(--fb-accent);
+}
+
+.fb-task-check:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.fb-task-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  color: var(--fb-text-secondary);
+}
+
+.fb-task-badge.is-overdue {
+  background: var(--fb-danger-soft);
+  border-color: var(--fb-danger-border);
+  color: var(--fb-danger-text);
+}
+
+.fb-task-badge.is-carried {
+  background: var(--fb-warning-bg);
+  border-color: var(--fb-warning-border);
+  color: var(--fb-warning-text);
+  cursor: pointer;
+}
+
+.fb-task-badge.is-due {
+  background: var(--fb-accent-soft);
+  border-color: var(--fb-accent-soft-border);
+  color: var(--fb-accent-text);
+}
+
+.fb-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding-left: 32px;
+}
+
+.fb-task-chip-btn {
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface);
+  color: var(--fb-text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.fb-task-chip-btn:hover {
+  border-color: var(--fb-accent);
+  color: var(--fb-text);
+}
+
+.fb-task-chip-btn.is-accent {
+  border-color: var(--fb-accent-soft-border);
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+}
+
+.fb-task-chip-btn.is-danger {
+  border-color: var(--fb-danger-border);
+  background: var(--fb-danger-soft);
+  color: var(--fb-danger-text);
+}
+
+/* Tasks Month Calendar — Calm 2-Layer Botanical Cells */
+.fb-tasks-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fb-text-muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.fb-tasks-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fb-tasks-cal-cell {
+  position: relative;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: var(--fb-surface-2);
+  color: var(--fb-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 2px;
+  cursor: pointer;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.fb-tasks-cal-cell:hover {
+  border-color: var(--fb-accent);
+}
+
+.fb-tasks-cal-cell.is-selected {
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 2px var(--fb-accent-soft);
+  background: var(--fb-surface);
+}
+
+.fb-tasks-cal-cell.is-all-done {
+  background: var(--fb-success-bg);
+}
+
+.fb-tasks-cal-cell.is-partial {
+  background: var(--fb-accent-soft);
+}
+
+.fb-tasks-cal-cell.is-incomplete {
+  background: var(--fb-warning-bg);
+}
+
+.fb-tasks-cal-cell.is-carried-only {
+  border-style: dashed;
+  border-color: var(--fb-warning-border);
+}
+
+.fb-tasks-cal-pip {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.fb-tasks-stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 520px) {
+  .fb-tasks-stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fb-tasks-stat-tile {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.fb-tasks-stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--fb-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fb-tasks-stat-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--fb-text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
