@@ -225,6 +225,19 @@ export interface MealEntry {
   parsed_breakdown: ParsedFoodItem[];
 }
 
+export interface PinnedMeal {
+  id: string;
+  user_id: string;
+  meal_key: string;
+  raw_text: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  parsed_breakdown: ParsedFoodItem[];
+  created_at: string;
+}
+
 export interface ExerciseFavorite {
   id: string;
   user_id: string;
@@ -404,12 +417,19 @@ export interface WorkoutTemplateVersion {
 
 export type SleepSource = 'sleep_tracker' | 'timeline';
 
+export interface SleepAwakeSegment {
+  started_at: string;
+  ended_at: string;
+}
+
 export interface SleepSession {
   id: string;
   user_id: string;
   started_at: string;
   ended_at: string;
-  duration_seconds: number;
+  duration_seconds: number; // net asleep seconds (in_bed - awake)
+  awake_seconds?: number;
+  awake_segments?: SleepAwakeSegment[];
   wake_date: string; // YYYY-MM-DD (local wake-day attribution)
   quality_rating: number | null; // 1..5 or null if unrated
   notes: string | null;

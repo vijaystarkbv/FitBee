@@ -139,6 +139,7 @@ export const App: React.FC = () => {
   const [profileReturnTab, setProfileReturnTab] = useState<NavTab>('settings');
   const [tabResetNonce, setTabResetNonce] = useState<number>(0);
   const [workoutInitialShortcut, setWorkoutInitialShortcut] = useState<'walking' | null>(null);
+  const [mealInitialDate, setMealInitialDate] = useState<string | null>(null);
   const [habitsInitialShortcut, setHabitsInitialShortcut] = useState<'hitlist' | 'sleep' | 'timeline' | 'timeline_analytics' | null>(
     () => {
       const initial = parseRouteFromLocation();
@@ -553,34 +554,39 @@ export const App: React.FC = () => {
   const handleSaveMeal = async (
     rawText: string,
     foods: ParsedFoodItem[],
-    totals: { calories: number; protein: number; carbs: number; fat: number }
+    totals: { calories: number; protein: number; carbs: number; fat: number },
+    targetDateStr?: string
   ): Promise<MealEntry> => {
     if (!session?.user) throw new Error('User not logged in');
 
-    const currentToday = getTodayDateString();
-    let log = todayNutrition;
+    const resolvedDate = targetDateStr || getTodayDateString();
+    const isToday = resolvedDate === getTodayDateString();
+    let log = isToday ? todayNutrition : null;
 
-    if (!log || log.date !== currentToday || log.user_id !== session.user.id) {
-      log = await getOrCreateTodayNutritionLog(session.user.id, currentToday);
-      setTodayNutrition(log);
-      const refreshedMeals = await getTodayMeals(log.id);
-      setTodayMeals(refreshedMeals);
+    if (!log || log.date !== resolvedDate || log.user_id !== session.user.id) {
+      log = await getOrCreateTodayNutritionLog(session.user.id, resolvedDate);
     }
 
-    const createdMeal = await saveMealEntry(log.id, rawText, foods, totals, session.user.id);
+    const createdMeal = await saveMealEntry(
+      log.id,
+      rawText,
+      foods,
+      totals,
+      session.user.id,
+      resolvedDate
+    );
 
-    setTodayNutrition((prev) => {
-      if (!prev || prev.id !== log.id) return log;
-      return {
-        ...prev,
-        total_calories: (prev.total_calories || 0) + totals.calories,
-        total_protein: (prev.total_protein || 0) + totals.protein,
-        total_carbs: (prev.total_carbs || 0) + totals.carbs,
-        total_fat: (prev.total_fat || 0) + totals.fat,
-      };
-    });
-
-    setTodayMeals((prev) => [...prev, createdMeal]);
+    if (isToday) {
+      // Reload authoritative totals & meals from DB so client state never drifts
+      const refreshedMeals = await getTodayMeals(log.id);
+      const { data: refreshedLog } = await supabase
+        .from('nutrition_logs')
+        .select('*')
+        .eq('id', log.id)
+        .maybeSingle();
+      if (refreshedLog) setTodayNutrition(refreshedLog as NutritionLog);
+      setTodayMeals(refreshedMeals);
+    }
     return createdMeal;
   };
 
@@ -711,6 +717,8 @@ export const App: React.FC = () => {
             todayMeals={todayMeals}
             onSaveMeal={handleSaveMeal}
             onBackToHome={() => navigateTo('home', 'main')}
+            initialDateStr={mealInitialDate}
+            onConsumeInitialDate={() => setMealInitialDate(null)}
             onNavigateWalking={() => {
               setWorkoutInitialShortcut('walking');
               navigateTo('workout', 'main');
@@ -736,7 +744,10 @@ export const App: React.FC = () => {
             todayNutrition={todayNutrition}
             onBackToHome={() => navigateTo('home', 'main')}
             onNavigateWorkout={() => navigateTo('workout', 'main')}
-            onNavigateMeal={() => navigateTo('meal', 'main')}
+            onNavigateMeal={(dateStr) => {
+              setMealInitialDate(dateStr || null);
+              navigateTo('meal', 'main');
+            }}
             resetSignal={tabResetNonce}
             initialShortcut={habitsInitialShortcut}
             onConsumeShortcut={() => setHabitsInitialShortcut(null)}

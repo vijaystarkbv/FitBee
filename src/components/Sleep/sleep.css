@@ -391,10 +391,121 @@
 }
 
 .fb-sleep-span-bar {
-  height: 8px;
+  position: relative;
+  height: 10px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #6366F1 0%, #818CF8 55%, var(--fb-accent) 100%);
+  background: var(--fb-border-strong);
+  overflow: hidden;
   width: 100%;
+}
+
+.fb-sleep-span-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+}
+
+.fb-sleep-awake-box {
+  border: 1px dashed var(--fb-border-strong);
+  background: var(--fb-surface-2);
+  border-radius: 14px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fb-sleep-awake-tabs {
+  display: inline-flex;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+  align-self: flex-start;
+}
+
+.fb-sleep-awake-tab {
+  border: none;
+  background: transparent;
+  color: var(--fb-text-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.fb-sleep-awake-tab.is-active {
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+}
+
+.fb-sleep-awake-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 11px;
+  padding: 9px 10px;
+}
+
+.fb-sleep-awake-row.has-error {
+  border-color: var(--fb-danger-border);
+  background: var(--fb-danger-bg);
+}
+
+.fb-sleep-awake-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.fb-sleep-merge-banner {
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px dashed var(--fb-accent-soft-border);
+  background: var(--fb-accent-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--fb-text);
+}
+
+.fb-sleep-mini-bar {
+  position: relative;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--fb-surface);
+  overflow: hidden;
+  border: 1px solid var(--fb-border);
+}
+
+.fb-sleep-mini-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+}
+
+.fb-sleep-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--fb-warning-bg);
+  border: 1px solid var(--fb-warning-border);
+  color: var(--fb-warning-text);
+  font-variant-numeric: tabular-nums;
 }
 
 .fb-sleep-time-grid {

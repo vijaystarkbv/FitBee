@@ -26,6 +26,7 @@ import './analysis/macroAnalysis.css';
 interface NutritionHistoryPageProps {
   profile: Profile;
   onBackToAnalysis: () => void;
+  onEditDayMeals?: (dateStr: string) => void;
 }
 
 function formatMealTime(isoString: string): string {
@@ -110,6 +111,7 @@ function getInspectorStatusBadge(cell: MonthlyNutritionDayCell, hasExplicitGoal:
 export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
   profile,
   onBackToAnalysis,
+  onEditDayMeals,
 }) => {
   const { now: currentDate, todayKey } = useClock();
 
@@ -755,6 +757,24 @@ export const NutritionHistoryPage: React.FC<NutritionHistoryPageProps> = ({
                       <UtensilsIcon size={14} style={{ color: 'var(--fb-primary)' }} />
                       <span>Meals ({selectedCell.mealEntries.length})</span>
                     </span>
+                    {onEditDayMeals && !selectedCell.isFuture && (
+                      <button
+                        type="button"
+                        onClick={() => onEditDayMeals(selectedCell.dateStr)}
+                        style={{
+                          border: '1px solid var(--fb-accent-soft-border)',
+                          background: 'var(--fb-accent-soft)',
+                          color: 'var(--fb-accent-text)',
+                          fontSize: 11.5,
+                          fontWeight: 700,
+                          padding: '5px 10px',
+                          borderRadius: 999,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        + Add / Edit Meals →
+                      </button>
+                    )}
                   </div>
 
                   {selectedCell.mealEntries.length > 0 ? (

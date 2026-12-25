@@ -1,23 +1,32 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Profile, SleepSession } from '../../types/database.types';
+import { Profile, SleepAwakeSegment, SleepSession } from '../../types/database.types';
 import {
   buildMonthlySleepSummary,
   computeSleepDurationSeconds,
   computeSleepRhythmStats,
+  computeSmartNightDefaults,
   computeWakeDateKey,
-  createSleepSession,
   deleteSleepSession,
+  deriveAsleepSegments,
   fetchSleepSessionsByWakeDateRange,
+  findMergeableSleepPairs,
   findOverlappingSleepSessions,
   formatSleepDateRangeLabel,
   formatSleepDuration,
   formatSleepQuality,
+  formatSleepTimeShort,
   getElapsedDaysInMonth,
+  getSleepAwakeSeconds,
+  getSleepEfficiencyPct,
   getSleepGoalHours,
+  getSleepInBedSeconds,
   isNightSleepSession,
+  mergeSleepSessionsAtomic,
+  normalizeAwakeSegments,
+  resolveClockWithinSleepWindow,
+  saveSleepSessionAtomic,
   setSleepGoalHours,
   SLEEP_QUALITY_LABELS,
-  updateSleepSession,
 } from '../../services/sleepService';
 import { formatDateKey } from '../../services/streakService';
 import { ensureAndFetchCategories } from '../../services/timelineService';
@@ -148,6 +157,12 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
   const [endInput, setEndInput] = useState('');
   const [qualityRating, setQualityRating] = useState<number | null>(null);
   const [notesInput, setNotesInput] = useState('');
+  const [showAwakeSection, setShowAwakeSection] = useState(false);
+  const [awakeMode, setAwakeMode] = useState<'exact' | 'rough'>('exact');
+  const [awakeDrafts, setAwakeDrafts] = useState<Array<{ id: string; startHHMM: string; endHHMM: string }>>([]);
+  const [roughAwakeMin, setRoughAwakeMin] = useState<number>(0);
+  const [usedRhythmDefaults, setUsedRhythmDefaults] = useState(false);
+  const [mergingPairKey, setMergingPairKey] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const year = viewMonthDate.getFullYear();
@@ -242,22 +257,30 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
     [summary, selectedDateStr]
   );
   const selectedDayTotalSec = summary.dailyTotalsSeconds[selectedDateStr] || 0;
+  const mergeablePairs = useMemo(
+    () => findMergeableSleepPairs(selectedDaySessions),
+    [selectedDaySessions]
+  );
 
   const applyPresetToForm = (preset: 'night' | 'afternoon' | 'power') => {
     const base = parseDateKeyLocal(selectedDateStr);
     let sDate: Date;
     let eDate: Date;
     if (preset === 'night') {
-      sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate() - 1, 23, 0);
-      eDate = new Date(sDate.getTime() + sleepGoalHours * 3600 * 1000);
+      const smart = computeSmartNightDefaults(sessions, selectedDateStr, sleepGoalHours);
+      sDate = smart.start;
+      eDate = smart.end;
+      setUsedRhythmDefaults(smart.usedRhythm);
       setActivePreset('night');
     } else if (preset === 'afternoon') {
       sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 14, 0);
       eDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 15, 0);
+      setUsedRhythmDefaults(false);
       setActivePreset('long');
     } else {
       sDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 18, 0);
       eDate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), 18, 30);
+      setUsedRhythmDefaults(false);
       setActivePreset('power');
     }
     setStartInput(toLocalDateTimeInput(sDate));
@@ -271,6 +294,10 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
     setQualityRating(null);
     setNotesInput('');
     setShowNotesField(false);
+    setShowAwakeSection(false);
+    setAwakeMode('exact');
+    setAwakeDrafts([]);
+    setRoughAwakeMin(0);
     setErrorMsg(null);
     setShowForm(true);
   };
@@ -278,11 +305,38 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
   const openEditForm = (s: SleepSession) => {
     setEditingId(s.id);
     setActivePreset('custom');
+    setUsedRhythmDefaults(false);
     setStartInput(toLocalDateTimeInput(new Date(s.started_at)));
     setEndInput(toLocalDateTimeInput(new Date(s.ended_at)));
     setQualityRating(s.quality_rating);
     setNotesInput(s.notes || '');
     setShowNotesField(Boolean(s.notes));
+
+    const exact = normalizeAwakeSegments(s.awake_segments);
+    const totalAwake = getSleepAwakeSeconds(s);
+    if (exact.length > 0) {
+      setShowAwakeSection(true);
+      setAwakeMode('exact');
+      setAwakeDrafts(
+        exact.map((seg, i) => ({
+          id: `aw-${Date.now()}-${i}`,
+          startHHMM: extractTimeValue(toLocalDateTimeInput(new Date(seg.started_at))),
+          endHHMM: extractTimeValue(toLocalDateTimeInput(new Date(seg.ended_at))),
+        }))
+      );
+      setRoughAwakeMin(0);
+    } else if (totalAwake > 0) {
+      setShowAwakeSection(true);
+      setAwakeMode('rough');
+      setAwakeDrafts([]);
+      setRoughAwakeMin(Math.round(totalAwake / 60));
+    } else {
+      setShowAwakeSection(false);
+      setAwakeMode('exact');
+      setAwakeDrafts([]);
+      setRoughAwakeMin(0);
+    }
+
     setErrorMsg(null);
     setShowForm(true);
   };
@@ -354,10 +408,175 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
     return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   };
 
-  const previewDurationSec = useMemo(() => {
+  const previewInBedSec = useMemo(() => {
     if (!startInput || !endInput) return 0;
     return computeSleepDurationSeconds(new Date(startInput).toISOString(), new Date(endInput).toISOString());
   }, [startInput, endInput]);
+
+  // Resolve exact awake draft windows against the current [startInput, endInput] sleep envelope
+  const resolvedAwakeState = useMemo(() => {
+    const empty = {
+      rows: [] as Array<{
+        id: string;
+        startHHMM: string;
+        endHHMM: string;
+        startIso: string;
+        endIso: string;
+        startMs: number;
+        endMs: number;
+        durationSec: number;
+        error: string | null;
+        overlapsWithId?: string;
+        overlapsLabel?: string;
+      }>,
+      validSegments: [] as SleepAwakeSegment[],
+      awakeSeconds: 0,
+      hasBlockingError: false,
+    };
+
+    if (!startInput || !endInput || previewInBedSec <= 0) return empty;
+    const sMs = new Date(startInput).getTime();
+    const eMs = new Date(endInput).getTime();
+
+    if (awakeMode === 'rough') {
+      return {
+        ...empty,
+        awakeSeconds: Math.max(0, Math.round(roughAwakeMin * 60)),
+      };
+    }
+
+    const rows = awakeDrafts.map((d) => {
+      const startIso = resolveClockWithinSleepWindow(d.startHHMM, sMs);
+      const stMs = new Date(startIso).getTime();
+      const endIso = resolveClockWithinSleepWindow(d.endHHMM, sMs, stMs);
+      const enMs = new Date(endIso).getTime();
+      const durationSec = Math.max(0, Math.round((enMs - stMs) / 1000));
+      let error: string | null = null;
+      if (enMs <= stMs) {
+        error = 'Awake end must be after start.';
+      } else if (stMs <= sMs) {
+        error = 'Starts before or at bedtime — move bedtime earlier or trim.';
+      } else if (enMs >= eMs) {
+        error = 'Reaches or passes wake time — move wake time later or trim.';
+      }
+      return {
+        ...d,
+        startIso,
+        endIso,
+        startMs: stMs,
+        endMs: enMs,
+        durationSec,
+        error,
+      };
+    });
+
+    // Detect overlaps between valid awake windows
+    const sortedValid = rows.filter((r) => !r.error).sort((a, b) => a.startMs - b.startMs);
+    for (let i = 1; i < sortedValid.length; i++) {
+      const prev = sortedValid[i - 1];
+      const cur = sortedValid[i];
+      if (cur.startMs < prev.endMs) {
+        const target = rows.find((r) => r.id === cur.id);
+        if (target) {
+          target.error = `Overlaps with ${formatSleepTimeShort(prev.startIso)} – ${formatSleepTimeShort(prev.endIso)}.`;
+          (target as any).overlapsWithId = prev.id;
+          (target as any).overlapsLabel = `${formatSleepTimeShort(Math.min(prev.startMs, cur.startMs) === prev.startMs ? prev.startIso : cur.startIso)} – ${formatSleepTimeShort(Math.max(prev.endMs, cur.endMs) === prev.endMs ? prev.endIso : cur.endIso)}`;
+        }
+      }
+    }
+
+    const validSegments = sortedValid
+      .filter((r) => !rows.find((orig) => orig.id === r.id)?.error)
+      .map((r) => ({ started_at: r.startIso, ended_at: r.endIso }));
+    const awakeSeconds = validSegments.reduce(
+      (sum, seg) => sum + Math.round((new Date(seg.ended_at).getTime() - new Date(seg.started_at).getTime()) / 1000),
+      0
+    );
+
+    return {
+      rows,
+      validSegments,
+      awakeSeconds,
+      hasBlockingError: rows.some((r) => Boolean(r.error)),
+    };
+  }, [awakeMode, awakeDrafts, roughAwakeMin, startInput, endInput, previewInBedSec]);
+
+  const previewAwakeSec = resolvedAwakeState.awakeSeconds;
+  const previewDurationSec = Math.max(0, previewInBedSec - previewAwakeSec);
+
+  const addAwakeDraftWindow = () => {
+    const sMs = startInput ? new Date(startInput).getTime() : Date.now() - 8 * 3600_000;
+    const eMs = endInput ? new Date(endInput).getTime() : Date.now();
+    const midMs = Math.round((sMs + eMs) / 2);
+    const defaultStart = new Date(midMs - 15 * 60_000);
+    const defaultEnd = new Date(Math.min(eMs - 15 * 60_000, midMs + 15 * 60_000));
+    setShowAwakeSection(true);
+    setAwakeMode('exact');
+    setAwakeDrafts((prev) => [
+      ...prev,
+      {
+        id: `aw-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        startHHMM: extractTimeValue(toLocalDateTimeInput(defaultStart)),
+        endHHMM: extractTimeValue(toLocalDateTimeInput(defaultEnd)),
+      },
+    ]);
+  };
+
+  const nudgeAwakeDraft = (id: string, which: 'startHHMM' | 'endHHMM', deltaMin: number) => {
+    setAwakeDrafts((prev) =>
+      prev.map((row) => {
+        if (row.id !== id) return row;
+        const [h, m] = row[which].split(':').map(Number);
+        if (!Number.isFinite(h) || !Number.isFinite(m)) return row;
+        const total = (((h * 60 + m + deltaMin) % 1440) + 1440) % 1440;
+        const nh = String(Math.floor(total / 60)).padStart(2, '0');
+        const nm = String(total % 60).padStart(2, '0');
+        return { ...row, [which]: `${nh}:${nm}` };
+      })
+    );
+  };
+
+  const trimAwakeDraftToBounds = (id: string) => {
+    if (!startInput || !endInput) return;
+    const sMs = new Date(startInput).getTime();
+    const eMs = new Date(endInput).getTime();
+    const row = resolvedAwakeState.rows.find((r) => r.id === id);
+    if (!row) return;
+    const clampedStart = Math.max(sMs + 5 * 60_000, Math.min(eMs - 10 * 60_000, row.startMs));
+    const clampedEnd = Math.max(clampedStart + 5 * 60_000, Math.min(eMs - 5 * 60_000, row.endMs));
+    setAwakeDrafts((prev) =>
+      prev.map((d) =>
+        d.id === id
+          ? {
+              ...d,
+              startHHMM: extractTimeValue(toLocalDateTimeInput(new Date(clampedStart))),
+              endHHMM: extractTimeValue(toLocalDateTimeInput(new Date(clampedEnd))),
+            }
+          : d
+      )
+    );
+  };
+
+  const mergeOverlappingAwakeDraft = (rowId: string, otherId: string) => {
+    const a = resolvedAwakeState.rows.find((r) => r.id === rowId);
+    const b = resolvedAwakeState.rows.find((r) => r.id === otherId);
+    if (!a || !b) return;
+    const mergedStart = Math.min(a.startMs, b.startMs);
+    const mergedEnd = Math.max(a.endMs, b.endMs);
+    setAwakeDrafts((prev) =>
+      prev
+        .filter((d) => d.id !== rowId)
+        .map((d) =>
+          d.id === otherId
+            ? {
+                ...d,
+                startHHMM: extractTimeValue(toLocalDateTimeInput(new Date(mergedStart))),
+                endHHMM: extractTimeValue(toLocalDateTimeInput(new Date(mergedEnd))),
+              }
+            : d
+        )
+    );
+  };
 
   const previewWakeDate = useMemo(() => {
     if (!endInput) return selectedDateStr;
@@ -365,24 +584,32 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
   }, [endInput, selectedDateStr]);
 
   const overlappingSessions = useMemo(() => {
-    if (!showForm || !startInput || !endInput || previewDurationSec <= 0) return [];
+    if (!showForm || !startInput || !endInput || previewInBedSec <= 0) return [];
     return findOverlappingSleepSessions(
       new Date(startInput).toISOString(),
       new Date(endInput).toISOString(),
       sessions,
       editingId
     );
-  }, [showForm, startInput, endInput, previewDurationSec, sessions, editingId]);
+  }, [showForm, startInput, endInput, previewInBedSec, sessions, editingId]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profile?.id) return;
-    if (previewDurationSec <= 0) {
+    if (previewInBedSec <= 0) {
       setErrorMsg('Wake time must be after sleep start time.');
       return;
     }
-    if (previewDurationSec > 20 * 3600) {
+    if (previewInBedSec > 20 * 3600) {
       setErrorMsg('Single sleep session cannot exceed 20 hours.');
+      return;
+    }
+    if (awakeMode === 'exact' && resolvedAwakeState.hasBlockingError) {
+      setErrorMsg('Fix or remove the highlighted awake window before saving.');
+      return;
+    }
+    if (previewDurationSec < 300) {
+      setErrorMsg('Net sleep must be at least 5 minutes.');
       return;
     }
 
@@ -391,28 +618,20 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
     try {
       const startedIso = new Date(startInput).toISOString();
       const endedIso = new Date(endInput).toISOString();
-      // If saving while replacing overlapping session(s), delete them first cleanly
-      if (!editingId && overlappingSessions.length > 0) {
-        for (const ov of overlappingSessions) {
-          await deleteSleepSession(profile.id, ov.id);
-        }
-      }
-      if (editingId) {
-        await updateSleepSession(profile.id, editingId, {
-          started_at: startedIso,
-          ended_at: endedIso,
-          quality_rating: qualityRating,
-          notes: notesInput,
-        });
-      } else {
-        await createSleepSession(profile.id, {
-          started_at: startedIso,
-          ended_at: endedIso,
-          quality_rating: qualityRating,
-          notes: notesInput,
-          source: 'sleep_tracker',
-        });
-      }
+      const replaceIds = !editingId ? overlappingSessions.map((ov) => ov.id) : [];
+
+      await saveSleepSessionAtomic(profile.id, {
+        session_id: editingId,
+        started_at: startedIso,
+        ended_at: endedIso,
+        quality_rating: qualityRating,
+        notes: notesInput,
+        source: 'sleep_tracker',
+        awake_segments: awakeMode === 'exact' ? resolvedAwakeState.validSegments : [],
+        awake_seconds: awakeMode === 'rough' ? previewAwakeSec : undefined,
+        replace_overlapping_ids: replaceIds,
+      });
+
       setShowForm(false);
       setEditingId(null);
       setSelectedDateStr(previewWakeDate);
@@ -426,6 +645,21 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
       setErrorMsg(err?.message || 'Could not save sleep session.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleMergePair = async (firstId: string, secondId: string) => {
+    if (!profile?.id) return;
+    const key = `${firstId}:${secondId}`;
+    setMergingPairKey(key);
+    setErrorMsg(null);
+    try {
+      await mergeSleepSessionsAtomic(profile.id, firstId, secondId, selectedDateStr);
+      await loadMonth();
+    } catch (err: any) {
+      setErrorMsg(err?.message || 'Could not merge sleep sessions.');
+    } finally {
+      setMergingPairKey(null);
     }
   };
 
@@ -722,8 +956,13 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                       const barW = Math.min(22, slotW * 0.58);
                       const cx = 38 + idx * slotW + slotW / 2;
                       const totalSec = summary.dailyTotalsSeconds[m.dateStr] || 0;
+                      const inBedSec = summary.dailyInBedSeconds[m.dateStr] || totalSec;
+                      const awakeSec = summary.dailyAwakeSeconds[m.dateStr] || 0;
                       const hrs = totalSec / 3600;
+                      const inBedHrs = inBedSec / 3600;
                       const barH = hrs > 0 ? Math.max(4, (Math.min(maxAxisHrs, hrs) / maxAxisHrs) * chartH) : 0;
+                      const inBedH = inBedHrs > 0 ? Math.max(barH, (Math.min(maxAxisHrs, inBedHrs) / maxAxisHrs) * chartH) : 0;
+                      const effPct = inBedSec > 0 ? Math.round((totalSec / inBedSec) * 100) : null;
                       const isSel = m.dateStr === selectedDateStr;
                       const fill = totalSec >= goodSec ? 'var(--fb-success)' : totalSec >= fairSec ? 'var(--fb-info)' : 'var(--fb-warning)';
                       const showLabel = isSel || idx === barDays.length - 1 || idx % 2 === 0;
@@ -736,9 +975,24 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                           style={{ cursor: 'pointer' }}
                         >
                           <title>
-                            {shortLbl}: {totalSec > 0 ? formatSleepDuration(totalSec) : 'No sleep logged'}
+                            {shortLbl}: {totalSec > 0
+                              ? awakeSec > 0
+                                ? `${formatSleepDuration(totalSec)} asleep / ${formatSleepDuration(inBedSec)} in bed · ${effPct}% efficiency`
+                                : formatSleepDuration(totalSec)
+                              : 'No sleep logged'}
                           </title>
                           <rect x={38 + idx * slotW} y={12} width={slotW} height={128} fill="transparent" />
+                          {awakeSec > 0 && inBedH > barH && (
+                            <rect
+                              x={cx - barW / 2}
+                              y={chartBottom - inBedH}
+                              width={barW}
+                              height={inBedH - barH + 2}
+                              rx={4}
+                              fill={fill}
+                              opacity={isSel ? 0.28 : 0.18}
+                            />
+                          )}
                           {barH > 0 ? (
                             <rect
                               x={cx - barW / 2}
@@ -854,8 +1108,37 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                {mergeablePairs.map((pair) => {
+                  const pKey = `${pair.first.id}:${pair.second.id}`;
+                  const isBusy = mergingPairKey === pKey;
+                  return (
+                    <div key={pKey} className="fb-sleep-merge-banner">
+                      <span>
+                        <strong>Split night detected</strong> ({formatSleepDuration(pair.gapSeconds)} gap between logs).
+                      </span>
+                      <button
+                        type="button"
+                        className="fb-sleep-primary-btn"
+                        style={{ padding: '6px 10px', fontSize: 11.5, minHeight: 30 }}
+                        disabled={isBusy}
+                        onClick={() => handleMergePair(pair.first.id, pair.second.id)}
+                      >
+                        {isBusy ? 'Merging…' : 'Merge into 1 night'}
+                      </button>
+                    </div>
+                  );
+                })}
                 {selectedDaySessions.map((s) => {
                   const isNight = isNightSleepSession(s);
+                  const inBedSec = getSleepInBedSeconds(s);
+                  const awakeSec = getSleepAwakeSeconds(s);
+                  const exactAwake = normalizeAwakeSegments(s.awake_segments);
+                  const effPct = getSleepEfficiencyPct(s);
+                  const asleepSlices =
+                    exactAwake.length > 0 && inBedSec > 0
+                      ? deriveAsleepSegments(s.started_at, s.ended_at, exactAwake)
+                      : [];
+                  const sStartMs = new Date(s.started_at).getTime();
                   return (
                     <div key={s.id} className="fb-sleep-session-card">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8 }}>
@@ -881,6 +1164,13 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                               <span style={{ color: 'var(--fb-accent)', fontVariantNumeric: 'tabular-nums' }}>
                                 {formatSleepDuration(s.duration_seconds)}
                               </span>
+                              {awakeSec > 0 && (
+                                <span className="fb-sleep-chip">
+                                  {exactAwake.length > 0
+                                    ? `Awake ${formatSleepDuration(awakeSec)} (${exactAwake.length}×)`
+                                    : `~${formatSleepDuration(awakeSec)} awake`}
+                                </span>
+                              )}
                               {s.source === 'timeline' && (
                                 <span
                                   style={{
@@ -899,6 +1189,7 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                             </div>
                             <div style={{ fontSize: 11.5, color: 'var(--fb-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
                               {formatSleepDateRangeLabel(s.started_at, s.ended_at)}
+                              {awakeSec > 0 && ` · ${formatSleepDuration(inBedSec)} in bed${effPct !== null ? ` (${effPct}%)` : ''}`}
                             </div>
                           </div>
                         </div>
@@ -944,6 +1235,26 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                           </button>
                         </div>
                       </div>
+
+                      {asleepSlices.length > 1 && inBedSec > 0 && (
+                        <div className="fb-sleep-mini-bar" aria-hidden="true">
+                          {asleepSlices.map((sl, idx) => {
+                            const leftPct = Math.max(0, ((new Date(sl.started_at).getTime() - sStartMs) / (inBedSec * 1000)) * 100);
+                            const widthPct = Math.max(2, ((new Date(sl.ended_at).getTime() - new Date(sl.started_at).getTime()) / (inBedSec * 1000)) * 100);
+                            return (
+                              <span
+                                key={idx}
+                                className="fb-sleep-mini-bar-fill"
+                                style={{
+                                  left: `${leftPct}%`,
+                                  width: `${Math.min(100 - leftPct, widthPct)}%`,
+                                  background: isNight ? sleepAccent.solid : 'var(--fb-accent)',
+                                }}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
 
                       {s.quality_rating !== null && (
                         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11.5, color: 'var(--fb-warning-text)', fontWeight: 700 }}>
@@ -1029,6 +1340,27 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                     : `${rhythmStats.weeklyBalanceSeconds >= 0 ? '+' : '−'}${formatSleepDuration(
                         Math.abs(rhythmStats.weeklyBalanceSeconds)
                       )}`}
+                </span>
+              </div>
+
+              <div className="fb-sleep-rhythm-tile" style={{ gridColumn: '1 / -1', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div>
+                  <span className="fb-sleep-rhythm-label" style={{ display: 'block' }}>Sleep Efficiency (Nights)</span>
+                  <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>Actual asleep ÷ time in bed · 85%+ is solid</span>
+                </div>
+                <span
+                  className="fb-sleep-rhythm-val"
+                  style={{
+                    fontSize: 18,
+                    color:
+                      rhythmStats.avgSleepEfficiencyPct === null
+                        ? 'var(--fb-text-muted)'
+                        : rhythmStats.avgSleepEfficiencyPct >= 85
+                        ? 'var(--fb-success-text)'
+                        : 'var(--fb-warning-text)',
+                  }}
+                >
+                  {rhythmStats.avgSleepEfficiencyPct !== null ? `${rhythmStats.avgSleepEfficiencyPct}%` : '—'}
                 </span>
               </div>
             </div>
@@ -1125,15 +1457,17 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
             {/* Bedtime → Wake Visual Span Card */}
             <div className="fb-sleep-span-card">
               <div className="fb-sleep-hero-duration">
-                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--fb-text)', fontVariantNumeric: 'tabular-nums' }}>
-                    {previewDurationSec > 0 ? formatSleepDuration(previewDurationSec) : '—'}
+                    {previewInBedSec > 0 ? formatSleepDuration(previewDurationSec) : '—'}
                   </span>
                   <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--fb-text-muted)' }}>
-                    {formatShortMonthDay(previewWakeDate)} Sleep
+                    {previewAwakeSec > 0
+                      ? `asleep (${formatSleepDuration(previewInBedSec)} in bed)`
+                      : `${formatShortMonthDay(previewWakeDate)} Sleep`}
                   </span>
                 </div>
-                {previewDurationSec > 0 && (
+                {previewInBedSec > 0 && (
                   <span
                     style={{
                       fontSize: 11.5,
@@ -1150,20 +1484,63 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                           : 'var(--fb-text-secondary)',
                     }}
                   >
-                    {previewDurationSec >= sleepGoalHours * 3600
+                    {previewAwakeSec > 0
+                      ? `${Math.round((previewDurationSec / previewInBedSec) * 100)}% eff`
+                      : previewDurationSec >= sleepGoalHours * 3600
                       ? `Meets ${formatGoalLabel(sleepGoalHours)} goal`
                       : `${formatSleepDuration(Math.max(0, sleepGoalHours * 3600 - previewDurationSec))} under goal`}
                   </span>
                 )}
               </div>
 
-              <div
-                className="fb-sleep-span-bar"
-                style={{
-                  background: `linear-gradient(90deg, ${sleepAccent.solid} 0%, ${sleepAccent.solid}AA 55%, var(--fb-accent) 100%)`,
-                }}
-                aria-hidden="true"
-              />
+              {usedRhythmDefaults && activePreset === 'night' && !editingId && (
+                <div style={{ fontSize: 11, color: 'var(--fb-accent-text)', fontWeight: 600, marginTop: -6 }}>
+                  Pre-filled from your 7-day average sleep rhythm
+                </div>
+              )}
+
+              {/* Live-punched visual span bar showing awake gaps */}
+              <div className="fb-sleep-span-bar" aria-hidden="true">
+                {(() => {
+                  if (!startInput || !endInput || previewInBedSec <= 0) return null;
+                  const sMs = new Date(startInput).getTime();
+                  const eMs = new Date(endInput).getTime();
+                  if (awakeMode === 'exact' && resolvedAwakeState.validSegments.length > 0) {
+                    const slices = deriveAsleepSegments(
+                      new Date(sMs).toISOString(),
+                      new Date(eMs).toISOString(),
+                      resolvedAwakeState.validSegments
+                    );
+                    return slices.map((sl, i) => {
+                      const l = Math.max(0, ((new Date(sl.started_at).getTime() - sMs) / (previewInBedSec * 1000)) * 100);
+                      const w = Math.max(1.5, ((new Date(sl.ended_at).getTime() - new Date(sl.started_at).getTime()) / (previewInBedSec * 1000)) * 100);
+                      return (
+                        <span
+                          key={i}
+                          className="fb-sleep-span-seg"
+                          style={{
+                            left: `${l}%`,
+                            width: `${Math.min(100 - l, w)}%`,
+                            background: `linear-gradient(90deg, ${sleepAccent.solid} 0%, var(--fb-accent) 100%)`,
+                          }}
+                        />
+                      );
+                    });
+                  }
+                  const fillPct =
+                    previewAwakeSec > 0 ? Math.max(4, Math.min(100, (previewDurationSec / previewInBedSec) * 100)) : 100;
+                  return (
+                    <span
+                      className="fb-sleep-span-seg"
+                      style={{
+                        left: 0,
+                        width: `${fillPct}%`,
+                        background: `linear-gradient(90deg, ${sleepAccent.solid} 0%, ${sleepAccent.solid}AA 55%, var(--fb-accent) 100%)`,
+                      }}
+                    />
+                  );
+                })()}
+              </div>
 
               <div className="fb-sleep-time-grid">
                 <div className="fb-sleep-time-col">
@@ -1230,6 +1607,200 @@ export const SleepTrackingPage: React.FC<SleepTrackingPageProps> = ({ profile, o
                     Edit Existing Log
                   </button>
                 </div>
+              </div>
+            )}
+
+            {/* Mid-Sleep Awake Time (Collapsible — zero friction on uninterrupted nights) */}
+            {!showAwakeSection ? (
+              <div>
+                <button
+                  type="button"
+                  className="fb-sleep-nudge-btn"
+                  style={{ padding: '6px 12px', fontSize: 12 }}
+                  onClick={addAwakeDraftWindow}
+                >
+                  + Add awake time (woke up in between)
+                </button>
+              </div>
+            ) : (
+              <div className="fb-sleep-awake-box">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <span className="fb-sleep-field-label" style={{ marginBottom: 0 }}>
+                    Time Awake in Between
+                  </span>
+                  <div className="fb-sleep-awake-tabs" role="tablist" aria-label="Awake time input mode">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={awakeMode === 'exact'}
+                      className={`fb-sleep-awake-tab ${awakeMode === 'exact' ? 'is-active' : ''}`}
+                      onClick={() => setAwakeMode('exact')}
+                    >
+                      Exact Window(s)
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={awakeMode === 'rough'}
+                      className={`fb-sleep-awake-tab ${awakeMode === 'rough' ? 'is-active' : ''}`}
+                      onClick={() => setAwakeMode('rough')}
+                    >
+                      Rough Total
+                    </button>
+                  </div>
+                </div>
+
+                {awakeMode === 'exact' ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {resolvedAwakeState.rows.length === 0 && (
+                      <div style={{ fontSize: 12, color: 'var(--fb-text-muted)' }}>
+                        No exact awake windows added yet.
+                      </div>
+                    )}
+                    {resolvedAwakeState.rows.map((row) => (
+                      <div key={row.id} className={`fb-sleep-awake-row ${row.error ? 'has-error' : ''}`}>
+                        <div className="fb-sleep-awake-inputs">
+                          <input
+                            type="time"
+                            className="fb-sleep-time-input"
+                            style={{ minHeight: 36, fontSize: 13, padding: '4px 8px' }}
+                            value={row.startHHMM}
+                            aria-label="Awake start time"
+                            onChange={(e) =>
+                              setAwakeDrafts((prev) =>
+                                prev.map((d) => (d.id === row.id ? { ...d, startHHMM: e.target.value } : d))
+                              )
+                            }
+                          />
+                          <span style={{ fontSize: 12, color: 'var(--fb-text-muted)', fontWeight: 700 }}>→</span>
+                          <input
+                            type="time"
+                            className="fb-sleep-time-input"
+                            style={{ minHeight: 36, fontSize: 13, padding: '4px 8px' }}
+                            value={row.endHHMM}
+                            aria-label="Awake end time"
+                            onChange={(e) =>
+                              setAwakeDrafts((prev) =>
+                                prev.map((d) => (d.id === row.id ? { ...d, endHHMM: e.target.value } : d))
+                              )
+                            }
+                          />
+                          <button
+                            type="button"
+                            className="fb-sleep-nudge-btn"
+                            style={{ minHeight: 32, padding: '0 8px', color: 'var(--fb-danger-text)' }}
+                            aria-label="Remove awake window"
+                            onClick={() => setAwakeDrafts((prev) => prev.filter((d) => d.id !== row.id))}
+                          >
+                            ×
+                          </button>
+                        </div>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                            <button type="button" className="fb-sleep-nudge-btn" onClick={() => nudgeAwakeDraft(row.id, 'startHHMM', -15)}>Start −15m</button>
+                            <button type="button" className="fb-sleep-nudge-btn" onClick={() => nudgeAwakeDraft(row.id, 'endHHMM', 15)}>End +15m</button>
+                          </div>
+                          {!row.error && (
+                            <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--fb-warning-text)', fontVariantNumeric: 'tabular-nums' }}>
+                              Awake {formatSleepDuration(row.durationSec)}
+                            </span>
+                          )}
+                        </div>
+
+                        {row.error && (
+                          <div style={{ fontSize: 11.5, color: 'var(--fb-danger-text)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
+                            <span>{row.error}</span>
+                            {(row as any).overlapsWithId ? (
+                              <button
+                                type="button"
+                                className="fb-sleep-nudge-btn"
+                                onClick={() => mergeOverlappingAwakeDraft(row.id, (row as any).overlapsWithId)}
+                              >
+                                Merge into {(row as any).overlapsLabel}
+                              </button>
+                            ) : (
+                              <button type="button" className="fb-sleep-nudge-btn" onClick={() => trimAwakeDraftToBounds(row.id)}>
+                                Trim to Fit
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <button type="button" className="fb-sleep-nudge-btn" onClick={addAwakeDraftWindow}>
+                        + Add another break
+                      </button>
+                      <button
+                        type="button"
+                        className="fb-sleep-nudge-btn"
+                        onClick={() => {
+                          setAwakeDrafts([]);
+                          setRoughAwakeMin(0);
+                          setShowAwakeSection(false);
+                        }}
+                      >
+                        Clear awake time
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                      {[15, 30, 45, 60, 90, 120].map((min) => (
+                        <button
+                          key={min}
+                          type="button"
+                          className={`fb-sleep-preset-btn ${roughAwakeMin === min ? 'is-active' : ''}`}
+                          style={
+                            roughAwakeMin === min
+                              ? { borderColor: 'var(--fb-accent)', background: 'var(--fb-accent-soft)', color: 'var(--fb-accent-text)' }
+                              : undefined
+                          }
+                          onClick={() => setRoughAwakeMin(min)}
+                        >
+                          {min >= 60 ? `${min % 60 === 0 ? `${min / 60}h` : `${min / 60}h`}` : `${min}m`}
+                        </button>
+                      ))}
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                      <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                        <button
+                          type="button"
+                          className="fb-sleep-goal-btn"
+                          onClick={() => setRoughAwakeMin((m) => Math.max(0, m - 15))}
+                        >
+                          −
+                        </button>
+                        <span style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--fb-text)', minWidth: 68, textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+                          {roughAwakeMin > 0 ? formatSleepDuration(roughAwakeMin * 60) : '0m'}
+                        </span>
+                        <button
+                          type="button"
+                          className="fb-sleep-goal-btn"
+                          onClick={() => setRoughAwakeMin((m) => Math.min(Math.max(0, Math.floor((previewInBedSec - 300) / 60)), m + 15))}
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="fb-sleep-nudge-btn"
+                        onClick={() => {
+                          setRoughAwakeMin(0);
+                          setShowAwakeSection(false);
+                        }}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                    <span style={{ fontSize: 11, color: 'var(--fb-text-muted)' }}>
+                      Rough total deducts from net sleep without inventing fake clock timestamps on Daily Timeline.
+                    </span>
+                  </div>
+                )}
               </div>
             )}
 

@@ -34,7 +34,7 @@ interface HabitsPageProps {
   todayNutrition: NutritionLog | null;
   onBackToHome: () => void;
   onNavigateWorkout?: () => void;
-  onNavigateMeal?: () => void;
+  onNavigateMeal?: (dateStr?: string) => void;
   resetSignal?: number;
   initialShortcut?: 'hitlist' | 'sleep' | 'timeline' | 'timeline_analytics' | null;
   onConsumeShortcut?: () => void;
@@ -45,6 +45,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
   profile,
   todayNutrition,
   onBackToHome,
+  onNavigateMeal,
   resetSignal = 0,
   initialShortcut = null,
   onConsumeShortcut,
@@ -265,6 +266,7 @@ export const HabitsPage: React.FC<HabitsPageProps> = ({
       <NutritionHistoryPage
         profile={profile}
         onBackToAnalysis={() => setSubView('main')}
+        onEditDayMeals={onNavigateMeal ? (dateStr) => onNavigateMeal(dateStr) : undefined}
       />
     );
   }

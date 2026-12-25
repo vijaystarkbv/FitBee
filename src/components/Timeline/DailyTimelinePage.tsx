@@ -294,21 +294,39 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
     [selectedDateStr, entries, sleepSessions, habitSessions, habits, categories]
   );
 
-  // Interleave Primary blocks + Unknown gaps chronologically
+  // Interleave Primary blocks + Sleep awake gap connectors + Unknown gaps chronologically
   const chronologicalItems = useMemo(() => {
     const items: Array<
       | { kind: 'block'; sortMs: number; block: ProjectedTimelineBlock }
+      | { kind: 'sleep_awake'; sortMs: number; startMs: number; endMs: number; durationSeconds: number; parentBlock: ProjectedTimelineBlock }
       | { kind: 'gap'; sortMs: number; startMs: number; endMs: number; durationSeconds: number }
     > = [];
     dayView.primaryBlocks.forEach((b) => {
       items.push({ kind: 'block', sortMs: b.displayStartMs, block: b });
     });
+    const sleepAwakeWindows = dayView.sleepAwakeGaps || [];
+    sleepAwakeWindows.forEach((ag) => {
+      items.push({
+        kind: 'sleep_awake',
+        sortMs: ag.startMs,
+        startMs: ag.startMs,
+        endMs: ag.endMs,
+        durationSeconds: ag.durationSeconds,
+        parentBlock: ag.parentBlock,
+      });
+    });
     dayView.gaps.forEach((g) => {
-      items.push({ kind: 'gap', sortMs: g.startMs, ...g });
+      // Avoid duplicating an Unknown gap directly on top of a recorded mid-sleep awake window
+      const coveredByAwake = sleepAwakeWindows.some(
+        (ag) => Math.abs(ag.startMs - g.startMs) < 60_000 && Math.abs(ag.endMs - g.endMs) < 60_000
+      );
+      if (!coveredByAwake) {
+        items.push({ kind: 'gap', sortMs: g.startMs, ...g });
+      }
     });
     items.sort((a, b) => a.sortMs - b.sortMs);
     return items;
-  }, [dayView.primaryBlocks, dayView.gaps]);
+  }, [dayView.primaryBlocks, dayView.gaps, dayView.sleepAwakeGaps]);
 
   const { startMs: dayStartMs } = useMemo(() => getDayLocalBounds(selectedDateStr), [selectedDateStr]);
 
@@ -1080,6 +1098,41 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
           ) : (
             <div className="fb-tl-stream">
               {chronologicalItems.map((item) => {
+                if (item.kind === 'sleep_awake') {
+                  return (
+                    <div key={`aw-${item.parentBlock.sourceId}-${item.startMs}`} className="fb-tl-sleep-awake-row">
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontVariantNumeric: 'tabular-nums' }}>
+                        <MoonIcon size={12} />
+                        <strong>Awake in bed · {formatTimelineDuration(item.durationSeconds)}</strong>
+                        <span>{formatClockTime(item.startMs)} – {formatClockTime(item.endMs)}</span>
+                      </span>
+                      <div className="fb-tl-gap-actions">
+                        <button
+                          type="button"
+                          className="fb-tl-gap-btn"
+                          onClick={() => openBlockInspector(item.parentBlock)}
+                        >
+                          Edit Sleep
+                        </button>
+                        <button
+                          type="button"
+                          className="fb-tl-gap-btn"
+                          onClick={() =>
+                            openAddModalWithDefaults({
+                              mode: 'manual',
+                              kind: 'activity',
+                              startMs: item.startMs,
+                              endMs: item.endMs,
+                            })
+                          }
+                        >
+                          + Log Activity
+                        </button>
+                      </div>
+                    </div>
+                  );
+                }
+
                 if (item.kind === 'gap') {
                   const isFullDay = item.durationSeconds >= 86000;
                   return (
@@ -1149,11 +1202,21 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                             <MoonIcon size={10} /> Sleep
                           </span>
                         )}
-                        {b.isSegmentOfPausedSession && <span className="fb-tl-badge">Active segment</span>}
+                        {b.isSegmentOfPausedSession && (
+                          <span className="fb-tl-badge">{b.source === 'sleep' ? 'Asleep segment' : 'Active segment'}</span>
+                        )}
+                        {b.source === 'sleep' && !b.sleepHasExactAwakeWindows && (b.sleepAwakeSeconds || 0) > 0 && (
+                          <span className="fb-tl-badge">
+                            ~{formatTimelineDuration(b.sleepAwakeSeconds || 0)} awake
+                          </span>
+                        )}
                       </div>
 
                       <div style={{ fontSize: 12, color: 'var(--fb-text-secondary)', fontVariantNumeric: 'tabular-nums' }}>
                         {formatClockTime(b.displayStartMs)} – {formatClockTime(b.displayEndMs)}
+                        {b.source === 'sleep' && !b.sleepHasExactAwakeWindows && (b.sleepAwakeSeconds || 0) > 0 && b.sleepInBedSeconds
+                          ? ` · ${formatTimelineDuration(b.sleepInBedSeconds)} in bed`
+                          : ''}
                         {b.continuedFromPrevDay && ' · Continued from previous day'}
                         {b.continuesToNextDay && ' · Continues past midnight'}
                       </div>
@@ -1276,6 +1339,24 @@ export const DailyTimelinePage: React.FC<DailyTimelinePageProps> = ({
                     Unlink from Daily Hitlist and convert to standalone Timeline activity (adjusts Hitlist goal total).
                   </span>
                 </label>
+              )}
+
+              {selectedBlock.source === 'sleep' && onOpenSleep && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '9px 11px', borderRadius: 11, background: 'var(--fb-surface-2)', border: '1px solid var(--fb-border)', fontSize: 12, color: 'var(--fb-text-secondary)' }}>
+                  <span>
+                    {(selectedBlock.sleepAwakeSeconds || 0) > 0
+                      ? `Includes ${formatTimelineDuration(selectedBlock.sleepAwakeSeconds || 0)} awake time.`
+                      : 'Need to log mid-sleep awakenings?'}
+                  </span>
+                  <button
+                    type="button"
+                    className="fb-tl-gap-btn"
+                    style={{ alignSelf: 'flex-start' }}
+                    onClick={() => onOpenSleep()}
+                  >
+                    Manage awake breaks in Sleep →
+                  </button>
+                </div>
               )}
 
               <div>

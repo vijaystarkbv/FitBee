@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient';
-import { SleepSession, SleepSource } from '../types/database.types';
+import { SleepAwakeSegment, SleepSession, SleepSource } from '../types/database.types';
 import { formatDateKey } from './streakService';
 import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
 
@@ -78,15 +78,159 @@ function formatMinutesOfDay(mins: number): string {
 export interface SleepRhythmStats {
   avgBedtimeLabel: string | null;
   avgWakeTimeLabel: string | null;
+  avgBedtimeMinutes: number | null;
+  avgWakeMinutes: number | null;
+  avgSleepEfficiencyPct: number | null;
   daysLoggedInWindow: number;
   windowTotalSec: number;
   weeklyBalanceSeconds: number;
   targetHours: number;
 }
 
+export function getSleepInBedSeconds(session: Pick<SleepSession, 'started_at' | 'ended_at'>): number {
+  const s = new Date(session.started_at).getTime();
+  const e = new Date(session.ended_at).getTime();
+  if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) return 0;
+  return Math.round((e - s) / 1000);
+}
+
+export function normalizeAwakeSegments(
+  segments: SleepAwakeSegment[] | null | undefined
+): SleepAwakeSegment[] {
+  if (!Array.isArray(segments)) return [];
+  return segments
+    .filter((seg) => {
+      if (!seg?.started_at || !seg?.ended_at) return false;
+      const a = new Date(seg.started_at).getTime();
+      const b = new Date(seg.ended_at).getTime();
+      return Number.isFinite(a) && Number.isFinite(b) && b > a;
+    })
+    .map((seg) => ({
+      started_at: new Date(seg.started_at).toISOString(),
+      ended_at: new Date(seg.ended_at).toISOString(),
+    }))
+    .sort((a, b) => new Date(a.started_at).getTime() - new Date(b.started_at).getTime());
+}
+
+export function sumAwakeSegmentSeconds(segments: SleepAwakeSegment[] | null | undefined): number {
+  return normalizeAwakeSegments(segments).reduce((sum, seg) => {
+    const a = new Date(seg.started_at).getTime();
+    const b = new Date(seg.ended_at).getTime();
+    return sum + Math.round((b - a) / 1000);
+  }, 0);
+}
+
+export function getSleepAwakeSeconds(
+  session: Pick<SleepSession, 'awake_segments' | 'awake_seconds'>
+): number {
+  const segs = normalizeAwakeSegments(session.awake_segments);
+  if (segs.length > 0) return sumAwakeSegmentSeconds(segs);
+  return Math.max(0, Math.round(Number(session.awake_seconds) || 0));
+}
+
+export function getSleepEfficiencyPct(
+  session: Pick<SleepSession, 'started_at' | 'ended_at' | 'duration_seconds'>
+): number | null {
+  const inBed = getSleepInBedSeconds(session);
+  if (inBed <= 0) return null;
+  const pct = (Math.max(0, session.duration_seconds) / inBed) * 100;
+  return Math.min(100, Math.max(0, Math.round(pct)));
+}
+
+/**
+ * Derives asleep complement intervals from [startedAtIso, endedAtIso) minus awake_segments.
+ */
+export function deriveAsleepSegments(
+  startedAtIso: string,
+  endedAtIso: string,
+  awakeSegments: SleepAwakeSegment[] | null | undefined
+): Array<{ started_at: string; ended_at: string }> {
+  const startMs = new Date(startedAtIso).getTime();
+  const endMs = new Date(endedAtIso).getTime();
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return [];
+
+  const validAwake = normalizeAwakeSegments(awakeSegments)
+    .map((seg) => ({
+      s: Math.max(startMs, new Date(seg.started_at).getTime()),
+      e: Math.min(endMs, new Date(seg.ended_at).getTime()),
+    }))
+    .filter((seg) => seg.e > seg.s)
+    .sort((a, b) => a.s - b.s);
+
+  if (validAwake.length === 0) {
+    return [{ started_at: new Date(startMs).toISOString(), ended_at: new Date(endMs).toISOString() }];
+  }
+
+  const out: Array<{ started_at: string; ended_at: string }> = [];
+  let cursor = startMs;
+  for (const w of validAwake) {
+    if (w.s > cursor) {
+      out.push({ started_at: new Date(cursor).toISOString(), ended_at: new Date(w.s).toISOString() });
+    }
+    cursor = Math.max(cursor, w.e);
+  }
+  if (cursor < endMs) {
+    out.push({ started_at: new Date(cursor).toISOString(), ended_at: new Date(endMs).toISOString() });
+  }
+  return out;
+}
+
+/**
+ * Resolves an HH:MM clock time inside a <=20h sleep envelope [sessionStartMs, sessionEndMs].
+ */
+export function resolveClockWithinSleepWindow(
+  hhmm: string,
+  sessionStartMs: number,
+  afterMs?: number
+): string {
+  const [hh, mm] = hhmm.split(':').map(Number);
+  if (!Number.isFinite(hh) || !Number.isFinite(mm)) {
+    return new Date(afterMs ?? sessionStartMs).toISOString();
+  }
+  const anchor = new Date(afterMs ?? sessionStartMs);
+  const candidate = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate(), hh, mm, 0, 0);
+  const threshold = afterMs !== undefined ? afterMs + 60_000 : sessionStartMs;
+  if (candidate.getTime() < threshold) {
+    candidate.setDate(candidate.getDate() + 1);
+  }
+  return candidate.toISOString();
+}
+
+export interface MergeableSleepPair {
+  first: SleepSession;
+  second: SleepSession;
+  gapSeconds: number;
+  combinedSpanSeconds: number;
+}
+
+/**
+ * Finds pairs of sleep sessions separated by < 3 hours whose combined span is <= 20 hours.
+ */
+export function findMergeableSleepPairs(sessions: SleepSession[]): MergeableSleepPair[] {
+  const sorted = [...sessions].sort(
+    (a, b) => new Date(a.started_at).getTime() - new Date(b.started_at).getTime()
+  );
+  const pairs: MergeableSleepPair[] = [];
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const first = sorted[i];
+    const second = sorted[i + 1];
+    const fStart = new Date(first.started_at).getTime();
+    const fEnd = new Date(first.ended_at).getTime();
+    const sStart = new Date(second.started_at).getTime();
+    const sEnd = new Date(second.ended_at).getTime();
+    if (![fStart, fEnd, sStart, sEnd].every(Number.isFinite)) continue;
+    const gapSeconds = Math.round((sStart - fEnd) / 1000);
+    const combinedSpanSeconds = Math.round((Math.max(fEnd, sEnd) - fStart) / 1000);
+    if (gapSeconds >= 0 && gapSeconds < 3 * 3600 && combinedSpanSeconds <= 20 * 3600) {
+      pairs.push({ first, second, gapSeconds, combinedSpanSeconds });
+    }
+  }
+  return pairs;
+}
+
 /**
  * Computes bedtime/wake-time averages (circular mean across midnight) from main night sleep
- * sessions, plus sleep balance against target over logged days in the last 7-day window.
+ * sessions, sleep efficiency (night sessions only), and 7-day sleep balance against goal.
  */
 export function computeSleepRhythmStats(
   sessions: SleepSession[],
@@ -98,6 +242,8 @@ export function computeSleepRhythmStats(
   let bedCos = 0;
   let wakeSin = 0;
   let wakeCos = 0;
+  let effSumInBed = 0;
+  let effSumAsleep = 0;
 
   for (const s of nightSessions) {
     const start = new Date(s.started_at);
@@ -111,18 +257,31 @@ export function computeSleepRhythmStats(
     bedCos += Math.cos(sRad);
     wakeSin += Math.sin(eRad);
     wakeCos += Math.cos(eRad);
+
+    const inBed = getSleepInBedSeconds(s);
+    if (inBed > 0) {
+      effSumInBed += inBed;
+      effSumAsleep += Math.max(0, Math.min(inBed, s.duration_seconds));
+    }
   }
 
   let avgBedtimeLabel: string | null = null;
   let avgWakeTimeLabel: string | null = null;
+  let avgBedtimeMinutes: number | null = null;
+  let avgWakeMinutes: number | null = null;
   if (nightSessions.length > 0) {
     const bedAngle = Math.atan2(bedSin, bedCos);
     const bedMin = ((bedAngle / (Math.PI * 2)) * 1440 + 1440) % 1440;
     const wakeAngle = Math.atan2(wakeSin, wakeCos);
     const wakeMin = ((wakeAngle / (Math.PI * 2)) * 1440 + 1440) % 1440;
+    avgBedtimeMinutes = Math.round(bedMin);
+    avgWakeMinutes = Math.round(wakeMin);
     avgBedtimeLabel = formatMinutesOfDay(bedMin);
     avgWakeTimeLabel = formatMinutesOfDay(wakeMin);
   }
+
+  const avgSleepEfficiencyPct =
+    effSumInBed > 0 ? Math.min(100, Math.max(0, Math.round((effSumAsleep / effSumInBed) * 100))) : null;
 
   // Last 7 days ending at referenceDateKey (or today)
   const ref = referenceDateKey
@@ -150,11 +309,65 @@ export function computeSleepRhythmStats(
   return {
     avgBedtimeLabel,
     avgWakeTimeLabel,
+    avgBedtimeMinutes,
+    avgWakeMinutes,
+    avgSleepEfficiencyPct,
     daysLoggedInWindow,
     windowTotalSec,
     weeklyBalanceSeconds,
     targetHours,
   };
+}
+
+/**
+ * Rhythm-smart Night preset default: rolling 7-day circular-mean bedtime/wake time
+ * rounded to 15 minutes, falling back to 11:00 PM + sleepGoalHours when no night logs exist.
+ */
+export function computeSmartNightDefaults(
+  sessions: SleepSession[],
+  wakeDateKey: string,
+  sleepGoalHours: number = DEFAULT_SLEEP_GOAL_HOURS
+): { start: Date; end: Date; usedRhythm: boolean } {
+  const [wy, wm, wd] = wakeDateKey.split('-').map(Number);
+  const wakeBase = new Date(wy, (wm || 1) - 1, wd || 1);
+  const minKey = formatDateKey(new Date(wakeBase.getFullYear(), wakeBase.getMonth(), wakeBase.getDate() - 7));
+  const recentNights = sessions.filter(
+    (s) => isNightSleepSession(s) && s.wake_date >= minKey && s.wake_date <= wakeDateKey
+  );
+  const pool = recentNights.length > 0 ? recentNights : sessions.filter((s) => isNightSleepSession(s)).slice(-7);
+
+  if (pool.length === 0) {
+    const start = new Date(wakeBase.getFullYear(), wakeBase.getMonth(), wakeBase.getDate() - 1, 23, 0);
+    const end = new Date(start.getTime() + sleepGoalHours * 3600 * 1000);
+    return { start, end, usedRhythm: false };
+  }
+
+  let bedSin = 0;
+  let bedCos = 0;
+  let wakeSin = 0;
+  let wakeCos = 0;
+  for (const s of pool) {
+    const st = new Date(s.started_at);
+    const en = new Date(s.ended_at);
+    if (Number.isNaN(st.getTime()) || Number.isNaN(en.getTime())) continue;
+    const sRad = ((st.getHours() * 60 + st.getMinutes()) / 1440) * Math.PI * 2;
+    const eRad = ((en.getHours() * 60 + en.getMinutes()) / 1440) * Math.PI * 2;
+    bedSin += Math.sin(sRad);
+    bedCos += Math.cos(sRad);
+    wakeSin += Math.sin(eRad);
+    wakeCos += Math.cos(eRad);
+  }
+
+  const round15 = (mins: number) => Math.round((((mins % 1440) + 1440) % 1440) / 15) * 15 % 1440;
+  const bedMin = round15((Math.atan2(bedSin, bedCos) / (Math.PI * 2)) * 1440);
+  const wakeMin = round15((Math.atan2(wakeSin, wakeCos) / (Math.PI * 2)) * 1440);
+
+  const end = new Date(wakeBase.getFullYear(), wakeBase.getMonth(), wakeBase.getDate(), Math.floor(wakeMin / 60), wakeMin % 60);
+  const start = new Date(wakeBase.getFullYear(), wakeBase.getMonth(), wakeBase.getDate(), Math.floor(bedMin / 60), bedMin % 60);
+  if (start.getTime() >= end.getTime()) {
+    start.setDate(start.getDate() - 1);
+  }
+  return { start, end, usedRhythm: true };
 }
 
 export function getElapsedDaysInMonth(year: number, month: number, today: Date): number {
@@ -249,6 +462,9 @@ export interface UpsertSleepInput {
   quality_rating?: number | null;
   notes?: string | null;
   source?: SleepSource;
+  awake_segments?: SleepAwakeSegment[];
+  awake_seconds?: number;
+  replace_overlapping_ids?: string[];
 }
 
 export async function fetchSleepSessionsByWakeDateRange(
@@ -311,49 +527,92 @@ export async function fetchSleepSessionsOverlappingWindow(
   return (data || []) as SleepSession[];
 }
 
+export async function saveSleepSessionAtomic(
+  userId: string,
+  input: UpsertSleepInput & { session_id?: string | null }
+): Promise<SleepSession> {
+  const inBedSec = computeSleepDurationSeconds(input.started_at, input.ended_at);
+  if (inBedSec <= 0) {
+    throw new Error('Wake time must be after sleep start time.');
+  }
+  const cleanSegments = normalizeAwakeSegments(input.awake_segments);
+  const awakeSeconds =
+    cleanSegments.length > 0
+      ? sumAwakeSegmentSeconds(cleanSegments)
+      : Math.max(0, Math.round(Number(input.awake_seconds) || 0));
+
+  if (inBedSec - awakeSeconds < 300) {
+    throw new Error('Net sleep must be at least 5 minutes.');
+  }
+
+  const wake_date = computeWakeDateKey(input.ended_at);
+  const replaceIds = (input.replace_overlapping_ids || []).filter(Boolean);
+
+  const { data, error } = await supabase.rpc('save_sleep_session_atomic', {
+    p_session_id: input.session_id || null,
+    p_started_at: input.started_at,
+    p_ended_at: input.ended_at,
+    p_wake_date: wake_date,
+    p_quality_rating:
+      input.quality_rating !== undefined && input.quality_rating !== null
+        ? Math.min(5, Math.max(1, Math.round(input.quality_rating)))
+        : null,
+    p_notes: input.notes?.trim() ? input.notes.trim() : null,
+    p_source: input.source || 'sleep_tracker',
+    p_awake_segments: cleanSegments,
+    p_awake_seconds: awakeSeconds,
+    p_replace_overlapping_ids: replaceIds,
+  });
+
+  if (error || !data) {
+    throw new Error(error?.message || 'Failed to save sleep session.');
+  }
+
+  const saved = data as SleepSession;
+  const replaceSet = new Set(replaceIds);
+  const cached = getLocalSleep(userId).filter((s) => s.id !== saved.id && !replaceSet.has(s.id));
+  saveLocalSleep(userId, [...cached, saved]);
+
+  dispatchSyncEvent(REALTIME_EVENTS.SLEEP_UPDATED, { userId, session: saved });
+  dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, {
+    userId,
+    reason: input.session_id ? 'sleep_updated' : 'sleep_created',
+  });
+  return saved;
+}
+
+export async function mergeSleepSessionsAtomic(
+  userId: string,
+  firstId: string,
+  secondId: string,
+  wakeDate?: string
+): Promise<SleepSession> {
+  const { data, error } = await supabase.rpc('merge_sleep_sessions_atomic', {
+    p_first_id: firstId,
+    p_second_id: secondId,
+    p_wake_date: wakeDate || null,
+  });
+
+  if (error || !data) {
+    throw new Error(error?.message || 'Could not merge sleep sessions.');
+  }
+
+  const merged = data as SleepSession;
+  const cached = getLocalSleep(userId).filter(
+    (s) => s.id !== firstId && s.id !== secondId && s.id !== merged.id
+  );
+  saveLocalSleep(userId, [...cached, merged]);
+
+  dispatchSyncEvent(REALTIME_EVENTS.SLEEP_UPDATED, { userId, session: merged });
+  dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { userId, reason: 'sleep_merged' });
+  return merged;
+}
+
 export async function createSleepSession(
   userId: string,
   input: UpsertSleepInput
 ): Promise<SleepSession> {
-  const duration_seconds = computeSleepDurationSeconds(input.started_at, input.ended_at);
-  if (duration_seconds <= 0) {
-    throw new Error('Wake time must be after sleep start time.');
-  }
-  const wake_date = computeWakeDateKey(input.ended_at);
-  const nowIso = new Date().toISOString();
-
-  const payload = {
-    user_id: userId,
-    started_at: input.started_at,
-    ended_at: input.ended_at,
-    duration_seconds,
-    wake_date,
-    quality_rating:
-      input.quality_rating !== undefined && input.quality_rating !== null
-        ? Math.min(5, Math.max(1, Math.round(input.quality_rating)))
-        : null,
-    notes: input.notes?.trim() ? input.notes.trim() : null,
-    source: input.source || 'sleep_tracker',
-    updated_at: nowIso,
-  };
-
-  const { data, error } = await supabase
-    .from('sleep_sessions')
-    .insert(payload)
-    .select('*')
-    .single();
-
-  if (error) {
-    throw new Error(error.message || 'Failed to save sleep session.');
-  }
-
-  const created = data as SleepSession;
-  const cached = getLocalSleep(userId).filter((s) => s.id !== created.id);
-  saveLocalSleep(userId, [...cached, created]);
-
-  dispatchSyncEvent(REALTIME_EVENTS.SLEEP_UPDATED, { userId, session: created });
-  dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { userId, reason: 'sleep_created' });
-  return created;
+  return saveSleepSessionAtomic(userId, { ...input, session_id: null });
 }
 
 export async function updateSleepSession(
@@ -375,51 +634,25 @@ export async function updateSleepSession(
   const existing = existingData as SleepSession;
   const started_at = patch.started_at ?? existing.started_at;
   const ended_at = patch.ended_at ?? existing.ended_at;
-  const duration_seconds = computeSleepDurationSeconds(started_at, ended_at);
-  if (duration_seconds <= 0) {
-    throw new Error('Wake time must be after sleep start time.');
-  }
-  const wake_date = computeWakeDateKey(ended_at);
 
-  const updates = {
+  return saveSleepSessionAtomic(userId, {
+    session_id: sessionId,
     started_at,
     ended_at,
-    duration_seconds,
-    wake_date,
     quality_rating:
-      patch.quality_rating === undefined
-        ? existing.quality_rating
-        : patch.quality_rating === null
-        ? null
-        : Math.min(5, Math.max(1, Math.round(patch.quality_rating))),
-    notes:
-      patch.notes === undefined
-        ? existing.notes
-        : patch.notes?.trim()
-        ? patch.notes.trim()
-        : null,
-    updated_at: new Date().toISOString(),
-  };
-
-  const { data, error } = await supabase
-    .from('sleep_sessions')
-    .update(updates)
-    .eq('id', sessionId)
-    .eq('user_id', userId)
-    .select('*')
-    .single();
-
-  if (error) {
-    throw new Error(error.message || 'Failed to update sleep session.');
-  }
-
-  const updated = data as SleepSession;
-  const cached = getLocalSleep(userId).map((s) => (s.id === updated.id ? updated : s));
-  saveLocalSleep(userId, cached);
-
-  dispatchSyncEvent(REALTIME_EVENTS.SLEEP_UPDATED, { userId, session: updated });
-  dispatchSyncEvent(REALTIME_EVENTS.TIMELINE_UPDATED, { userId, reason: 'sleep_updated' });
-  return updated;
+      patch.quality_rating === undefined ? existing.quality_rating : patch.quality_rating,
+    notes: patch.notes === undefined ? existing.notes : patch.notes,
+    source: existing.source,
+    awake_segments:
+      patch.awake_segments === undefined
+        ? normalizeAwakeSegments(existing.awake_segments)
+        : patch.awake_segments,
+    awake_seconds:
+      patch.awake_seconds === undefined
+        ? existing.awake_seconds || 0
+        : patch.awake_seconds,
+    replace_overlapping_ids: patch.replace_overlapping_ids,
+  });
 }
 
 export async function deleteSleepSession(userId: string, sessionId: string): Promise<void> {
@@ -445,11 +678,15 @@ export interface MonthlySleepSummary {
   month: number;
   daysLogged: number;
   totalSleepSeconds: number;
+  totalInBedSeconds: number;
+  totalAwakeSeconds: number;
   avgDailySleepSeconds: number;
   avgQualityRating: number | null;
   totalNapsCount: number;
   totalNapSeconds: number;
   dailyTotalsSeconds: Record<string, number>;
+  dailyInBedSeconds: Record<string, number>;
+  dailyAwakeSeconds: Record<string, number>;
   sessionsByWakeDate: Record<string, SleepSession[]>;
 }
 
@@ -460,8 +697,12 @@ export function buildMonthlySleepSummary(
 ): MonthlySleepSummary {
   const prefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
   const dailyTotalsSeconds: Record<string, number> = {};
+  const dailyInBedSeconds: Record<string, number> = {};
+  const dailyAwakeSeconds: Record<string, number> = {};
   const sessionsByWakeDate: Record<string, SleepSession[]> = {};
   let totalSleepSeconds = 0;
+  let totalInBedSeconds = 0;
+  let totalAwakeSeconds = 0;
   let totalNapsCount = 0;
   let totalNapSeconds = 0;
   let qualitySum = 0;
@@ -472,8 +713,14 @@ export function buildMonthlySleepSummary(
     if (!sessionsByWakeDate[s.wake_date]) sessionsByWakeDate[s.wake_date] = [];
     sessionsByWakeDate[s.wake_date].push(s);
 
+    const inBed = getSleepInBedSeconds(s);
+    const awake = getSleepAwakeSeconds(s);
     dailyTotalsSeconds[s.wake_date] = (dailyTotalsSeconds[s.wake_date] || 0) + s.duration_seconds;
+    dailyInBedSeconds[s.wake_date] = (dailyInBedSeconds[s.wake_date] || 0) + inBed;
+    dailyAwakeSeconds[s.wake_date] = (dailyAwakeSeconds[s.wake_date] || 0) + awake;
     totalSleepSeconds += s.duration_seconds;
+    totalInBedSeconds += inBed;
+    totalAwakeSeconds += awake;
 
     if (!isNightSleepSession(s)) {
       totalNapsCount += 1;
@@ -491,11 +738,15 @@ export function buildMonthlySleepSummary(
     month,
     daysLogged,
     totalSleepSeconds,
+    totalInBedSeconds,
+    totalAwakeSeconds,
     avgDailySleepSeconds: daysLogged > 0 ? Math.round(totalSleepSeconds / daysLogged) : 0,
     avgQualityRating: qualityCount > 0 ? Number((qualitySum / qualityCount).toFixed(1)) : null,
     totalNapsCount,
     totalNapSeconds,
     dailyTotalsSeconds,
+    dailyInBedSeconds,
+    dailyAwakeSeconds,
     sessionsByWakeDate,
   };
 }

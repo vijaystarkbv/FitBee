@@ -291,6 +291,20 @@
   color: var(--fb-text-muted);
 }
 
+.fb-tl-sleep-awake-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--fb-warning-border);
+  background: var(--fb-warning-bg);
+  font-size: 12px;
+  color: var(--fb-warning-text);
+}
+
 .fb-tl-gap-actions {
   display: flex;
   flex-wrap: wrap;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ParsedFoodItem } from '../../types/database.types';
 import './nutrition.css';
 
 export interface EditableMacros {
@@ -10,29 +11,80 @@ export interface EditableMacros {
 
 interface MealReviewCardProps {
   mealTitle?: string;
+  initialFoods?: ParsedFoodItem[];
   initialMacros: EditableMacros;
-  onSave: (adjustedMacros: EditableMacros) => Promise<void>;
+  onSave: (adjustedMacros: EditableMacros, updatedTitle?: string, updatedFoods?: ParsedFoodItem[]) => Promise<void>;
   onDiscard?: () => void;
   isSaving: boolean;
   isSaved: boolean;
+  saveButtonLabel?: string;
+  cardTitle?: string;
+  editMode?: boolean;
+}
+
+const PORTION_MULTIPLIERS = [0.5, 1, 1.5, 2];
+
+function sumFoods(foods: ParsedFoodItem[]): EditableMacros {
+  return foods.reduce(
+    (acc, item) => ({
+      calories: acc.calories + (Math.max(0, Math.round(Number(item.calories) || 0))),
+      protein: acc.protein + (Math.max(0, Math.round(Number(item.protein) || 0))),
+      carbs: acc.carbs + (Math.max(0, Math.round(Number(item.carbs) || 0))),
+      fat: acc.fat + (Math.max(0, Math.round(Number(item.fat) || 0))),
+    }),
+    { calories: 0, protein: 0, carbs: 0, fat: 0 }
+  );
+}
+
+function scaleFood(base: ParsedFoodItem, factor: number): ParsedFoodItem {
+  return {
+    ...base,
+    calories: Math.max(0, Math.round((Number(base.calories) || 0) * factor)),
+    protein: Math.max(0, Math.round((Number(base.protein) || 0) * factor)),
+    carbs: Math.max(0, Math.round((Number(base.carbs) || 0) * factor)),
+    fat: Math.max(0, Math.round((Number(base.fat) || 0) * factor)),
+  };
 }
 
 export const MealReviewCard: React.FC<MealReviewCardProps> = ({
   mealTitle,
+  initialFoods,
   initialMacros,
   onSave,
   onDiscard,
   isSaving,
   isSaved,
+  saveButtonLabel,
+  cardTitle,
+  editMode = false,
 }) => {
+  const [title, setTitle] = useState<string>(mealTitle || '');
   const [macros, setMacros] = useState<EditableMacros>(initialMacros);
+  const [foods, setFoods] = useState<ParsedFoodItem[]>(() =>
+    Array.isArray(initialFoods) ? initialFoods.map((f) => ({ ...f })) : []
+  );
+  const [baseFoods, setBaseFoods] = useState<ParsedFoodItem[]>(() =>
+    Array.isArray(initialFoods) ? initialFoods.map((f) => ({ ...f })) : []
+  );
+  const [multipliers, setMultipliers] = useState<number[]>(() =>
+    Array.isArray(initialFoods) ? initialFoods.map(() => 1) : []
+  );
+  const [showItems, setShowItems] = useState<boolean>(editMode && Array.isArray(initialFoods) && initialFoods.length > 0);
   const [autoSyncCalories, setAutoSyncCalories] = useState<boolean>(true);
+  const [foodsEdited, setFoodsEdited] = useState<boolean>(false);
 
-  // Sync state if initialMacros change (e.g., brand new Gemini analysis / quick re-log)
+  // Sync state if initialMacros / initialFoods change (brand new parse, quick re-log, or edit selection)
   useEffect(() => {
+    setTitle(mealTitle || '');
     setMacros(initialMacros);
+    const cloned = Array.isArray(initialFoods) ? initialFoods.map((f) => ({ ...f })) : [];
+    setFoods(cloned);
+    setBaseFoods(cloned.map((f) => ({ ...f })));
+    setMultipliers(cloned.map(() => 1));
+    setShowItems(editMode && cloned.length > 0);
     setAutoSyncCalories(true);
-  }, [initialMacros]);
+    setFoodsEdited(false);
+  }, [initialMacros, initialFoods, mealTitle, editMode]);
 
   const computeCalories = (p: number, c: number, f: number) => Math.max(0, Math.round(p * 4 + c * 4 + f * 9));
 
@@ -59,9 +111,76 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
     updateMacroValue(key, macros[key] + delta);
   };
 
+  const handleMultiplier = (idx: number, factor: number) => {
+    if (isSaved) return;
+    const base = baseFoods[idx];
+    if (!base) return;
+    const nextFoods = foods.map((item, i) => (i === idx ? scaleFood(base, factor) : item));
+    const nextMults = multipliers.map((m, i) => (i === idx ? factor : m));
+    setFoods(nextFoods);
+    setMultipliers(nextMults);
+    setMacros(sumFoods(nextFoods));
+    setFoodsEdited(true);
+  };
+
+  const handleItemFieldChange = (
+    idx: number,
+    field: keyof ParsedFoodItem,
+    rawVal: string
+  ) => {
+    if (isSaved) return;
+    const nextFoods = foods.map((item, i) => {
+      if (i !== idx) return item;
+      if (field === 'name' || field === 'quantity') {
+        return { ...item, [field]: rawVal };
+      }
+      const n = Math.max(0, Math.round(Number(rawVal) || 0));
+      return { ...item, [field]: n };
+    });
+    const nextBase = baseFoods.map((b, i) => (i === idx ? { ...nextFoods[i] } : b));
+    const nextMults = multipliers.map((m, i) => (i === idx ? 1 : m));
+    setFoods(nextFoods);
+    setBaseFoods(nextBase);
+    setMultipliers(nextMults);
+    if (field === 'calories' || field === 'protein' || field === 'carbs' || field === 'fat') {
+      setMacros(sumFoods(nextFoods));
+    }
+    setFoodsEdited(true);
+  };
+
+  const handleRemoveItem = (idx: number) => {
+    if (isSaved) return;
+    const nextFoods = foods.filter((_, i) => i !== idx);
+    setFoods(nextFoods);
+    setBaseFoods((prev) => prev.filter((_, i) => i !== idx));
+    setMultipliers((prev) => prev.filter((_, i) => i !== idx));
+    if (nextFoods.length > 0) {
+      setMacros(sumFoods(nextFoods));
+    }
+    setFoodsEdited(true);
+  };
+
+  const handleAddItem = () => {
+    if (isSaved) return;
+    const blank: ParsedFoodItem = {
+      name: 'Extra item',
+      quantity: '1 serving',
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0,
+    };
+    setFoods((prev) => [...prev, blank]);
+    setBaseFoods((prev) => [...prev, { ...blank }]);
+    setMultipliers((prev) => [...prev, 1]);
+    setShowItems(true);
+    setFoodsEdited(true);
+  };
+
   const handleSaveClick = () => {
     if (isSaved || isSaving) return;
-    onSave(macros);
+    const cleanedTitle = title.trim() || mealTitle || 'Logged Meal';
+    onSave(macros, cleanedTitle, foodsEdited ? foods : undefined);
   };
 
   const numInputStyle: React.CSSProperties = {
@@ -80,10 +199,10 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
   return (
     <div className="nut-card nut-animate-entrance">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-        <div>
-          <h3 className="nut-card-title">Nutrition Review</h3>
-          <p className="nut-card-subtitle" style={{ marginBottom: 14 }}>
-            {mealTitle ? `"${mealTitle}" — ` : ''}Edit values or adjust macros before saving.
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <h3 className="nut-card-title">{cardTitle || (editMode ? 'Edit Meal' : 'Nutrition Review')}</h3>
+          <p className="nut-card-subtitle" style={{ marginBottom: 10 }}>
+            Edit the meal name, adjust items, or tweak total macros before saving.
           </p>
         </div>
         {onDiscard && !isSaved && (
@@ -103,10 +222,144 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
               flexShrink: 0,
             }}
           >
-            Discard
+            {editMode ? 'Cancel' : 'Discard'}
           </button>
         )}
       </div>
+
+      {/* Editable Meal Title */}
+      <div style={{ marginBottom: 14 }}>
+        <label htmlFor="meal-review-title" className="nut-inline-label">Meal name</label>
+        <input
+          id="meal-review-title"
+          type="text"
+          className="nut-title-input"
+          value={title}
+          disabled={isSaved}
+          placeholder="e.g., Chicken rice bowl"
+          onChange={(e) => setTitle(e.target.value)}
+        />
+      </div>
+
+      {/* Collapsible Food Items Breakdown Editor */}
+      {foods.length > 0 && (
+        <div className="nut-items-box">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+            <button
+              type="button"
+              className="nut-link-btn"
+              onClick={() => setShowItems((v) => !v)}
+            >
+              {showItems ? 'Hide food items' : `Adjust food items (${foods.length})`}
+            </button>
+            {showItems && !isSaved && (
+              <button type="button" className="nut-link-btn" onClick={handleAddItem}>
+                + Add item
+              </button>
+            )}
+          </div>
+
+          {showItems && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+              {foods.map((item, idx) => (
+                <div key={item.id || `fi-${idx}`} className="nut-item-row">
+                  <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <input
+                      type="text"
+                      className="nut-item-text-input"
+                      style={{ flex: 1.5 }}
+                      value={item.name}
+                      disabled={isSaved}
+                      aria-label="Food item name"
+                      onChange={(e) => handleItemFieldChange(idx, 'name', e.target.value)}
+                    />
+                    <input
+                      type="text"
+                      className="nut-item-text-input"
+                      style={{ flex: 1 }}
+                      value={item.quantity}
+                      disabled={isSaved}
+                      aria-label="Food item quantity"
+                      onChange={(e) => handleItemFieldChange(idx, 'quantity', e.target.value)}
+                    />
+                    {!isSaved && (
+                      <button
+                        type="button"
+                        className="nut-item-remove-btn"
+                        aria-label={`Remove ${item.name}`}
+                        onClick={() => handleRemoveItem(idx)}
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'inline-flex', gap: 4 }}>
+                      {PORTION_MULTIPLIERS.map((mult) => (
+                        <button
+                          key={mult}
+                          type="button"
+                          disabled={isSaved}
+                          className={`nut-mult-pill ${multipliers[idx] === mult ? 'is-active' : ''}`}
+                          onClick={() => handleMultiplier(idx, mult)}
+                        >
+                          {mult}×
+                        </button>
+                      ))}
+                    </div>
+                    <div style={{ display: 'inline-flex', gap: 4, alignItems: 'center', fontSize: 11, color: 'var(--fb-text-secondary)' }}>
+                      <input
+                        type="number"
+                        min="0"
+                        className="nut-item-num-input"
+                        value={item.calories}
+                        disabled={isSaved}
+                        aria-label="Item calories"
+                        onChange={(e) => handleItemFieldChange(idx, 'calories', e.target.value)}
+                      />
+                      <span>kcal</span>
+                      <input
+                        type="number"
+                        min="0"
+                        className="nut-item-num-input"
+                        style={{ width: 42 }}
+                        value={item.protein}
+                        disabled={isSaved}
+                        aria-label="Item protein"
+                        onChange={(e) => handleItemFieldChange(idx, 'protein', e.target.value)}
+                      />
+                      <span>P</span>
+                      <input
+                        type="number"
+                        min="0"
+                        className="nut-item-num-input"
+                        style={{ width: 42 }}
+                        value={item.carbs}
+                        disabled={isSaved}
+                        aria-label="Item carbs"
+                        onChange={(e) => handleItemFieldChange(idx, 'carbs', e.target.value)}
+                      />
+                      <span>C</span>
+                      <input
+                        type="number"
+                        min="0"
+                        className="nut-item-num-input"
+                        style={{ width: 42 }}
+                        value={item.fat}
+                        disabled={isSaved}
+                        aria-label="Item fat"
+                        onChange={(e) => handleItemFieldChange(idx, 'fat', e.target.value)}
+                      />
+                      <span>F</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ── Nutrient Rows ── */}
       <div className="nut-review-grid">
@@ -261,7 +514,7 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
 
       {/* Auto-sync Calories Toggle */}
       {!isSaved && (
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '12px 0 16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', margin: '12px 0 16px', flexWrap: 'wrap', gap: 6 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12, color: 'var(--fb-text-secondary)', cursor: 'pointer' }}>
             <input
               type="checkbox"
@@ -304,7 +557,7 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
               cursor: isSaving ? 'not-allowed' : 'pointer',
             }}
           >
-            Discard
+            {editMode ? 'Cancel' : 'Discard'}
           </button>
         )}
         <button
@@ -319,7 +572,7 @@ export const MealReviewCard: React.FC<MealReviewCardProps> = ({
           ) : isSaving ? (
             'Saving Meal...'
           ) : (
-            'Save Meal'
+            saveButtonLabel || (editMode ? 'Save Changes' : 'Save Meal')
           )}
         </button>
       </div>

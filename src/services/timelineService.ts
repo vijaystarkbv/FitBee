@@ -16,7 +16,11 @@ import { formatDateKey } from './streakService';
 import {
   createSleepSession,
   deleteSleepSession,
+  deriveAsleepSegments,
   fetchSleepSessionsOverlappingWindow,
+  getSleepAwakeSeconds,
+  getSleepInBedSeconds,
+  normalizeAwakeSegments,
   updateSleepSession,
 } from './sleepService';
 import { dispatchSyncEvent, REALTIME_EVENTS } from './realtimeService';
@@ -277,6 +281,18 @@ export interface ProjectedTimelineBlock {
   notes: string | null;
   habitId?: string;
   sleepQuality?: number | null;
+  sleepInBedSeconds?: number;
+  sleepAwakeSeconds?: number;
+  sleepAwakeCount?: number;
+  sleepHasExactAwakeWindows?: boolean;
+}
+
+export interface TimelineSleepAwakeGap {
+  sessionId: string;
+  startMs: number;
+  endMs: number;
+  durationSeconds: number;
+  parentBlock: ProjectedTimelineBlock;
 }
 
 export interface TimelineGap {
@@ -307,6 +323,7 @@ export interface TimelineDayView {
   primaryBlocks: ProjectedTimelineBlock[];
   backgroundBlocks: ProjectedTimelineBlock[];
   gaps: TimelineGap[];
+  sleepAwakeGaps: TimelineSleepAwakeGap[];
   unplacedHitlistSessions: Array<{ session: HabitSession; habitName: string; categoryName: string }>;
   totals: TimelineDayTotals;
 }
@@ -452,14 +469,29 @@ export function buildTimelineDayView(params: {
   }
 
   // 2. Sleep Tracking Sessions (strictly bidirectional single source of truth)
+  const sleepAwakeGaps: TimelineSleepAwakeGap[] = [];
   for (const s of sleepSessions) {
     const origStartMs = new Date(s.started_at).getTime();
     const origEndMs = new Date(s.ended_at).getTime();
-    const clipped = clipSegmentsToDay(s.started_at, s.ended_at, null, dayStartMs, dayEndMs);
+    const exactAwake = normalizeAwakeSegments(s.awake_segments);
+    const totalAwakeSec = getSleepAwakeSeconds(s);
+    const totalInBedSec = getSleepInBedSeconds(s);
+    const hasExactAwake = exactAwake.length > 0;
+    const asleepSegments = hasExactAwake
+      ? deriveAsleepSegments(s.started_at, s.ended_at, exactAwake)
+      : null;
+    const clipped = clipSegmentsToDay(s.started_at, s.ended_at, asleepSegments, dayStartMs, dayEndMs);
     const isNight = formatDateKey(new Date(s.started_at)) !== formatDateKey(new Date(s.ended_at)) || s.duration_seconds >= 4 * 3600;
 
+    let firstParentBlock: ProjectedTimelineBlock | null = null;
     clipped.forEach((seg, idx) => {
-      allBlocks.push({
+      const sliceClockSec = Math.round((seg.endMs - seg.startMs) / 1000);
+      const effectiveDurationSec =
+        !hasExactAwake && totalAwakeSec > 0 && totalInBedSec > 0
+          ? Math.round((sliceClockSec / totalInBedSec) * Math.max(0, s.duration_seconds))
+          : sliceClockSec;
+
+      const block: ProjectedTimelineBlock = {
         blockId: `sleep:${s.id}:${idx}`,
         source: 'sleep',
         sourceId: s.id,
@@ -475,14 +507,36 @@ export function buildTimelineDayView(params: {
         originalEndedAt: s.ended_at,
         displayStartMs: seg.startMs,
         displayEndMs: seg.endMs,
-        durationSeconds: Math.round((seg.endMs - seg.startMs) / 1000),
+        durationSeconds: effectiveDurationSec,
         continuedFromPrevDay: idx === 0 && origStartMs < dayStartMs,
         continuesToNextDay: idx === clipped.length - 1 && origEndMs > dayEndMs,
-        isSegmentOfPausedSession: false,
+        isSegmentOfPausedSession: hasExactAwake && clipped.length > 1,
         notes: s.notes,
         sleepQuality: s.quality_rating,
-      });
+        sleepInBedSeconds: totalInBedSec,
+        sleepAwakeSeconds: totalAwakeSec,
+        sleepAwakeCount: exactAwake.length,
+        sleepHasExactAwakeWindows: hasExactAwake,
+      };
+      if (!firstParentBlock) firstParentBlock = block;
+      allBlocks.push(block);
     });
+
+    if (hasExactAwake && firstParentBlock) {
+      for (const aw of exactAwake) {
+        const aMs = Math.max(dayStartMs, new Date(aw.started_at).getTime());
+        const bMs = Math.min(dayEndMs, new Date(aw.ended_at).getTime());
+        if (bMs > aMs) {
+          sleepAwakeGaps.push({
+            sessionId: s.id,
+            startMs: aMs,
+            endMs: bMs,
+            durationSeconds: Math.round((bMs - aMs) / 1000),
+            parentBlock: firstParentBlock,
+          });
+        }
+      }
+    }
   }
 
   // 3. Hitlist Sessions (projected onto Timeline with pause segments & unplaced support)
@@ -625,6 +679,7 @@ export function buildTimelineDayView(params: {
     primaryBlocks,
     backgroundBlocks,
     gaps,
+    sleepAwakeGaps,
     unplacedHitlistSessions,
     totals: {
       recordedActivityPrimarySeconds,
