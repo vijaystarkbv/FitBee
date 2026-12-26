@@ -3,15 +3,22 @@
 .fb-tasks-page {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1180px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 16px 16px 36px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .fb-tasks-page *,
 .fb-tasks-page *::before,
 .fb-tasks-page *::after {
   box-sizing: border-box;
+}
+
+.fb-tasks-page button,
+.fb-tasks-page input,
+.fb-tasks-page textarea {
+  font-family: inherit;
 }
 
 @media (min-width: 960px) {
@@ -29,7 +36,8 @@
 
 @media (min-width: 960px) {
   .fb-tasks-grid {
-    grid-template-columns: minmax(0, 1.32fr) minmax(350px, 1fr);
+    grid-template-columns: minmax(0, 1.38fr) minmax(340px, 1fr);
+    align-items: start;
   }
 }
 
@@ -58,6 +66,83 @@
   margin-bottom: 18px;
 }
 
+.fb-task-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--fb-text-secondary);
+}
+
+/* ── Inline Quick-Add Bar (Zero-Modal Fast Entry) ── */
+.fb-task-quickadd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--fb-input-bg);
+  border: 1.5px solid var(--fb-border-strong);
+  border-radius: 14px;
+  padding: 5px 6px 5px 12px;
+  margin-bottom: 14px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.fb-task-quickadd:focus-within {
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 3px var(--fb-accent-soft);
+}
+
+.fb-task-quickadd-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: none;
+  background: transparent;
+  color: var(--fb-text);
+  font-size: 16px;
+  font-weight: 500;
+  outline: none;
+  padding: 4px 0;
+}
+
+.fb-task-quickadd-input::placeholder {
+  color: var(--fb-text-secondary);
+  opacity: 0.78;
+}
+
+.fb-task-quickadd-submit {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: none;
+  background: var(--fb-accent);
+  color: var(--fb-accent-on);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 140ms ease, transform 100ms ease;
+}
+
+.fb-task-quickadd-submit:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.fb-task-quickadd-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: -6px 0 12px;
+}
+
+/* ── Unfinished from Previous Days Triage Banner ── */
 .fb-tasks-triage-banner {
   background: var(--fb-warning-bg);
   border: 1px solid var(--fb-warning-border);
@@ -81,6 +166,7 @@
   padding: 9px 11px;
 }
 
+/* ── Task Rows with Clean Side Actions ── */
 .fb-task-item {
   display: flex;
   flex-direction: column;
@@ -105,9 +191,79 @@
   border-color: var(--fb-danger-border);
 }
 
+.fb-task-row-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.fb-task-row-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.fb-task-side-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.fb-task-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface);
+  color: var(--fb-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
+}
+
+.fb-task-icon-btn:hover {
+  border-color: var(--fb-accent);
+  color: var(--fb-accent-text);
+  background: var(--fb-accent-soft);
+}
+
+.fb-task-icon-btn.is-danger:hover {
+  border-color: var(--fb-danger-border);
+  color: var(--fb-danger-text);
+  background: var(--fb-danger-soft);
+}
+
+.fb-task-icon-btn.is-has-due {
+  border-color: var(--fb-accent-soft-border);
+  color: var(--fb-accent-text);
+  background: var(--fb-accent-soft);
+}
+
+@media (max-width: 639px) {
+  .fb-task-row-main {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fb-task-side-actions {
+    padding-left: 34px;
+    gap: 6px;
+  }
+  .fb-task-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 .fb-task-check {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 7px;
   border: 2px solid var(--fb-border-strong);
   background: var(--fb-surface);
@@ -120,7 +276,6 @@
   font-size: 13px;
   font-weight: 800;
   padding: 0;
-  margin-top: 1px;
 }
 
 .fb-task-check.is-checked {
@@ -139,7 +294,7 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 999px;
   background: var(--fb-surface);
   border: 1px solid var(--fb-border);
@@ -163,24 +318,24 @@
   background: var(--fb-accent-soft);
   border-color: var(--fb-accent-soft-border);
   color: var(--fb-accent-text);
+  cursor: pointer;
 }
 
-.fb-task-actions {
+.fb-task-extra-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  padding-left: 32px;
+  padding-left: 34px;
 }
 
 .fb-task-chip-btn {
   border: 1px solid var(--fb-border);
   background: var(--fb-surface);
   color: var(--fb-text-secondary);
-  font-family: inherit;
   font-size: 11.5px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
   cursor: pointer;
 }
@@ -202,7 +357,54 @@
   color: var(--fb-danger-text);
 }
 
-/* Tasks Month Calendar — Calm 2-Layer Botanical Cells */
+.fb-task-empty-box {
+  padding: 20px 14px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1px dashed var(--fb-border-strong);
+  background: var(--fb-surface-2);
+  font-size: 13px;
+  color: var(--fb-text-secondary);
+}
+
+/* ── Tasks Stat Row ── */
+.fb-tasks-stat-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+@media (max-width: 520px) {
+  .fb-tasks-stat-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fb-tasks-stat-tile {
+  background: var(--fb-surface);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.fb-tasks-stat-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--fb-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fb-tasks-stat-val {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--fb-text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Tasks Month Calendar & Reusable Themed Date Picker ── */
 .fb-tasks-cal-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -210,7 +412,7 @@
   text-align: center;
   font-size: 11px;
   font-weight: 700;
-  color: var(--fb-text-muted);
+  color: var(--fb-text-secondary);
   text-transform: uppercase;
   margin-bottom: 6px;
 }
@@ -235,7 +437,6 @@
   gap: 2px;
   padding: 5px 2px;
   cursor: pointer;
-  font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 
@@ -275,38 +476,340 @@
   border-radius: 50%;
 }
 
-.fb-tasks-stat-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 16px;
+.fb-task-cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  color: var(--fb-text);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-@media (max-width: 520px) {
-  .fb-tasks-stat-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.fb-task-cal-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
-.fb-tasks-stat-tile {
+/* ── Compact Task Composer Sheet / Carry Forward / Picker (Zero fb-sleep-* Leakage) ── */
+.fb-task-sheet,
+.fb-task-picker-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 460px;
+  max-height: 90dvh;
   background: var(--fb-surface);
   border: 1px solid var(--fb-border);
-  border-radius: 14px;
-  padding: 12px 14px;
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.34);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-.fb-tasks-stat-label {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--fb-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.fb-task-sheet *,
+.fb-task-sheet *::before,
+.fb-task-sheet *::after,
+.fb-task-picker-card *,
+.fb-task-picker-card *::before,
+.fb-task-picker-card *::after {
+  box-sizing: border-box;
 }
 
-.fb-tasks-stat-val {
+.fb-task-sheet button,
+.fb-task-sheet input,
+.fb-task-sheet textarea,
+.fb-task-picker-card button {
+  font-family: inherit;
+}
+
+.fb-task-picker-card {
+  padding: 18px;
+  gap: 12px;
+  max-width: 384px;
+}
+
+.fb-task-sheet.is-sheet,
+.fb-task-picker-card.is-sheet {
+  max-width: 100vw;
+  border-radius: 22px 22px 0 0;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+}
+
+.fb-task-picker-card.is-sheet {
+  padding: 10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.fb-task-sheet-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--fb-border-strong);
+  margin: 10px auto 2px;
+  flex-shrink: 0;
+}
+
+.fb-task-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 20px 10px;
+  flex-shrink: 0;
+}
+
+.fb-task-sheet-body {
+  padding: 4px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fb-task-sheet-footer {
+  display: flex;
+  gap: 10px;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--fb-border);
+  background: var(--fb-surface);
+  flex-shrink: 0;
+}
+
+.fb-task-close-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  border: 1px solid var(--fb-border);
+  background: var(--fb-surface-2);
+  color: var(--fb-text-secondary);
   font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.fb-task-close-btn:hover {
+  border-color: var(--fb-accent);
+  color: var(--fb-text);
+}
+
+.fb-task-input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 1.5px solid var(--fb-border-strong);
+  background: var(--fb-input-bg);
+  color: var(--fb-text);
+  font-size: 16px;
+  font-weight: 500;
+  padding: 10px 14px;
+  outline: none;
+}
+
+.fb-task-input:focus {
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 3px var(--fb-accent-soft);
+}
+
+.fb-task-textarea {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  border-radius: 12px;
+  border: 1.5px solid var(--fb-border-strong);
+  background: var(--fb-input-bg);
+  color: var(--fb-text);
+  font-size: 16px;
+  padding: 10px 14px;
+  resize: vertical;
+  outline: none;
+}
+
+.fb-task-textarea:focus {
+  border-color: var(--fb-accent);
+  box-shadow: 0 0 0 3px var(--fb-accent-soft);
+}
+
+.fb-task-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fb-task-section-label {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--fb-text);
+}
+
+.fb-task-section-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--fb-accent-text);
+}
+
+.fb-task-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fb-task-pill-btn {
+  min-height: 44px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: 1px solid var(--fb-border-strong);
+  background: var(--fb-surface-2);
+  color: var(--fb-text-secondary);
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 130ms ease, background-color 130ms ease, color 130ms ease;
+}
+
+.fb-task-pill-btn:hover:not(:disabled) {
+  border-color: var(--fb-accent);
+  color: var(--fb-text);
+}
+
+.fb-task-pill-btn.is-active {
+  border-color: var(--fb-accent);
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+}
+
+.fb-task-pill-btn.is-danger {
+  border-color: var(--fb-danger-border);
+  background: var(--fb-danger-soft);
+  color: var(--fb-danger-text);
+}
+
+.fb-task-pill-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.fb-task-helper {
+  font-size: 12px;
+  color: var(--fb-text-secondary);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+.fb-task-disclosure-box {
+  background: var(--fb-surface-2);
+  border: 1px solid var(--fb-border);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.fb-task-btn-secondary,
+.fb-task-btn-primary {
+  min-height: 46px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fb-task-btn-secondary {
+  flex: 1;
+  border: 1px solid var(--fb-border-strong);
+  background: var(--fb-surface-2);
+  color: var(--fb-text-secondary);
+}
+
+.fb-task-btn-primary {
+  flex: 1.35;
+  border: none;
+  background: var(--fb-accent);
+  color: var(--fb-accent-on);
+}
+
+.fb-task-btn-primary:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.fb-task-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fb-task-picker-month {
+  margin: 1px 0 0;
+  font-size: 16px;
   font-weight: 800;
   color: var(--fb-text);
-  margin-top: 2px;
+}
+
+.fb-task-picker-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fb-task-picker-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fb-task-picker-day {
+  min-height: 44px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: var(--fb-surface-2);
+  color: var(--fb-text);
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
   font-variant-numeric: tabular-nums;
+}
+
+.fb-task-picker-day:hover:not(:disabled) {
+  border-color: var(--fb-accent);
+}
+
+.fb-task-picker-day.is-today {
+  border-color: var(--fb-accent-soft-border);
+  color: var(--fb-accent);
+  font-weight: 800;
+}
+
+.fb-task-picker-day.is-selected {
+  border-color: var(--fb-accent);
+  background: var(--fb-accent-soft);
+  color: var(--fb-accent-text);
+  font-weight: 800;
+}
+
+.fb-task-picker-day.is-disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
