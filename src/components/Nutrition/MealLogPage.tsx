@@ -866,13 +866,6 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
                 Back to Today ↵
               </button>
             )}
-            <button
-              type="button"
-              className="nut-summary-add-btn"
-              onClick={openAddMealModal}
-            >
-              {isViewingToday ? '+ Add Meal' : `+ Add Meal to ${formatShortDate(selectedDateStr)}`}
-            </button>
           </div>
         </div>
 
@@ -1282,7 +1275,7 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
             </div>
           )}
 
-          {/* ── Saved Meals List (Add / Edit / Delete / Move / Pin) ── */}
+          {/* ── Saved Meals List (Edit / Delete / Move / Pin) ── */}
           <MealHistoryList
             meals={activeMeals}
             userId={profile.id}
@@ -1291,8 +1284,6 @@ export const MealLogPage: React.FC<MealLogPageProps> = ({
             todayStr={todayStr}
             yesterdayStr={yesterdayStr}
             pinnedKeys={pinnedKeys}
-            onAddMeal={openAddMealModal}
-            addMealLabel={isViewingToday ? '+ Add Meal' : `+ Add Meal to ${formatShortDate(selectedDateStr)}`}
             onEditMeal={openEditMealModal}
             onDeleteMeal={handleDeleteMeal}
             onMoveMeal={handleMoveMeal}
